@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import re
 import sys
 import zipfile
@@ -32,6 +33,7 @@ SKIP_DIRS = {
     ".pytest_cache",
     ".ruff_cache",
     ".mypy_cache",
+    "target",
 }
 
 ARCHIVE_SUFFIXES = {".kz", ".zip"}
@@ -145,7 +147,13 @@ def audit_tree(root: Path) -> tuple[list[Finding], int]:
     findings: list[Finding] = []
     scanned = 0
 
-    for path in sorted(root.rglob("*")):
+    candidate_paths: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for fname in sorted(filenames):
+            candidate_paths.append(Path(dirpath) / fname)
+
+    for path in sorted(candidate_paths):
         if not path.is_file() or _should_skip(path, root):
             continue
         if path.resolve() == self_path:

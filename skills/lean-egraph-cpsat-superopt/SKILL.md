@@ -1,10 +1,10 @@
 ---
 name: "lean-egraph-cpsat-superopt"
 description: |
-  USE FOR: e-graph equality saturation, OR-Tools CP-SAT/Z3 sharing-aware DAG extraction (`OptiSat`),
-    Fraction signed BnB, context-fusion replay, and dual-certified `eqsat_rw` in Lean 4.
-  DO NOT USE FOR: routine interactive proving (`@lean-proof`) or leaving `grind`/`bv_decide` inside strict `no-grind` submissions.
-  TRIGGERS: e-graph, eqsat, CP-SAT, OptiSat, signed BnB, context fusion, eqsat_rw, dual-certified rewrite, superoptimizer, SmoothE.
+  USE FOR: e-graph eqsat, CP-SAT/Z3 DAG extraction (OptiSat), signed BnB,
+    context fusion, dual-certified eqsat_rw in Lean 4.
+  DO NOT USE FOR: routine proving (@lean-proof) or grind/bv_decide in no-grind lanes.
+  TRIGGERS: e-graph, eqsat, CP-SAT, OptiSat, signed BnB, context fusion, eqsat_rw, SmoothE.
 tier: warm
 runtime_targets:
 - copilot-cli

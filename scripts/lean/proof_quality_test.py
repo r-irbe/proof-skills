@@ -45,7 +45,7 @@ def _check(cond: bool, label: str) -> bool:
     return cond
 
 
-def test_term_mode_parsed() -> bool:
+def test_term_mode_parsed() -> None:
     src = (
         "theorem foo : 1 = 1 := rfl\n"
         "lemma bar (n : Nat) : n + 0 = n := by simp\n"
@@ -57,10 +57,9 @@ def test_term_mode_parsed() -> bool:
     ok &= _check(foo is not None and foo['body'].strip() == 'rfl',
                  "term-mode body is the proof term")
     assert ok
-    return ok
 
 
-def test_modifiers_and_example() -> bool:
+def test_modifiers_and_example() -> None:
     src = (
         "protected theorem p : True := trivial\n"
         "public theorem q : 2 = 2 := rfl\n"
@@ -73,10 +72,9 @@ def test_modifiers_and_example() -> bool:
                 "protected/public/private decls parsed")
     ok &= _check('(example)' in names, "example decls parsed")
     assert ok
-    return ok
 
 
-def test_swallow_nonregression() -> bool:
+def test_swallow_nonregression() -> None:
     # A term-mode signature must not keep scanning and swallow the
     # following declaration into its own body.
     src = (
@@ -89,10 +87,9 @@ def test_swallow_nonregression() -> bool:
     ok &= _check(first is not None and 'second' not in first['body'],
                  "first body does not swallow second decl")
     assert ok
-    return ok
 
 
-def test_truth_stub_term() -> bool:
+def test_truth_stub_term() -> None:
     thm = {
         'name': 'stub',
         'line': 1,
@@ -107,10 +104,9 @@ def test_truth_stub_term() -> bool:
     ok &= _check(any(f['type'] == 'truth-stub-term' for f in angle),
                  "empty anonymous constructor flagged")
     assert ok
-    return ok
 
 
-def test_decide_severity_recalibration() -> bool:
+def test_decide_severity_recalibration() -> None:
     concrete = {
         'name': 'c', 'line': 1,
         'signature': 'theorem c : 2 + 2 = 4', 'body': 'decide',
@@ -133,10 +129,9 @@ def test_decide_severity_recalibration() -> bool:
     ok &= _check(bool(vf) and vf[0]['severity'] == 'P2',
                  "variable-bearing `decide` stays P2")
     assert ok
-    return ok
 
 
-def test_structural_branch_points() -> bool:
+def test_structural_branch_points() -> None:
     flat = "calc a = b := by rw [h]\n  _ = c := by rw [g]\n"
     branchy = (
         "rcases h with h1 | h2\n"
@@ -151,10 +146,9 @@ def test_structural_branch_points() -> bool:
     ok &= _check(_structural_branch_points(branchy) >= 5,
                  "branchy proof scores multiple branch points")
     assert ok
-    return ok
 
 
-def test_seven_defect_detectors() -> bool:
+def test_seven_defect_detectors() -> None:
     ok = True
     ok &= _check(
         bool(detect_hypothesis_echo("theorem t1 (x : Nat) (h : x > 0) : x > 0", "exact h")),
@@ -280,24 +274,29 @@ def test_seven_defect_detectors() -> bool:
         "NAT_SUB_UNGUARDED recognizes strict inequality i < h_read as guard for h_read - 1",
     )
     assert ok
-    return ok
 
 
 def main() -> int:
     print("=" * 60)
     print("proof_quality acceptance probes")
     print("=" * 60)
-    results = [
-        test_term_mode_parsed(),
-        test_modifiers_and_example(),
-        test_swallow_nonregression(),
-        test_truth_stub_term(),
-        test_decide_severity_recalibration(),
-        test_structural_branch_points(),
-        test_seven_defect_detectors(),
+    tests = [
+        test_term_mode_parsed,
+        test_modifiers_and_example,
+        test_swallow_nonregression,
+        test_truth_stub_term,
+        test_decide_severity_recalibration,
+        test_structural_branch_points,
+        test_seven_defect_detectors,
     ]
-    passed = sum(results)
-    total = len(results)
+    passed = 0
+    for fn in tests:
+        try:
+            fn()
+            passed += 1
+        except AssertionError:
+            pass
+    total = len(tests)
     print("=" * 60)
     print(f"{passed}/{total} probes passed")
     return 0 if passed == total else 1

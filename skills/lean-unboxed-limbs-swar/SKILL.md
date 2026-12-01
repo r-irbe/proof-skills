@@ -1,10 +1,10 @@
 ---
 name: "lean-unboxed-limbs-swar"
 description: |
-  USE FOR: Fiat-Crypto unsaturated `< 2^63` `lean_box` limbs (`5 x 52-bit`), zero GMP allocation,
-    guarded SWAR arithmetic, and branch-free Zhegalkin ANF circuits (`Maj`, `Ch`) in Lean 4.
-  DO NOT USE FOR: general real analysis (`@lean-math-analysis`) or high-level `Prop` refactoring (`@lean-proof-refactor`).
-  TRIGGERS: lean_box, 2^63, unsaturated limbs, Fiat-Crypto, SWAR, broadword, Zhegalkin, ANF, Maj, Ch, mpz_t, carry headroom.
+  USE FOR: Fiat-Crypto < 2^63 lean_box limbs (5x52-bit), zero GMP alloc,
+    guarded SWAR, Zhegalkin ANF (Maj, Ch).
+  DO NOT USE FOR: real analysis (@lean-math-analysis) or Prop refactor (@lean-proof-refactor).
+  TRIGGERS: lean_box, 2^63, unsaturated limbs, Fiat-Crypto, SWAR, Zhegalkin, ANF, mpz_t.
 tier: warm
 runtime_targets:
 - copilot-cli

@@ -1,10 +1,10 @@
 ---
 name: "lean-asymptotic-algorithms"
 description: |
-  USE FOR: asymptotic algorithm substitution -- subresultant PRS, Dulmage-Mendelsohn permanents,
-    dynamic Meissel-Lehmer/Mobius sieves (`KERNEL-LAW-17`, `-29`, `-30`), and schedule folding.
-  DO NOT USE FOR: low-level WHNF lambda/SWAR rewriting alone (`@lean-kernel-optimization`) or general graph/lattice math (`@lean-math-discrete`).
-  TRIGGERS: subresultant, PRS, Habicht, Dulmage-Mendelsohn, permanent, Meissel-Lehmer, Mobius sieve, wheel sieve, schedule folding, anti-gating.
+  USE FOR: asymptotic substitution -- subresultant PRS, Dulmage-Mendelsohn permanents,
+    Meissel-Lehmer/Mobius sieves (KERNEL-LAW-17/29/30), schedule folding.
+  DO NOT USE FOR: WHNF/SWAR (@lean-kernel-optimization) or graph math (@lean-math-discrete).
+  TRIGGERS: subresultant, PRS, permanent, Meissel-Lehmer, sieve.
 tier: warm
 runtime_targets:
 - copilot-cli

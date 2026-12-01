@@ -1,10 +1,10 @@
 ---
 name: "lean-worker-wrapper-cps"
 description: |
-  USE FOR: GHC Core style Lean 4 WHNF tuning -- Worker/Wrapper unboxing, Join Points (`m_whnf`),
-    `SpecConstr` specialization, and defunctionalized first-order CPS continuations.
-  DO NOT USE FOR: statement-level Mixin/Mathlib generalization (`@lean-proof-refactor`) or raw SIMD/SWAR bit packing (`@lean-unboxed-limbs-swar`).
-  TRIGGERS: worker-wrapper, join point, SpecConstr, defunctionalized CPS, Danvy, unboxed accumulator, WPair, instantiate_rev, KERNEL-LAW-09, KERNEL-LAW-10.
+  USE FOR: Lean 4 WHNF tuning -- Worker/Wrapper unboxing, Join Points (m_whnf),
+    SpecConstr, defunctionalized CPS.
+  DO NOT USE FOR: Mathlib refactor (@lean-proof-refactor) or SWAR (@lean-unboxed-limbs-swar).
+  TRIGGERS: worker-wrapper, join point, SpecConstr, defunctionalized CPS, WPair, KERNEL-LAW-09.
 tier: warm
 runtime_targets:
 - copilot-cli

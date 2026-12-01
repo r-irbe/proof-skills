@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 import AltProof.Core
 import AltProof.Closers
+import Mathlib.Tactic.LinearCombination
 
 set_option autoImplicit false
 
@@ -175,6 +176,34 @@ syntax (name := bfsEleganceTactic) "bfs_elegance?" : tactic
 /-- `elegance?`: AST-aware speculative route & tactic explorer. -/
 syntax (name := eleganceTactic) "elegance?" : tactic
 
+/-- On a finite-sum equality, try to expose which local balances yield the result.
+Inspect at most three recent, spellable equalities and try at most nine signed
+pairs. This is a readability preference, not part of the heartbeat ranking. -/
+private def tryNamedSumBalance : TacticM (Option (TSyntax `tactic)) := withMainContext do
+  let target ← instantiateMVars (← (← getMainGoal).getType)
+  unless target.consumeMData.isAppOfArity ``Eq 3 && (extractExprFeatures target).hasFinsetSum do
+    return none
+  let lctx ← getLCtx
+  let mut names : Array Name := #[]
+  for decl in lctx do
+    if !decl.isImplementationDetail && !decl.userName.isInaccessibleUserName &&
+        (lctx.findFromUserName? decl.userName).any (fun visible => visible.fvarId == decl.fvarId) &&
+        (← instantiateMVars decl.type).consumeMData.isAppOfArity ``Eq 3 then
+      names := (#[decl.userName] ++ names).extract 0 3
+  for i in [:names.size] do
+    for j in [i+1:names.size] do
+      let a := mkIdent names[i]!
+      let b := mkIdent names[j]!
+      let candidates ← #[
+        `(tactic| linear_combination $b:ident - $a:ident),
+        `(tactic| linear_combination $a:ident - $b:ident),
+        `(tactic| linear_combination $b:ident + $a:ident)].mapM id
+      for candidate in candidates do
+        let result ← withTheReader Core.Context ({ · with maxHeartbeats := 2000000 }) do
+          tryCandidateCloser "named sum balance" candidate
+        if result.isSome then return some candidate
+  return none
+
 @[tactic eleganceTactic, tactic bfsEleganceTactic]
 def evalElegance : Tactic := fun stx =>
   withTheReader Core.Context ({ · with maxHeartbeats := 0 }) do
@@ -188,6 +217,9 @@ def evalElegance : Tactic := fun stx =>
       tryCandidateCloser "assumption" (← `(tactic| assumption))
     if direct.isSome then
       addSuggestion (← `(tactic| assumption))
+      return
+    if let some balance ← tryNamedSumBalance then
+      addSuggestion balance
       return
     let target ← instantiateMVars (← goal.getType)
     let targetStr := toString (← ppExpr target)

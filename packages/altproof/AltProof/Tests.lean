@@ -515,4 +515,15 @@ example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
   · assumption
   · assumption
 
+/--
+info: Try this:
+  [apply] linear_combination vertexBalance - degreeBalance
+-/
+#guard_msgs in
+example (x y z w : ℤ) (f : Fin 2 → ℤ)
+    (vertexBalance : x + y = ∑ i, f i) (degreeBalance : z + y = w) :
+    x - z = (∑ i, f i) - w := by
+  elegance?
+  linear_combination vertexBalance - degreeBalance
+
 end AltProof.Tests

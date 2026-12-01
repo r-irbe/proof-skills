@@ -298,7 +298,35 @@ def audit_handbook_links(skills, repo_root):
 
 # ------------------------------ 4. Inline skill references ------------------------------
 
-AT_SKILL_RE = re.compile(r"(?<![\w./-])@([A-Za-z0-9][A-Za-z0-9_-]+)")
+AT_SKILL_RE = re.compile(r"(?<![\w./-])@([a-z][a-z0-9_-]+)(?!\.[A-Za-z0-9_])")
+
+
+def _strip_fenced_code_preserve_lines(text: str) -> str:
+    """Blank lines inside fenced code blocks while preserving line numbers."""
+    out_lines: list[str] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        newline = "\n" if line.endswith("\n") else ""
+        if not in_fence:
+            m_open = re.match(r"^(`{3,}|~{3,})", stripped)
+            if m_open:
+                in_fence = True
+                fence_char = m_open.group(1)[0]
+                fence_len = len(m_open.group(1))
+                out_lines.append(newline)
+            else:
+                out_lines.append(line)
+        else:
+            out_lines.append(newline)
+            m_close = re.match(rf"^({re.escape(fence_char)}{{{fence_len},}})\s*$", stripped)
+            if m_close:
+                in_fence = False
+                fence_char = ""
+                fence_len = 0
+    return "".join(out_lines)
 
 
 def audit_inline_skill_refs(skills, repo_root):
@@ -310,7 +338,7 @@ def audit_inline_skill_refs(skills, repo_root):
         if info["is_redirect"]:
             continue
         path = repo_root / info["path"]
-        text = path.read_text()
+        text = _strip_fenced_code_preserve_lines(path.read_text())
         for m in AT_SKILL_RE.finditer(text):
             target = m.group(1)
             line = text[:m.start()].count("\n") + 1

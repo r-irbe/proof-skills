@@ -1,10 +1,10 @@
 ---
 name: "lean-computational-reflection"
 description: |
-  USE FOR: CPDT Ch. 15 / FRAP computational reflection (`denote (compile e) = denote e`),
-    Section 1/2/3 Duality (`KERNEL-LAW-22`, `-31`), `@[csimp]` twins, and proof compression.
-  DO NOT USE FOR: ordinary proof refactoring (`@lean-proof-refactor`) or raw low-level SWAR bitboard tuning (`@lean-unboxed-limbs-swar`).
-  TRIGGERS: computational reflection, CPDT, denote compile, Section 1/2/3, zero Prop leakage, csimp twin, kernel_decide.
+  USE FOR: CPDT Ch. 15/FRAP reflection (denote (compile e) = denote e),
+    Section 1/2/3 Duality (KERNEL-LAW-22/31), @[csimp] twins.
+  DO NOT USE FOR: proof refactoring (@lean-proof-refactor) or SWAR (@lean-unboxed-limbs-swar).
+  TRIGGERS: computational reflection, CPDT, Section 1/2/3, csimp twin, kernel_decide.
 tier: warm
 runtime_targets:
 - copilot-cli

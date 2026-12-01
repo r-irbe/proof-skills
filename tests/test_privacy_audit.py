@@ -1,0 +1,63 @@
+"""Unit tests for `scripts/lint/privacy_audit.py`."""
+
+from __future__ import annotations
+
+import io
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "lint"))
+
+import privacy_audit  # noqa: E402
+
+
+def _synthetic_leak_text() -> str:
+    # Assemble tokens dynamically so this test file stays privacy-clean.
+    return "/" + "home" + "/" + "radu/private-" + "lava" + "pool\n"
+
+
+def _make_zip_bytes(inner_name: str, inner_body: bytes) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr(inner_name, inner_body)
+    return buf.getvalue()
+
+
+def test_skips_top_level_and_nested_target_dirs(tmp_path: Path):
+    assert "target" in privacy_audit.SKIP_DIRS
+
+    leak = _synthetic_leak_text()
+    top_target = tmp_path / "target" / "release"
+    top_target.mkdir(parents=True)
+    (top_target / "artifact.txt").write_text(leak, encoding="utf-8")
+    (top_target / "bundle.zip").write_bytes(_make_zip_bytes("leak.txt", leak.encode("utf-8")))
+
+    nested_target = tmp_path / "crates" / "analyzer" / "target" / "debug"
+    nested_target.mkdir(parents=True)
+    (nested_target / "libfoo.so").write_bytes(b"\x7fELF" + leak.encode("ascii"))
+
+    findings, scanned = privacy_audit.audit_tree(tmp_path)
+    assert findings == []
+    assert scanned == 0
+
+
+def test_catches_leaks_outside_target_and_in_target_named_files(tmp_path: Path):
+    leak = _synthetic_leak_text()
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    (src_dir / "target.rs").write_text("// " + leak, encoding="utf-8")
+    (tmp_path / "target_notes.md").write_text("clean public note\n", encoding="utf-8")
+
+    findings, scanned = privacy_audit.audit_tree(tmp_path)
+    assert scanned == 2
+    assert len(findings) == 2
+    assert {f.file for f in findings} == {"src/target.rs"}
+    assert {f.rule for f in findings} == {"workstation-home-path", "internal-hostname-2"}
+
+
+def test_repo_root_passes_privacy_audit():
+    findings, scanned = privacy_audit.audit_tree(ROOT)
+    assert findings == []
+    assert scanned > 0
