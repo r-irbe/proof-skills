@@ -127,6 +127,43 @@ class ReceiptTests(unittest.TestCase):
                     self.m.rebuild(self.root,'Fixture',self.receipt)
             target.write_bytes(previous)
 
+    def test_rebuild_requires_zero_exit_and_no_panic_after_success(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from types import SimpleNamespace
+
+        marker = 'KERNEL_CENSUS_JSON:' + json.dumps(self.data['kernel']) + '\n'
+        panic = ('PANIC at Lean.EnvExtension.getStateImpl Lean.Environment:1376:4: '
+                 'invalid environment extension has been accessed\n')
+        args = ['--project-root', str(self.root), '--prefix', 'Fixture',
+                '--receipt', str(self.receipt), '--mode', 'rebuild']
+        for exit_code, suffix, reason in [(0, '', None), (0, panic, 'panic'),
+                                          (134, panic, '134'), (7, '', '7')]:
+            with self.subTest(exit_code=exit_code, suffix=suffix):
+                self.write()
+
+                def run(argv, **kwargs):
+                    if argv[:2] == ['lake', 'env']:
+                        self.assertEqual(argv[2:4], ['lean', '--run'])
+                        kwargs['stdout'].write(marker + suffix)
+                        return SimpleNamespace(returncode=exit_code)
+                    self.assertEqual(argv[:2], ['lake', 'build'])
+                    return SimpleNamespace(returncode=0)
+
+                captured = StringIO()
+                with patch.object(self.m, 'capture_context', return_value=self.context), \
+                     patch.object(self.m, 'command', side_effect=run), redirect_stdout(captured):
+                    rc = self.m.main(args)
+                result = json.loads(captured.getvalue())
+                self.assertEqual(self.receipt.with_suffix('.replay.log').read_text(), marker + suffix)
+                if reason is None:
+                    self.assertEqual((rc, result['status'], result['gateEligible']), (0, 'verified', True))
+                    self.assertTrue(self.receipt.is_file())
+                else:
+                    self.assertEqual((rc, result['status'], result['gateEligible']), (2, 'unverified', False))
+                    self.assertIn(reason, ' '.join(result['reasons']).lower())
+                    self.assertFalse(self.receipt.exists())
+
     def test_os_lock_recovers_after_abrupt_exit(self):
         code="import importlib.util,os;from pathlib import Path;s=importlib.util.spec_from_file_location('k',%r);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);c=m.receipt_lock(Path(%r));c.__enter__();os._exit(9)" % (str(ENGINE),str(self.receipt))
         process=subprocess.run([sys.executable,'-c',code],capture_output=True,text=True)

@@ -5,6 +5,36 @@ description: Unified reference handbook for @lean-verification-gate (CI enforcem
 extracted_from: skills/lean-verification-gate/SKILL.md
 ---
 
+## Imported claim checks
+
+1. Pin the claim source, submission revision, toolchain and dependency manifest.
+   Identify every required declaration and the exact reference proposition.
+2. Use a comparator with an isolated reference environment. For a small
+   definitional-equality check, create a bridge of the form
+   `theorem aligned : Reference.Statement := Submission.result`. Keep reference
+   proof placeholders out of the submitted proof's dependencies. Record any
+   additional mathematical assumptions introduced by an adapter.
+3. Replay under the pinned environment and audit the transitive axiom closure of
+   each submitted declaration or final bridge against the applicable allowlist.
+   A matching type can still depend on an oracle. Zero local placeholders and a
+   successful build provide separate evidence from the axiom check.
+4. Bind the statement match, replay and axiom results to the same target and
+   input revision. Record coverage and mark each skipped or unavailable check
+   explicitly. When using a separate certificate checker, require its documented
+   success result and bind its input proof to the checked problem instance.
+
+Test the boundary with three cases. An exact, axiom-clean proof should pass. An
+axiom-clean proof of a weaker proposition should fail the statement check. An
+exact-type proof delegating to an unapproved axiom should fail the closure check.
+
+When extracting a buildable slice, keep a manifest of byte-identical upstream
+files and list any new wrapper or build glue separately. A Lake import graph
+can omit support needed by command elaboration. Carry over native plugin roots,
+precompiled libraries, and linked objects backing imported `#guard` or `#eval`
+commands. Record these build dependencies separately from the axioms in the
+kernel closure. Exercise input-bound certificate checkers with both a matching
+subject and an accepted certificate presented for a different subject.
+
 ## Quick-Lookup Indexing Tables (`mathcomp-skills` Three-Entry-Point Pattern)
 
 ### Table 1: Goal-Shape-First (`templates` Entry Point)
