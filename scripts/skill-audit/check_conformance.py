@@ -298,7 +298,7 @@ def audit_handbook_links(skills, repo_root):
 
 # ------------------------------ 4. Inline skill references ------------------------------
 
-AT_SKILL_RE = re.compile(r"(?<![\w./-])@([a-z][a-z0-9_-]+)(?!\.[A-Za-z0-9_])")
+AT_SKILL_RE = re.compile(r"(?<![\w./-])@([a-z][a-z0-9_-]+)(?![A-Za-z0-9_-]|\.[A-Za-z0-9_])")
 
 
 def _strip_fenced_code_preserve_lines(text: str) -> str:
@@ -311,7 +311,7 @@ def _strip_fenced_code_preserve_lines(text: str) -> str:
         stripped = line.lstrip()
         newline = "\n" if line.endswith("\n") else ""
         if not in_fence:
-            m_open = re.match(r"^(`{3,}|~{3,})", stripped)
+            m_open = re.match(r"^(`{3,})[^`]*$", stripped) or re.match(r"^(~{3,})", stripped)
             if m_open:
                 in_fence = True
                 fence_char = m_open.group(1)[0]

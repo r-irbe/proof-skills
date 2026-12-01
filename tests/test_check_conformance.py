@@ -92,6 +92,44 @@ def test_inline_skill_refs_ignore_lean_at_identifiers_and_fenced_blocks(tmp_path
     assert all(r["line"] == expected_line for r in unresolved)
 
 
+def test_inline_skill_refs_line_start_inline_backticks_and_dotted_identifiers(tmp_path: Path):
+    skills_dir = tmp_path / "skills"
+    _make_skill(skills_dir, "lean-proof", _valid_desc(), _valid_body())
+    target_path = _make_skill(
+        skills_dir,
+        "lean-sample",
+        _valid_desc(),
+        _valid_body(
+            "```inline-code``` then @lean-nonexistent\n"
+            "Lowercase dotted identifiers @nat.add, @foo.bar, and @lean-proof.bar are ignored.\n"
+            "Sentence-final @lean-nonexistent. is still flagged.\n"
+        ),
+    )
+
+    skills = check_conformance.load_skills(skills_dir)
+    res = check_conformance.audit_inline_skill_refs(skills, tmp_path)
+
+    assert res["valid_refs"] == 0
+    assert res["redirect_refs"] == []
+    unresolved = res["unresolved_refs"]
+    assert [(r["line"], r["target"]) for r in unresolved] == [
+        (
+            target_path.read_text(encoding="utf-8")
+            .splitlines()
+            .index("```inline-code``` then @lean-nonexistent")
+            + 1,
+            "@lean-nonexistent",
+        ),
+        (
+            target_path.read_text(encoding="utf-8")
+            .splitlines()
+            .index("Sentence-final @lean-nonexistent. is still flagged.")
+            + 1,
+            "@lean-nonexistent",
+        ),
+    ]
+
+
 def test_audit_v2_description_budget_threshold(tmp_path: Path):
     skills_dir = tmp_path / "skills"
     exact_320_pad = "x" * (

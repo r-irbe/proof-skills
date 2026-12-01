@@ -57,6 +57,28 @@ def test_catches_leaks_outside_target_and_in_target_named_files(tmp_path: Path):
     assert {f.rule for f in findings} == {"workstation-home-path", "internal-hostname-2"}
 
 
+def test_catches_leaks_in_regular_file_named_target(tmp_path: Path):
+    leak = _synthetic_leak_text()
+    (tmp_path / "target").write_text(leak, encoding="utf-8")
+    skipped_dir = tmp_path / "crates" / "foo" / "target"
+    skipped_dir.mkdir(parents=True)
+    (skipped_dir / "ignored.txt").write_text(leak, encoding="utf-8")
+
+    findings, scanned = privacy_audit.audit_tree(tmp_path)
+    assert scanned == 1
+    assert len(findings) >= 1
+    assert {f.file for f in findings} == {"target"}
+    assert {f.rule for f in findings} == {"workstation-home-path", "internal-hostname-2"}
+
+    nested_dir = tmp_path / "src"
+    nested_dir.mkdir()
+    (nested_dir / "target").write_text(leak, encoding="utf-8")
+
+    findings_nested, scanned_nested = privacy_audit.audit_tree(tmp_path)
+    assert scanned_nested == 2
+    assert {f.file for f in findings_nested} == {"target", "src/target"}
+
+
 def test_repo_root_passes_privacy_audit():
     findings, scanned = privacy_audit.audit_tree(ROOT)
     assert findings == []

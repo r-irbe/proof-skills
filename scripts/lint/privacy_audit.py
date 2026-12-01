@@ -82,7 +82,8 @@ class Finding:
 
 def _should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root)
-    return any(part in SKIP_DIRS for part in rel.parts)
+    parts = rel.parts if path.is_dir() else rel.parts[:-1]
+    return any(part in SKIP_DIRS for part in parts)
 
 
 def _scan_text(text: str, rel_file: str, inner_prefix: str = "") -> list[Finding]:
