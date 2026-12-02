@@ -101,3 +101,23 @@ def test_repo_root_passes_privacy_audit():
     findings, scanned = privacy_audit.audit_tree(ROOT)
     assert findings == []
     assert scanned > 0
+
+
+def test_privacy_audit_script_is_clean_when_scanned_as_exported_copy(tmp_path: Path):
+    script_src = ROOT / "scripts" / "lint" / "privacy_audit.py"
+    exported_script = tmp_path / "scripts" / "lint" / "privacy_audit.py"
+    exported_script.parent.mkdir(parents=True)
+    exported_script.write_text(script_src.read_text(encoding="utf-8"), encoding="utf-8")
+
+    assert privacy_audit.audit_tree(tmp_path) == ([], 1)
+
+    token_title = "Ta" + "cit"
+    token_ui = token_title + "Flow"
+
+    ui_findings = privacy_audit._scan_text(f"launch {token_ui} app\n", "sample.md")
+    assert [f.rule for f in ui_findings] == ["private-ui-name"]
+    assert ui_findings[0].match == token_ui
+
+    title_findings = privacy_audit._scan_text(f"see {token_title} docs\n", "sample.md")
+    assert [f.rule for f in title_findings] == ["private-project-title"]
+    assert title_findings[0].match == token_title

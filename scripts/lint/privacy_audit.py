@@ -46,11 +46,11 @@ def _build_forbidden_patterns() -> list[tuple[str, re.Pattern[str]]]:
         ("private-project-upper", r"\b" + "EA" + "SCI" + r"\b"),
         ("private-project-lower", r"\b" + "ea" + "sci" + r"\b"),
         ("private-repo-hyphen", "tacit" + "-" + "mui"),
-        ("private-ui-name", r"\b" + "Tacit" + "Flow" + r"\b"),
+        ("private-ui-name", r"\b" + "Ta" + "cit" + "Flow" + r"\b"),
         (
             "private-project-title",
             r"(?<!somatic )(?<!extracting )(?<!Transparent and )\b"
-            + "Tacit"
+            + "Ta" + "cit"
             + r"\b(?! [Kk]nowledge)",
         ),
         ("private-fleet-pkg", r"\b" + "Pi" + "Fleet" + r"\b"),
