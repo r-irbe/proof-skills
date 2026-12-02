@@ -60,12 +60,114 @@ def load_shapes(_route_table_path: Path) -> list[re.Pattern]:
     return RENDERABLE_PATTERNS
 
 
+def _strip_comments_preserve_lines(text: str, *, mask_strings: bool = True) -> list[str]:
+    """Strip `--` and nested `/- ... -/` comments (and optionally string/char literal contents)
+    while preserving line count and column offsets."""
+    if not text:
+        return []
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    block_depth = 0
+    in_line_comment = False
+    in_string = False
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                out.append("\n")
+                in_line_comment = False
+            else:
+                out.append(" ")
+            i += 1
+            continue
+
+        if block_depth > 0:
+            if ch == "\n":
+                out.append("\n")
+                i += 1
+            elif ch == "/" and nxt == "-":
+                out.append("  ")
+                block_depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                out.append("  ")
+                block_depth -= 1
+                i += 2
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if in_string:
+            if ch == "\\" and i + 1 < n:
+                if mask_strings:
+                    out.append("\n" if nxt == "\n" else "  ")
+                else:
+                    out.append(ch)
+                    out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                out.append('"')
+                in_string = False
+                i += 1
+                continue
+            if mask_strings:
+                out.append("\n" if ch == "\n" else " ")
+            else:
+                out.append(ch)
+            i += 1
+            continue
+
+        if ch == '"':
+            in_string = True
+            out.append('"')
+            i += 1
+            continue
+
+        if (
+            mask_strings
+            and ch == "'"
+            and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_'"))
+        ):
+            if i + 2 < n and text[i + 1] not in ("\\", "'", "\n") and text[i + 2] == "'":
+                out.append("' '")
+                i += 3
+                continue
+            if i + 3 < n and text[i + 1] == "\\" and text[i + 2] != "\n" and text[i + 3] == "'":
+                out.append("'  '")
+                i += 4
+                continue
+
+        if ch == "/" and nxt == "-":
+            out.append("  ")
+            block_depth = 1
+            i += 2
+            continue
+
+        if ch == "-" and nxt == "-":
+            out.append("  ")
+            in_line_comment = True
+            i += 2
+            continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out).splitlines()
+
+
 def detect_semicolon_lines(proof_text: str) -> list[dict]:
-    """Detect lines chaining multiple tactics with `;` (excluding `<;>` combinators and strings)."""
+    """Detect lines chaining multiple tactics with `;` (excluding `<;>`, comments, and strings)."""
     hits: list[dict] = []
-    for idx, raw_ln in enumerate((proof_text or "").splitlines(), start=1):
-        stripped = raw_ln.strip()
-        if not stripped or stripped.startswith("--"):
+    clean_lines = _strip_comments_preserve_lines(proof_text or "", mask_strings=True)
+    for idx, clean_ln in enumerate(clean_lines, start=1):
+        stripped = clean_ln.strip()
+        if not stripped:
             continue
         # Mask `<;>` so only sequential `;` chains are flagged
         masked = stripped.replace("<;>", "   ")
@@ -84,11 +186,8 @@ def score_block(
     proof_text: str, patterns: list[re.Pattern] | None = None
 ) -> dict:
     patterns = patterns if patterns is not None else RENDERABLE_PATTERNS
-    steps = [
-        ln.strip()
-        for ln in (proof_text or "").splitlines()
-        if ln.strip() and not ln.strip().startswith("--")
-    ]
+    clean_lines = _strip_comments_preserve_lines(proof_text or "", mask_strings=True)
+    steps = [ln.strip() for ln in clean_lines if ln.strip()]
     scored = [
         StepScore(
             step=st[:80],
@@ -111,13 +210,123 @@ def score_block(
     }
 
 
-def _extract_proof_body(span_text: str, start_line: int) -> tuple[str, int]:
-    """Extract the proof body after the declaration's top-level `:=` (and optional `by`).
+_PROOF_DECL_KEYWORDS = frozenset({"theorem", "lemma", "example", "def", "instance"})
+_MODIFIER_KEYWORDS = frozenset(
+    {"private", "protected", "public", "scoped", "noncomputable", "partial", "unsafe", "meta"}
+)
 
-    Returns `(body_text, body_start_line_1based)` preserving line alignment.
+
+def _skip_ws_and_comments(text: str, pos: int) -> int:
+    n = len(text)
+    while pos < n:
+        ch = text[pos]
+        nxt = text[pos + 1] if pos + 1 < n else ""
+        if ch in (" ", "\t", "\r", "\n"):
+            pos += 1
+            continue
+        if ch == "-" and nxt == "-":
+            pos += 2
+            while pos < n and text[pos] != "\n":
+                pos += 1
+            continue
+        if ch == "/" and nxt == "-":
+            depth = 1
+            pos += 2
+            while pos < n and depth > 0:
+                c = text[pos]
+                nx = text[pos + 1] if pos + 1 < n else ""
+                if c == "/" and nx == "-":
+                    depth += 1
+                    pos += 2
+                elif c == "-" and nx == "/":
+                    depth -= 1
+                    pos += 2
+                else:
+                    pos += 1
+            continue
+        break
+    return pos
+
+
+def _skip_attr_block(text: str, pos: int) -> int:
+    """Assuming text[pos:pos+2] == '@[', advance past matching ']'."""
+    n = len(text)
+    pos += 2
+    bdepth = 1
+    in_string = False
+    while pos < n and bdepth > 0:
+        ch = text[pos]
+        nxt = text[pos + 1] if pos + 1 < n else ""
+        if in_string:
+            if ch == "\\" and pos + 1 < n:
+                pos += 2
+                continue
+            if ch == '"':
+                in_string = False
+            pos += 1
+            continue
+        if ch == '"':
+            in_string = True
+            pos += 1
+            continue
+        if ch == "-" and nxt == "-":
+            pos += 2
+            while pos < n and text[pos] != "\n":
+                pos += 1
+            continue
+        if ch == "/" and nxt == "-":
+            cdepth = 1
+            pos += 2
+            while pos < n and cdepth > 0:
+                c = text[pos]
+                nx = text[pos + 1] if pos + 1 < n else ""
+                if c == "/" and nx == "-":
+                    cdepth += 1
+                    pos += 2
+                elif c == "-" and nx == "/":
+                    cdepth -= 1
+                    pos += 2
+                else:
+                    pos += 1
+            continue
+        if ch == "[":
+            bdepth += 1
+        elif ch == "]":
+            bdepth -= 1
+        pos += 1
+    return pos
+
+
+def _extract_tactic_proof_body(span_text: str, start_line: int) -> tuple[str, int] | None:
+    """Extract the tactic proof body after `:= by` for proof-bearing declarations.
+
+    Skips docstrings/comments, attributes, and non-proof declarations
+    (`structure`, `inductive`, `class`, `abbrev`, data `def`, term-mode `theorem`).
+    Returns `(body_text, body_start_line_1based)` or `None` if no tactic proof exists.
     """
     n = len(span_text)
-    i = 0
+    pos = _skip_ws_and_comments(span_text, 0)
+
+    while pos < n:
+        if span_text[pos : pos + 2] == "@[":
+            pos = _skip_attr_block(span_text, pos)
+            pos = _skip_ws_and_comments(span_text, pos)
+            continue
+        end_tok = pos
+        while end_tok < n and (span_text[end_tok].isalnum() or span_text[end_tok] in "_'"):
+            end_tok += 1
+        tok = span_text[pos:end_tok]
+        if tok in _MODIFIER_KEYWORDS:
+            pos = _skip_ws_and_comments(span_text, end_tok)
+            continue
+        if tok not in _PROOF_DECL_KEYWORDS:
+            return None
+        pos = end_tok
+        break
+    else:
+        return None
+
+    i = pos
     depth = 0
     block_depth = 0
     in_line_comment = False
@@ -157,6 +366,16 @@ def _extract_proof_body(span_text: str, start_line: int) -> tuple[str, int]:
             in_string = True
             i += 1
             continue
+        if (
+            ch == "'"
+            and (i == 0 or not (span_text[i - 1].isalnum() or span_text[i - 1] in "_'"))
+        ):
+            if i + 2 < n and span_text[i + 1] not in ("\\", "'", "\n") and span_text[i + 2] == "'":
+                i += 3
+                continue
+            if i + 3 < n and span_text[i + 1] == "\\" and span_text[i + 2] != "\n" and span_text[i + 3] == "'":
+                i += 4
+                continue
         if ch == "/" and nxt == "-":
             block_depth = 1
             i += 2
@@ -176,22 +395,34 @@ def _extract_proof_body(span_text: str, start_line: int) -> tuple[str, int]:
             continue
 
         if depth == 0 and ch == ":" and nxt == "=":
-            line_offset = span_text[:i].count("\n")
-            pos = i + 2
-            while pos < n and span_text[pos] in (" ", "\t"):
-                pos += 1
-            if span_text[pos : pos + 2] == "by" and (
-                pos + 2 == n or span_text[pos + 2] in (" ", "\t", "\n", "\r")
+            after_assign = _skip_ws_and_comments(span_text, i + 2)
+            if span_text[after_assign : after_assign + 2] == "by" and (
+                after_assign + 2 == n
+                or not (span_text[after_assign + 2].isalnum() or span_text[after_assign + 2] in "_'")
             ):
-                pos += 2
-                while pos < n and span_text[pos] in (" ", "\t"):
-                    pos += 1
-            if pos < n and span_text[pos] == "\n":
-                return span_text[pos + 1 :], start_line + line_offset + 1
-            return span_text[pos:], start_line + line_offset
+                body_pos = after_assign + 2
+                while body_pos < n and span_text[body_pos] in (" ", "\t"):
+                    body_pos += 1
+                line_offset = span_text[:body_pos].count("\n")
+                if body_pos < n and span_text[body_pos] == "\n":
+                    return span_text[body_pos + 1 :], start_line + line_offset + 1
+                return span_text[body_pos:], start_line + line_offset
+            i += 2
+            continue
 
         i += 1
 
+    return None
+
+
+def _extract_proof_body(span_text: str, start_line: int) -> tuple[str, int]:
+    """Extract the proof body after the declaration's top-level `:= by` (or `:=`).
+
+    Returns `(body_text, body_start_line_1based)` preserving line alignment.
+    """
+    tactic_body = _extract_tactic_proof_body(span_text, start_line)
+    if tactic_body is not None:
+        return tactic_body
     return span_text, start_line
 
 
@@ -201,7 +432,7 @@ def score_file(
     index: TraceIndex | None = None,
     source_rel: str = "",
 ) -> dict:
-    """Score each theorem/declaration span in `lean_path` independently using `trace_symbols`."""
+    """Score each tactic proof span in `lean_path` independently using `trace_symbols`."""
     patterns = patterns if patterns is not None else RENDERABLE_PATTERNS
     source_text = lean_path.read_text(encoding="utf-8")
     lines = source_text.splitlines()
@@ -215,7 +446,10 @@ def score_file(
         lo = max(1, sp.start_line)
         hi = min(len(lines), max(lo, sp.end_line))
         span_text = "\n".join(lines[lo - 1 : hi])
-        body_text, body_start_line = _extract_proof_body(span_text, lo)
+        extracted = _extract_tactic_proof_body(span_text, lo)
+        if extracted is None:
+            continue
+        body_text, body_start_line = extracted
         res = score_block(body_text, patterns)
         for item in res["semicolon_lines"]:
             item["line"] = body_start_line + int(item["line"]) - 1

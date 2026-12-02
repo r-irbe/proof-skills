@@ -173,3 +173,63 @@ cases p with
   exact h2
 """
     assert "CIRCULAR_HAVE_DETOUR" in _patterns(proof_abs_pipe)
+
+
+def test_multiline_projection_destructure_isolates_branches() -> None:
+    disjoint_pipe_branches = """
+cases h with
+  | inl hp =>
+    have a := pair.1
+    exact f a hp
+  | inr hq =>
+    have b := pair.2
+    exact g b hq
+"""
+    assert "MULTILINE_PROJECTION_DESTRUCTURE" not in _patterns(disjoint_pipe_branches)
+
+    disjoint_bullets = """
+· have a := pair.1
+  exact f a
+· have b := pair.2
+  exact g b
+"""
+    assert "MULTILINE_PROJECTION_DESTRUCTURE" not in _patterns(disjoint_bullets)
+
+    same_branch_projections = """
+cases h with
+  | inl hp =>
+    have a := pair.1
+    have b := pair.2
+    exact f a b hp
+"""
+    findings = detect_structural_golf_opportunities(same_branch_projections)
+    projs = [f for f in findings if f["pattern"] == "MULTILINE_PROJECTION_DESTRUCTURE"]
+    assert len(projs) == 1
+    assert projs[0]["name"] == "pair"
+
+
+def test_circular_have_detour_ignores_let_bindings_but_catches_have_duplicates() -> None:
+    let_bindings = """
+let left : Projection := mkProj "a"
+let right : Projection := mkProj "b"
+exact ok left right
+"""
+    assert "CIRCULAR_HAVE_DETOUR" not in _patterns(let_bindings)
+
+    mixed_let_and_have = """
+let seed : Nat := 1
+have h : Nat := seed
+exact h
+"""
+    assert "CIRCULAR_HAVE_DETOUR" not in _patterns(mixed_let_and_have)
+
+    dup_haves = """
+have h1 : Projection := p1
+have h2 : Projection := p2
+exact ok h1 h2
+"""
+    findings = detect_structural_golf_opportunities(dup_haves)
+    circ = [f for f in findings if f["pattern"] == "CIRCULAR_HAVE_DETOUR"]
+    assert len(circ) == 1
+    assert circ[0]["name"] == "h2"
+

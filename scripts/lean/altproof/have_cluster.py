@@ -291,7 +291,7 @@ def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
         line_branches.append(tuple(uid for _, uid in branch_stack))
 
     parsed_bindings: list[dict] = []
-    proj_by_source: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
+    proj_by_source: dict[tuple[tuple[int, ...], str], list[tuple[int, str, str]]] = defaultdict(list)
 
     for idx, clean_ln in enumerate(clean_lines, start=1):
         stripped = clean_ln.strip()
@@ -300,7 +300,9 @@ def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
 
         pm = proj_re.match(clean_ln)
         if pm:
-            proj_by_source[pm.group(2)].append((idx, pm.group(1), pm.group(3)))
+            proj_by_source[(line_branches[idx - 1], pm.group(2))].append(
+                (idx, pm.group(1), pm.group(3))
+            )
 
         hm = have_stmt_re.match(clean_ln)
         if hm:
@@ -352,6 +354,8 @@ def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
             for k, v in seen_types.items()
             if v[0] <= cur_col and _is_branch_prefix(v[1], cur_path)
         }
+        if b["kind"] != "have":
+            continue
         t_norm = b["type"]
         if t_norm and len(t_norm) >= 3:
             if t_norm in seen_types:
@@ -457,7 +461,7 @@ def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
         )
 
     # 5. MULTILINE_PROJECTION_DESTRUCTURE: 2+ projections from the same pair/conjunction hypothesis
-    for src_hyp, projs in sorted(proj_by_source.items()):
+    for (_bpath, src_hyp), projs in sorted(proj_by_source.items()):
         if len(projs) >= 2:
             first_ln = projs[0][0]
             bound_names = ", ".join(nm for _, nm, _ in projs)

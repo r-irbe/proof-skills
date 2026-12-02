@@ -32,6 +32,80 @@ class TheoremSpan:
     end_line: int
     end_col: int
     source: str = "ilean"  # "ilean" | "source-regex"
+    decl_line: int | None = None
+
+
+def _strip_comments_for_spans(text: str) -> list[str]:
+    """Strip `--` and nested `/- ... -/` comments while preserving line count."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    block_depth = 0
+    in_line_comment = False
+    in_string = False
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                out.append("\n")
+                in_line_comment = False
+            else:
+                out.append(" ")
+            i += 1
+            continue
+
+        if block_depth > 0:
+            if ch == "\n":
+                out.append("\n")
+                i += 1
+            elif ch == "/" and nxt == "-":
+                out.append("  ")
+                block_depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                out.append("  ")
+                block_depth -= 1
+                i += 2
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+            i += 1
+            continue
+
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and nxt == "-":
+            out.append("  ")
+            block_depth = 1
+            i += 2
+            continue
+        if ch == "-" and nxt == "-":
+            out.append("  ")
+            in_line_comment = True
+            i += 2
+            continue
+
+        out.append(ch)
+        i += 1
+
+    cleaned = "".join(out)
+    return cleaned.splitlines() if text else []
 
 
 class TraceIndex:
@@ -101,6 +175,7 @@ class TraceIndex:
                 self._all_defined_symbols.add(dname)
                 self._all_defined_symbols.add(short)
                 if isinstance(coords, list) and len(coords) >= 4:
+                    decl_line = (int(coords[4]) + 1) if len(coords) >= 8 else None
                     spans.append(
                         TheoremSpan(
                             name=short,
@@ -109,6 +184,7 @@ class TraceIndex:
                             end_line=int(coords[2]) + 1,
                             end_col=int(coords[3]),
                             source="ilean",
+                            decl_line=decl_line,
                         )
                     )
 
@@ -183,6 +259,7 @@ def attribute_theorem_spans(
             return ilean_spans
 
     lines = source_text.splitlines()
+    clean_lines = _strip_comments_for_spans(source_text)
     decl_re = re.compile(
         r"^[ \t]*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|public|scoped|noncomputable)\s+)*"
         r"(?:theorem|lemma|def|abbrev|example)\s+([A-Za-z_][A-Za-z0-9_']*)?"
@@ -192,10 +269,10 @@ def attribute_theorem_spans(
         r"(?:theorem|lemma|def|abbrev|example|structure|inductive|class|instance|namespace|end|section)\b"
     )
     spans: list[TheoremSpan] = []
-    n = len(lines)
+    n = len(clean_lines)
     i = 0
     while i < n:
-        m = decl_re.match(lines[i])
+        m = decl_re.match(clean_lines[i])
         if not m:
             i += 1
             continue
@@ -204,10 +281,10 @@ def attribute_theorem_spans(
         j = i + 1
         end_ln = start_ln
         while j < n:
-            ln = lines[j]
+            ln = clean_lines[j]
             if ln and ln[0] not in (" ", "\t") and top_re.match(ln):
                 break
-            if ln.strip() and not ln.strip().startswith("--"):
+            if ln.strip():
                 end_ln = j + 1
             j += 1
         spans.append(
@@ -216,8 +293,9 @@ def attribute_theorem_spans(
                 start_line=start_ln,
                 start_col=0,
                 end_line=end_ln,
-                end_col=len(lines[end_ln - 1]) if end_ln <= n else 0,
+                end_col=len(lines[end_ln - 1]) if end_ln <= len(lines) else 0,
                 source="source-regex",
+                decl_line=start_ln,
             )
         )
         i = j

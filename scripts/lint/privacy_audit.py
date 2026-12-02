@@ -20,6 +20,7 @@ import os
 import re
 import sys
 import zipfile
+import zlib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -129,18 +130,32 @@ def _scan_binary_bytes(data: bytes, rel_file: str, inner_prefix: str = "") -> li
 
 def _scan_zip_bytes(data: bytes, rel_file: str) -> list[Finding]:
     findings: list[Finding] = []
+    saw_unreadable_entry = False
     try:
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
             for info in zf.infolist():
                 if info.is_dir():
                     continue
-                entry_bytes = zf.read(info.filename)
+                try:
+                    entry_bytes = zf.read(info.filename)
+                except (
+                    RuntimeError,
+                    NotImplementedError,
+                    zlib.error,
+                    EOFError,
+                    zipfile.BadZipFile,
+                ):
+                    saw_unreadable_entry = True
+                    continue
                 try:
                     entry_text = entry_bytes.decode("utf-8")
                     findings.extend(_scan_text(entry_text, rel_file, inner_prefix=info.filename))
                 except UnicodeDecodeError:
                     findings.extend(_scan_binary_bytes(entry_bytes, rel_file, inner_prefix=info.filename))
-    except zipfile.BadZipFile:
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error, EOFError):
+        findings.extend(_scan_binary_bytes(data, rel_file))
+        return findings
+    if saw_unreadable_entry:
         findings.extend(_scan_binary_bytes(data, rel_file))
     return findings
 
