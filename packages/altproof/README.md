@@ -14,7 +14,8 @@
   - Lightweight, self-contained proof closers safe for production formalizations and standalone paper supplements (zero interactive advisor or route-table overhead):
   - **`sum_congr_ring` & `calc_ring_sum`**: One-step `Finset.sum` linear combination, separable double-sum factorization, swapped double-sum (`Finset.sum_comm`), and pointwise ring congruence closers.
   - **`finset_nonneg`, `finset_mono`, & `gcongr_pos`**: Automated `Finset.sum` non-negativity, monotonicity, and structural `gcongr` side-goal closers with universal hypothesis specialization (`specializePointwiseHyps`).
-  - **`convex_comb`, `markov_row_sum`, & `matrix_pos`**: Convex-combination / simplex bounds, row-stochastic Markov kernel & Laplacian zero-row-sum normalization, and entrywise matrix non-negativity/positivity closers.
+  - **`convex_comb`, `markov_row_sum`, `matrix_pos`, & `fin_border_simp`**: Convex-combination / simplex bounds, row-stochastic Markov kernel & Laplacian zero-row-sum normalization, entrywise matrix non-negativity/positivity closers, and bordered `Fin (n + 1)` sum/matrix reductions.
+  - **Heavy Stochastic Bridge (`AltProof.Stochastic` / `AltProofStochastic`)**: `IsBoundedMartingaleDiff`, `weightedPartialSum`, and `martingale_l2_ae_tendsto` ($L^2 \to L^1 \to$ Doob almost-sure convergence) isolated in its own library target so `AltProof.Closers` and `AltProof` remain lightweight (~3,603 modules).
   - **`sup_norm_scale` & `deriv_quot_ring`**: Positive-homogeneous `Finset.sup'` scaling (`sup'_const_mul_of_nonneg`) and denominator-clearing quotient derivative / simplex-ratio ring normalization.
   - **Reusable Domain Bridges**: `fin_card_filter_Ico` (`Fin N` half-open slice cardinality), `natAbs_le_div_of_cast_abs_le` (`Int.natAbs` floor-division bound from real `|.|` inequality), and `zero_sum_vecMul_l1_le_of_entry_floor` (quantitative Doeblin entry-floor $\ell^1$ contraction on zero-sum vectors).
 - **Layer 3 (`AltProof.Tactics` -- Speculative `alt_proof`, `elegance?`, & `bfs_elegance?` Explorers)**:
@@ -81,12 +82,15 @@ open AltProof.Core AltProof.Tactics
 | `convex_comb` | `Closers` | Discharges convex-combination, affine-interpolation, and simplex bounds. | Conjunction unpacking + pairwise non-negative product synthesis + `nlinarith`/`ring`. |
 | `markov_row_sum` | `Closers` | Discharges row-stochastic Markov kernel & Laplacian zero-row-sum identities. | `Matrix.vecMul`/`mulVec` unfolding + `Finset.sum_comm` + row-sum rewriting + `sum_congr_ring`. |
 | `matrix_pos` | `Closers` | Discharges entrywise non-negativity/positivity of kernels and `Fin n` matrices. | `positivity` + `finset_nonneg` + `fin_cases` concrete fallback. |
+| `fin_border_simp` | `Closers` | Automates `Fin (n + 1)` bordered sum and block-matrix `ite`/`dite` reductions. | `Fin.sum_univ_castSucc`/`succ` + `Fin.lastCases`/`cases` + `Matrix.vecMul` unfolding + local hypothesis rewriting. |
+| `martingale_l2_ae_tendsto` | `Stochastic` | $L^2 \to L^1 \to$ Doob almost-sure convergence for square-summable bounded martingale differences. | Orthogonality variance bound + `Submartingale.exists_ae_tendsto_of_bdd` (isolated `AltProofStochastic` target). |
 | `sup_norm_scale` | `Closers` | Pulls `c >= 0` out of `Finset.sup'` and closes sup-norm scaling bounds. | `sup'_const_mul_of_nonneg` + `ring`/`linarith`/`gcongr_pos`. |
 | `deriv_quot_ring` | `Closers` | Clears nonzero denominators in quotient derivative and simplex-ratio goals. | `div_add_div_same`/`div_sub_div_same` + `field_simp` + `ring`. |
 | `gcongr_pos` | `Closers` | Structural monotonicity congruence closing positivity/linear side-goals. | `gcongr <;> first \| rfl \| assumption \| positivity \| linarith \| nlinarith \| omega`. |
-| `alt_proof` | `Tactics` | Automated 24-step fast reduction cascade across core and Mathlib goals. | Ordered `first` cascade from `rfl` through `AltProof.Closers`, `eqsat_rw`, `backchain`, `aesop`. |
-| `elegance?` / `bfs_elegance?` | `Tactics` | Speculative AST-guided 20-route advisor + depth-`<= 3` BFS explorer. | `withoutModifyingState` + `IO.getNumHeartbeats` + `computeCostX10` / `computeTwoAxisCostX10` + `TryThis.addSuggestion`. |
-| `sair_elegance?` / `kernel_elegance?` | `Tactics` | 3-axiom contest-safe (`no-grind`) speculative closer advisor. | Filters out `grind_close`/`bv_decide`/`native_decide`; ranks `kernel_decide`, `eqsat_rw_sair`, and `AltProof.Closers`. |
+| `alt_proof` | `Tactics` | Automated 25-step fast reduction cascade across core and Mathlib goals. | Ordered `first` cascade from `rfl` through `AltProof.Closers`, `eqsat_rw`, `backchain`, `aesop`. |
+| `kernel_alt_proof` / `sair_alt_proof` | `Tactics` | Strictly 3-axiom contest-safe (`no-grind`, zero `bv_decide`) closer cascade. | Contest-safe subset using `kernel_decide` and `eqsat_rw_sair`. |
+| `elegance?` / `bfs_elegance?` | `Tactics` | Speculative AST-guided 20-route advisor + depth-`<= 3` BFS explorer. | `withoutModifyingState` + `IO.getNumHeartbeats` + `Expr.numObjs` + `computeCostX10` + `TryThis.addSuggestion`. |
+| `sair_elegance?` / `kernel_elegance?` | `Tactics` | 3-axiom contest-safe (`no-grind`) speculative closer advisor with BFS fallback. | `assumption` + `tryNamedSumBalance` + 3-axiom closers + `kernel_alt_proof` BFS fallback. |
 
 ---
 

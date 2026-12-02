@@ -14,6 +14,11 @@ lean_lib AltProofClosers where
   srcDir := "."
   roots := #[`AltProof.Closers]
 
+lean_lib AltProofStochastic where
+  srcDir := "."
+  roots := #[`AltProof.Stochastic]
+
 @[default_target]
 lean_lib AltProof where
   srcDir := "."
+  roots := #[`AltProof]

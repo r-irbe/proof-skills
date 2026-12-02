@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             import legibility
         if not rest or rest[0] in ("-h", "--help"):
-            print("usage: altproof legibility <file.lean>")
+            print("usage: altproof legibility --file <file.lean> [--trace-root DIR] | <route-table.json|-> <block-file>")
             return 0
         return legibility.main(["legibility.py"] + rest)
     if cmd in ("axiom-profiles", "axiom_profiles"):

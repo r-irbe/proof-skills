@@ -33,12 +33,17 @@ formalizations and standalone paper supplements (zero interactive advisor or rou
    - `sum_congr_ring`, `calc_ring_sum`, `gcongr_pos`, `finset_nonneg`, `finset_mono`.
 2. **Convex, Markov, and Matrix Domain Closers**:
    - `convex_comb`, `markov_row_sum`, `matrix_pos`.
-3. **Sup-Norm, Quotient-Derivative, Grid-Cardinality, and Doeblin Contraction Bridges**:
+3. **Sup-Norm, Quotient-Derivative, Grid-Cardinality, Bordered-Fin, and Doeblin Bridges**:
+   - `fin_border_simp`: `Fin (n + 1)` bordered sum / block-matrix `ite`/`dite` and `Fin.lastCases`/`Fin.cases` closer.
    - `sup'_const_mul_of_nonneg` & `sup_norm_scale`: positive-homogeneous `Finset.sup'` scaling.
    - `deriv_quot_ring`: pre-normalized denominator-clearing quotient identity closer.
    - `fin_card_filter_Ico`: cardinality of `{i : Fin N | a ≤ i.val ∧ i.val < b}`.
    - `natAbs_le_div_of_cast_abs_le`: integer `natAbs` floor-division bound from real `|·|` inequality.
    - `zero_sum_vecMul_l1_le_of_entry_floor`: Doeblin entry-floor $\ell^1$ contraction on zero-sum vectors.
+
+For heavy probability/measure-theoretic martingale convergence (`martingale_l2_ae_tendsto`),
+import `AltProof.Stochastic` (`AltProofStochastic`) separately so `AltProof.Closers` remains
+lightweight (~3,603 transitive modules).
 -/
 
 open Lean Meta Elab Tactic
@@ -530,5 +535,78 @@ theorem zero_sum_vecMul_l1_le_of_entry_floor {ι κ : Type*} [Fintype ι] [Finty
           rw [Finset.sum_sub_distrib, hrow i, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         simp only [hcol]
         rw [← Finset.sum_mul, mul_comm]
+
+/-- `fin_border_simp` / `fin_border_simp [lems,*]`: automates `Fin (n + 1)` bordered sum and
+    block-matrix reductions via `Fin.sum_univ_castSucc` / `Fin.sum_univ_succ`, `ite`/`dite` index
+    simplification (`Fin.val_castSucc`, `Fin.val_last`, `Fin.val_zero`, `Fin.val_succ`),
+    `Fin.lastCases` / `Fin.cases` splitting, `Matrix.vecMul` / `Matrix.mulVec` / `dotProduct`
+    unfolding, and local equality hypothesis rewriting. Always closes the goal or fails cleanly. -/
+syntax (name := finBorderSimpTactic) "fin_border_simp" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+@[tactic finBorderSimpTactic]
+def evalFinBorderSimp : Tactic := fun stx => do
+  let userLemmas : Array (TSyntax `Lean.Parser.Tactic.simpLemma) :=
+    match stx with
+    | `(tactic| fin_border_simp [$[$ls],*]) => ls
+    | _ => #[]
+  let localLemmas : Array (TSyntax `Lean.Parser.Tactic.simpLemma) ← withMainContext do
+    let mut acc : Array (TSyntax `Lean.Parser.Tactic.simpLemma) := #[]
+    let lctx ← getLCtx
+    for decl in lctx do
+      if !decl.isImplementationDetail && !decl.userName.hasMacroScopes then
+        let ty ← instantiateMVars decl.type
+        if (← isProp ty) && (ty.isForall || ty.isAppOfArity ``Eq 3) then
+          if acc.size < 16 then
+            let idStx := mkIdent decl.userName
+            acc := acc.push (← `(Lean.Parser.Tactic.simpLemma| $idStx:ident))
+    pure acc
+  let allLemmas := userLemmas ++ localLemmas
+  let simpStep ← `(tactic|
+    simp only [
+      Fin.val_castSucc, Fin.val_last, Fin.isLt, Nat.ne_of_lt, Nat.ne_of_gt,
+      Fin.castSucc_ne_last, lt_irrefl,
+      Fin.val_zero, Fin.val_succ, Nat.succ_ne_zero, Nat.zero_lt_succ, Nat.add_sub_cancel,
+      Fin.eta,
+      ↓reduceDIte, ↓reduceIte,
+      Fin.lastCases_last, Fin.lastCases_castSucc, Fin.cases_zero, Fin.cases_succ,
+      Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
+      ← Finset.mul_sum, ← Finset.sum_mul,
+      mul_one, one_mul, add_zero, zero_add, sub_self,
+      $allLemmas,*])
+  let closeLeaf ← `(tactic|
+    first
+    | done
+    | assumption
+    | (ring; done)
+    | linarith
+    | omega
+    | (norm_num; done)
+    | (positivity; done)
+    | (sum_congr_ring; done)
+    | (calc_ring_sum; done)
+    | (deriv_quot_ring; done))
+  let bodyProbe ← `(tactic|
+    first
+    | (rw [Fin.sum_univ_castSucc]; (try $simpStep:tactic); all_goals ($closeLeaf:tactic); done)
+    | (rw [Fin.sum_univ_succ]; (try $simpStep:tactic); all_goals ($closeLeaf:tactic); done)
+    | (dsimp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.of_apply];
+       first
+       | (rw [Fin.sum_univ_castSucc]; (try $simpStep:tactic); all_goals ($closeLeaf:tactic); done)
+       | (rw [Fin.sum_univ_succ]; (try $simpStep:tactic); all_goals ($closeLeaf:tactic); done)
+       | ((try intros); (try $simpStep:tactic); (try split_ifs); all_goals ($closeLeaf:tactic); done))
+    | ((try intros); (try $simpStep:tactic); (try split_ifs); all_goals ($closeLeaf:tactic); done))
+  evalTactic (← `(tactic|
+    first
+    | ($bodyProbe:tactic; done)
+    | (intro i;
+       first
+       | (induction i using Fin.lastCases <;> ($bodyProbe:tactic; done))
+       | (induction i using Fin.cases <;> ($bodyProbe:tactic; done))
+       | ((try intros); $bodyProbe:tactic; done))
+    | (funext j;
+       first
+       | (induction j using Fin.lastCases <;> ($bodyProbe:tactic; done))
+       | (induction j using Fin.cases <;> ($bodyProbe:tactic; done))
+       | ($bodyProbe:tactic; done))))
 
 end AltProof.Closers

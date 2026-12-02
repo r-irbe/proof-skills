@@ -126,6 +126,114 @@ GOLF_PATTERNS: tuple[str, ...] = (
     "SINGLE_USE_TRIVIAL_BINDING",
 )
 
+IMPLICIT_CONTEXT_CONSUMER_RE = re.compile(
+    r"(?:"
+    r"\b(?:omega|linarith|nlinarith|grind|simp_all|simpa|aesop|tauto|"
+    r"assumption|contradiction|trivial|positivity|bv_decide|duper|auto|"
+    r"gcongr|solve_by_elim|backchain|contra_direct|eqsat_rw|eqsat_rw_sair|"
+    r"finset_nonneg|finset_mono|convex_comb|markov_row_sum|matrix_pos|"
+    r"fin_border_simp|alt_proof|kernel_alt_proof|sair_alt_proof)\b"
+    r"|(?:exact|apply)\?"
+    r"|(?:simp|norm_num)\s*(?:only\s*)?\[[^\]]*\*"
+    r")"
+)
+
+_BRANCH_MARKER_RE = re.compile(r"^[ \t]*(?:\u00b7(?=\s|$)|case\b|next\b|\|[^\n]*=>)")
+
+
+def _strip_comments_preserve_lines(text: str) -> list[str]:
+    """Strip `--` and nested `/- ... -/` comments while keeping line count and column offsets."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    block_depth = 0
+    in_line_comment = False
+    in_string = False
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+
+        if in_line_comment:
+            if ch == "\n":
+                out.append("\n")
+                in_line_comment = False
+            else:
+                out.append(" ")
+            i += 1
+            continue
+
+        if block_depth > 0:
+            if ch == "\n":
+                out.append("\n")
+                i += 1
+            elif ch == "/" and nxt == "-":
+                out.append("  ")
+                block_depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                out.append("  ")
+                block_depth -= 1
+                i += 2
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+            i += 1
+            continue
+
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+            continue
+
+        if ch == "/" and nxt == "-":
+            out.append("  ")
+            block_depth = 1
+            i += 2
+            continue
+
+        if ch == "-" and nxt == "-":
+            out.append("  ")
+            in_line_comment = True
+            i += 2
+            continue
+
+        out.append(ch)
+        i += 1
+
+    cleaned = "".join(out)
+    return cleaned.splitlines() if text else []
+
+
+def _is_branch_prefix(prefix: tuple[int, ...], path: tuple[int, ...]) -> bool:
+    return len(prefix) <= len(path) and path[: len(prefix)] == prefix
+
+
+def _is_tautological_have(btype: str, brhs: str) -> bool:
+    """Return True for self-reflexive `have h : x = x := by rfl` / `True := trivial` bindings."""
+    rhs_norm = " ".join(brhs.split())
+    if rhs_norm in ("trivial", "by trivial") and btype == "True":
+        return True
+    if rhs_norm not in ("rfl", "by rfl", "exact rfl", "by exact rfl"):
+        return False
+    for sep in ("=", "\u2194", "<->"):
+        if sep in btype:
+            parts = btype.split(sep)
+            if len(parts) == 2 and parts[0].strip() and parts[0].strip() == parts[1].strip():
+                return True
+    return False
+
 
 def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
     """Detect all 6 structural logic golfing patterns from `numina-lean-agent` (`golfer.md:31-200`):
@@ -142,80 +250,152 @@ def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
       6. `SINGLE_USE_TRIVIAL_BINDING`: `have h := x.symm` / `have h := rfl` / `have h := by rfl`
          used at most once.
     """
-    lines = (proof_text or "").splitlines()
+    raw_text = proof_text or ""
+    clean_lines = _strip_comments_preserve_lines(raw_text)
     findings: list[dict] = []
 
     have_stmt_re = re.compile(
-        r"^[ \t]*(have|let)\s+([A-Za-z_][A-Za-z0-9_']*)\s*(?:(?<!:):(?!\s*=)\s*(.+?))?\s*:=\s*(.*)$"
+        r"^[ \t]*(?:\u00b7[ \t]+)?(have|let)\b"
+        r"(?:\s+([A-Za-z_][A-Za-z0-9_']*))?"
+        r"\s*(?:(?<!:):(?!\s*=)\s*(.+?))?\s*:=\s*(.*)$"
     )
     proj_re = re.compile(
-        r"^[ \t]*(?:have|let)\s+([A-Za-z_][A-Za-z0-9_']*)\s*(?::[^:=]+)?\s*:=\s*([A-Za-z_][A-Za-z0-9_']*)\.(1|2|fst|snd|left|right)\b"
+        r"^[ \t]*(?:\u00b7[ \t]+)?(?:have|let)\s+([A-Za-z_][A-Za-z0-9_']*)\s*(?::[^:=]+)?\s*:=\s*([A-Za-z_][A-Za-z0-9_']*)\.(1|2|fst|snd|left|right)\b"
     )
     trivial_rhs_re = re.compile(
         r"^(?:by\s+)?(?:rfl|exact\s+rfl|[A-Za-z_][A-Za-z0-9_']*\.(?:symm|mp|mpr))\s*$"
     )
     omega_closer_re = re.compile(r"\b(?:omega|linarith|grind)\b")
 
+    # Precompute per-line indentation and active branch path so sibling branches
+    # (`\u00b7`, `case`, `next`) remain isolated for both duplicate and unused checks.
+    branch_stack: list[tuple[int, int]] = []
+    next_branch_uid = 1
+    line_indents: list[int | None] = []
+    line_branches: list[tuple[int, ...]] = []
+    for cl in clean_lines:
+        stripped = cl.strip()
+        if not stripped:
+            line_indents.append(None)
+            line_branches.append(tuple(uid for _, uid in branch_stack))
+            continue
+        cur_indent = len(cl) - len(cl.lstrip(" \t"))
+        while branch_stack and branch_stack[-1][0] > cur_indent:
+            branch_stack.pop()
+        if _BRANCH_MARKER_RE.match(cl):
+            while branch_stack and branch_stack[-1][0] >= cur_indent:
+                branch_stack.pop()
+            branch_stack.append((cur_indent, next_branch_uid))
+            next_branch_uid += 1
+        line_indents.append(cur_indent)
+        line_branches.append(tuple(uid for _, uid in branch_stack))
+
     parsed_bindings: list[dict] = []
     proj_by_source: dict[str, list[tuple[int, str, str]]] = defaultdict(list)
 
-    for idx, raw_ln in enumerate(lines, start=1):
-        stripped = raw_ln.strip()
-        if not stripped or stripped.startswith("--"):
+    for idx, clean_ln in enumerate(clean_lines, start=1):
+        stripped = clean_ln.strip()
+        if not stripped:
             continue
 
-        pm = proj_re.match(raw_ln)
+        pm = proj_re.match(clean_ln)
         if pm:
             proj_by_source[pm.group(2)].append((idx, pm.group(1), pm.group(3)))
 
-        hm = have_stmt_re.match(raw_ln)
+        hm = have_stmt_re.match(clean_ln)
         if hm:
-            kw, bname, btype, brhs = (
-                hm.group(1),
-                hm.group(2),
-                (hm.group(3) or "").strip(),
-                hm.group(4).strip(),
-            )
+            kw = hm.group(1)
+            raw_bname = hm.group(2)
+            if raw_bname is None and kw == "let":
+                continue
+            is_anon = raw_bname is None
+            bname = raw_bname if raw_bname is not None else "this"
+            btype = (hm.group(3) or "").strip()
+            brhs = hm.group(4).strip()
+            have_col = hm.start(1)
+            bpath = line_branches[idx - 1]
+
+            end_idx_0 = idx - 1
+            rhs_parts = [brhs] if brhs else []
+            for j in range(idx, len(clean_lines)):
+                cl_j = clean_lines[j]
+                if not cl_j.strip():
+                    continue
+                indent_j = len(cl_j) - len(cl_j.lstrip(" \t"))
+                if indent_j <= have_col or not _is_branch_prefix(bpath, line_branches[j]):
+                    break
+                end_idx_0 = j
+                rhs_parts.append(cl_j.strip())
+
             parsed_bindings.append(
                 {
                     "line": idx,
+                    "end_line": end_idx_0 + 1,
                     "kind": kw,
                     "name": bname,
+                    "is_anon": is_anon,
                     "type": " ".join(btype.split()),
                     "rhs": brhs,
+                    "rhs_full": " ".join(rhs_parts),
+                    "have_col": have_col,
+                    "branch_path": bpath,
                 }
             )
 
-    # 1. CIRCULAR_HAVE_DETOUR: duplicate have type shapes or circular re-derivation
-    seen_types: dict[str, tuple[int, str]] = {}
+    # 1. CIRCULAR_HAVE_DETOUR: duplicate have type shapes in the same enclosing scope
+    seen_types: dict[str, tuple[int, tuple[int, ...], int, str]] = {}
     for b in parsed_bindings:
+        cur_col = b["have_col"]
+        cur_path = b["branch_path"]
+        seen_types = {
+            k: v
+            for k, v in seen_types.items()
+            if v[0] <= cur_col and _is_branch_prefix(v[1], cur_path)
+        }
         t_norm = b["type"]
         if t_norm and len(t_norm) >= 3:
             if t_norm in seen_types:
-                prev_ln, prev_nm = seen_types[t_norm]
+                _, _, prev_ln, prev_nm = seen_types[t_norm]
+                disp_cur = "have : " + t_norm if b["is_anon"] else f"have {b['name']} : {t_norm}"
+                disp_prev = "have : " + t_norm if prev_nm == "this" else f"have {prev_nm} : {t_norm}"
                 findings.append(
                     {
                         "pattern": "CIRCULAR_HAVE_DETOUR",
                         "line": b["line"],
                         "name": b["name"],
                         "detail": (
-                            f"`have {b['name']} : {t_norm}` duplicates earlier `have {prev_nm} : {t_norm}` "
+                            f"`{disp_cur}` duplicates earlier `{disp_prev}` "
                             f"(line {prev_ln}); reuse `{prev_nm}` directly"
                         ),
                     }
                 )
             else:
-                seen_types[t_norm] = (b["line"], b["name"])
+                seen_types[t_norm] = (cur_col, cur_path, b["line"], b["name"])
 
     # 2. UNUSED_LOCAL_BINDING & 6. SINGLE_USE_TRIVIAL_BINDING & 3. EQUALITY_INEQUALITY_DETOUR
     for b in parsed_bindings:
         bname = b["name"]
         if bname.startswith("_"):
             continue
-        after_text = "\n".join(lines[b["line"] :])
+        after_lines: list[str] = []
+        for j in range(b["end_line"], len(clean_lines)):
+            indent_j = line_indents[j]
+            if indent_j is None:
+                continue
+            if indent_j < b["have_col"] or not _is_branch_prefix(b["branch_path"], line_branches[j]):
+                break
+            after_lines.append(clean_lines[j])
+        after_text = "\n".join(after_lines)
+
         word_rx = re.compile(rf"(?<![A-Za-z0-9_']){re.escape(bname)}(?![A-Za-z0-9_'])")
         uses = len(word_rx.findall(after_text))
         if uses == 0:
+            is_taut = b["kind"] == "have" and _is_tautological_have(b["type"], b["rhs_full"])
+            if not is_taut:
+                if b["is_anon"] and "\u2039" in after_text:
+                    continue
+                if b["kind"] == "have" and IMPLICIT_CONTEXT_CONSUMER_RE.search(after_text):
+                    continue
             findings.append(
                 {
                     "pattern": "UNUSED_LOCAL_BINDING",
@@ -259,9 +439,9 @@ def detect_structural_golf_opportunities(proof_text: str) -> list[dict]:
 
     # 4. OVER_DECOMPOSED_OMEGA_CHAIN: 2+ omega/linarith/grind haves feeding a final omega/linarith/grind
     omega_haves = [
-        b for b in parsed_bindings if omega_closer_re.search(b["rhs"])
+        b for b in parsed_bindings if omega_closer_re.search(b["rhs_full"])
     ]
-    non_empty_lines = [ln.strip() for ln in lines if ln.strip() and not ln.strip().startswith("--")]
+    non_empty_lines = [ln.strip() for ln in clean_lines if ln.strip()]
     final_is_omega = bool(non_empty_lines and omega_closer_re.search(non_empty_lines[-1]))
     if len(omega_haves) >= 2 and final_is_omega:
         findings.append(

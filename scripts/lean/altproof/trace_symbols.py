@@ -104,9 +104,9 @@ class TraceIndex:
                     spans.append(
                         TheoremSpan(
                             name=short,
-                            start_line=int(coords[0]),
+                            start_line=int(coords[0]) + 1,
                             start_col=int(coords[1]),
-                            end_line=int(coords[2]),
+                            end_line=int(coords[2]) + 1,
                             end_col=int(coords[3]),
                             source="ilean",
                         )

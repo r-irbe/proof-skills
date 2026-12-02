@@ -28,6 +28,7 @@ For a full refresh:
 import argparse
 import datetime
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -276,6 +277,24 @@ def extract_theorems_from_file(lean_file: Path) -> list[dict]:
     return names
 
 
+# Directories pruned during Lean source tree walks (dependencies / build / VCS).
+EXCLUDED_DIRS = frozenset({'.lake', '.git', 'node_modules', 'build'})
+
+
+def iter_lean_files(lean_dir: Path) -> list[Path]:
+    """Return sorted `.lean` files under `lean_dir`, pruning `EXCLUDED_DIRS`."""
+    if not lean_dir.exists():
+        return []
+    lean_files: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(lean_dir):
+        dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS)
+        for fname in sorted(filenames):
+            if fname.endswith('.lean'):
+                lean_files.append(Path(dirpath) / fname)
+    lean_files.sort()
+    return lean_files
+
+
 def extract_theorems(lean_dir: Path) -> dict[str, list[dict]]:
     """Extract decl records per module from the live recursive Lean source tree.
 
@@ -285,7 +304,7 @@ def extract_theorems(lean_dir: Path) -> dict[str, list[dict]]:
     `named_decl_names(records)` helpers below.
     """
     results: dict[str, list[dict]] = {}
-    for lean_file in sorted(lean_dir.rglob('*.lean')):
+    for lean_file in iter_lean_files(lean_dir):
         module = lean_file.relative_to(lean_dir).with_suffix('').as_posix().replace('/', '.')
         records = extract_theorems_from_file(lean_file)
         if records:
@@ -364,7 +383,7 @@ def extract_raw_axioms_from_file(lean_file: Path) -> list[tuple[int, str]]:
 def scan_raw_axioms(lean_dir: Path) -> dict[str, list[tuple[int, str]]]:
     """Source-scan every `.lean` file under `lean_dir` for raw `axiom` decls."""
     results: dict[str, list[tuple[int, str]]] = {}
-    for lean_file in sorted(lean_dir.rglob('*.lean')):
+    for lean_file in iter_lean_files(lean_dir):
         findings = extract_raw_axioms_from_file(lean_file)
         if findings:
             module = lean_file.relative_to(lean_dir).with_suffix('').as_posix().replace('/', '.')
@@ -783,7 +802,7 @@ def main():
     if analysis is not None and args.axiom_output.exists():
         capture_mtime = args.axiom_output.stat().st_mtime
         newest_source = 0.0
-        for p in args.lean_dir.rglob('*.lean'):
+        for p in iter_lean_files(args.lean_dir):
             try:
                 newest_source = max(newest_source, p.stat().st_mtime)
             except OSError:
