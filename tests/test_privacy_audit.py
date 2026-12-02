@@ -79,6 +79,24 @@ def test_catches_leaks_in_regular_file_named_target(tmp_path: Path):
     assert {f.file for f in findings_nested} == {"target", "src/target"}
 
 
+def test_skips_submodule_git_pointer_files_while_scanning_target_files(tmp_path: Path):
+    leak = _synthetic_leak_text()
+    (tmp_path / ".git").write_text(
+        "gitdir: ../.git/modules/" + "ea" + "sci\n", encoding="utf-8"
+    )
+    nested = tmp_path / "tools" / "sub"
+    nested.mkdir(parents=True)
+    (nested / ".git").write_text(
+        "gitdir: ../../.git/modules/sub/" + leak, encoding="utf-8"
+    )
+    (tmp_path / "target").write_text(leak, encoding="utf-8")
+
+    findings, scanned = privacy_audit.audit_tree(tmp_path)
+    assert scanned == 1
+    assert {f.file for f in findings} == {"target"}
+    assert {f.rule for f in findings} == {"workstation-home-path", "internal-hostname-2"}
+
+
 def test_repo_root_passes_privacy_audit():
     findings, scanned = privacy_audit.audit_tree(ROOT)
     assert findings == []

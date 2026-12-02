@@ -82,6 +82,8 @@ class Finding:
 
 def _should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root)
+    if path.name == ".git" or ".git" in rel.parts:
+        return True
     parts = rel.parts if path.is_dir() else rel.parts[:-1]
     return any(part in SKIP_DIRS for part in parts)
 
