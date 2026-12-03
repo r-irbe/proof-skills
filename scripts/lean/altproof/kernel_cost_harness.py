@@ -205,3 +205,38 @@ def measure_lean_snippet(
             error_messages=["Elaboration timed out"],
             warning_messages=[],
         )
+
+
+def measure_twinlit_differential(
+    baseline_prelude: str,
+    slots: list[tuple[str, str, str]],
+    *,
+    variants: dict[str, str] | None = None,
+    reps: int = 3,
+    use_lake: bool = False,
+    cwd: Path | str | None = None,
+    dry_run: bool = False,
+    verify_lean: bool = True,
+) -> dict:
+    """Delegate differential PMU benchmarking (`real - twinlit`) to `scripts/lean/twinlit_pmu.py`."""
+    import sys
+
+    lean_scripts_dir = str(Path(__file__).resolve().parents[1])
+    if lean_scripts_dir not in sys.path:
+        sys.path.insert(0, lean_scripts_dir)
+    import twinlit_pmu
+
+    slot_specs = [
+        twinlit_pmu.SlotSpec(slot=name, expr=expr, expected=expected)
+        for name, expr, expected in slots
+    ]
+    return twinlit_pmu.run_twinlit_benchmark(
+        baseline_prelude,
+        slot_specs,
+        variants=variants,
+        reps=reps,
+        use_lake=use_lake,
+        cwd=Path(cwd) if cwd else None,
+        dry_run=dry_run,
+        verify_lean=verify_lean,
+    )

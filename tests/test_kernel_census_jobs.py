@@ -58,7 +58,7 @@ if __name__=='__main__':
         until=time.monotonic()+8
         while time.monotonic()<until:
             result=self.jobs.status_job(self.project,'Fixture',job)
-            if result['job']['state'] not in ('queued','running','cancelling'):return result
+            if result['job']['state'] not in ('queued','running','cancelling') and not self.jobs.execution_busy(self.project,job):return result
             time.sleep(.02)
         self.fail('job did not settle')
 
@@ -131,9 +131,39 @@ if __name__=='__main__':
         self.assertEqual(result['status'],'unverified');self.assertFalse(result['gateEligible'])
 
     def test_previous_boot_recovers_even_when_namespace_changed(self):
-        job=self.start()['job']['id'];self.settled(job);data=self.jobs.read_job(self.project,job)
+        job=self.start()['job']['id'];self.settled(job)
+        self.assertFalse(self.jobs.execution_busy(self.project,job))
+        data=self.jobs.read_job(self.project,job)
         data['state']='running';data['worker']['boot']='previous-boot';data['worker']['namespace']='previous-namespace';self.jobs.write_job(self.project,data)
         result=self.jobs.status_job(self.project,'Fixture',job);self.assertEqual(result['job']['state'],'interrupted')
+
+    def test_settled_waits_for_execution_lock_release_and_stress_recovery(self):
+        import fcntl,threading
+        job=self.start()['job']['id'];self.settled(job)
+        self.assertFalse(self.jobs.execution_busy(self.project,job))
+        lock_path=self.jobs.job_path(self.project,job).with_name('execution.lock')
+        fd=os.open(lock_path,os.O_RDWR|os.O_CREAT,0o600)
+        fcntl.flock(fd,fcntl.LOCK_EX)
+        self.assertTrue(self.jobs.execution_busy(self.project,job))
+        released=threading.Event()
+        def release_later():
+            time.sleep(0.25)
+            fcntl.flock(fd,fcntl.LOCK_UN)
+            os.close(fd)
+            released.set()
+        t=threading.Thread(target=release_later,daemon=True);t.start()
+        t0=time.monotonic()
+        self.settled(job)
+        elapsed=time.monotonic()-t0
+        t.join(timeout=2)
+        self.assertTrue(released.is_set())
+        self.assertGreaterEqual(elapsed,0.20)
+        self.assertFalse(self.jobs.execution_busy(self.project,job))
+        for _ in range(5):
+            data=self.jobs.read_job(self.project,job)
+            data['state']='running';data['worker']['boot']='previous-boot';data['worker']['namespace']='previous-namespace';self.jobs.write_job(self.project,data)
+            result=self.jobs.status_job(self.project,'Fixture',job)
+            self.assertEqual(result['job']['state'],'interrupted')
 
 
     def test_concurrent_subprocess_starts_share_one_job_and_execution(self):

@@ -12,6 +12,7 @@ Supports:
   - altproof report <sandbox_dir> <out_dir>
   - altproof routes [--json | --regen]
   - altproof coupling-scan <root_dir>
+  - altproof twinlit [--probe | --baseline FILE --slot EXPR=VAL ...]
 
 Scoped Unicode policy (INV-001; typographic-free by default).
 """
@@ -42,6 +43,7 @@ SUBCOMMANDS = (
     "legibility",
     "axiom-profiles",
     "coupling-scan",
+    "twinlit",
 )
 
 
@@ -160,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
         print("  legibility      Score proof block legibility and structural golf opportunities")
         print("  axiom-profiles  Audit declaration axiom profiles")
         print("  coupling-scan   Scan module/declaration coupling metrics across a Lean directory")
+        print("  twinlit         Run differential PMU (real - twinlit instructions:u) benchmark")
         return 0
 
     cmd = args[0]
@@ -231,6 +234,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             import coupling_scanner
         return coupling_scanner.main(rest)
+    if cmd in ("twinlit", "twinlit-pmu", "twinlit_pmu"):
+        lean_scripts_dir = str(HERE.parent)
+        if lean_scripts_dir not in sys.path:
+            sys.path.insert(0, lean_scripts_dir)
+        import twinlit_pmu
+        return twinlit_pmu.main(rest)
 
     mod_path = HERE / (cmd.replace("-", "_") + ".py")
     if mod_path.exists():

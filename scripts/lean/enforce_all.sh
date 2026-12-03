@@ -103,6 +103,22 @@ else
 fi
 echo ""
 
+echo "--- Export Cone & Vacuity Gate ---"
+GATE_FLAGS=(--lean-dir "$LEAN_DIR" --project-root . --output "$TRACKING_DIR/export_cone_gate.md")
+if ! command -v lean >/dev/null 2>&1 && ! command -v lake >/dev/null 2>&1; then
+    GATE_FLAGS+=(--no-lean)
+fi
+if [ "$STRICT" = "--strict" ]; then
+    GATE_FLAGS+=(--strict)
+fi
+if run_py export_cone_gate.py "${GATE_FLAGS[@]}" 2>&1; then
+    echo "[PASS] Export cone gate: PASS"
+else
+    echo "[WARN] Export cone gate: issues found"
+    EXIT_CODE=1
+fi
+echo ""
+
 # Phase 3: Reconnaissance
 echo "=== Phase 3: Reconnaissance ==="
 

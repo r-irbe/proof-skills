@@ -5,6 +5,8 @@ These scripts are project-agnostic and portable across any Lean 4 repository. Ru
 ## Core Audit, Quality & Gate Scripts
 
 - `axiom_audit.py` - Generate and parse a Lean axiom contamination report (`--lean-dir`, `--project`, `--expected-axioms`).
+- `export_cone_gate.py` & `export_cone_probe.lean` - Pre-submission kernel `collectExportCone`, `collectActiveRuntimeCone`, axiom-closure, and vacuity/witness gate (`--source`, `--lean-dir`, `--olean-dir`, `--runtime-root`, `--proof-root`, `--require-witness`).
+- `twinlit_pmu.py` - Differential PMU (`real - twinlit` `perf stat -e instructions:u`) benchmark harness with rotated interleaving and identical-source A/A control (`--probe`, `--baseline`, `--variant`, `--slot`, `--dry-run`).
 - `bridge_validator.py` - Check that cross-module references are backed by explicit imports (`--lean-dir`, `--project`).
 - `proof_quality.py` - Static proof-quality heuristics over tactic-mode and term-mode proofs (`--lean-dir`, `--output`). Self-tests: `proof_quality_test.py`.
 - `tautology_scan.py` - Vacuous, tautological, and stubbed theorem scanner (`--lean-dir`, `--allowlist`).
@@ -65,7 +67,7 @@ These scripts are project-agnostic and portable across any Lean 4 repository. Ru
 - `altproof/benchmark_runner.py` - Corpus-wide optimization benchmark runner.
 - `altproof/corpus_report.py` - Whole-corpus elegance report suite generator.
 - `altproof/have_cluster.py` - Cross-theorem `have`-type shape clustering across files.
-- `altproof/kernel_cost_harness.py` - Kernel elaboration heartbeat and wall-clock profiler via `lake env lean`.
+- `altproof/kernel_cost_harness.py` - Kernel elaboration heartbeat, wall-clock, and `twinlit` differential PMU profiler (`altproof twinlit`).
 - `altproof/report_renderer.py` - Non-judgmental verbose-sketch report renderer.
 - `altproof/route_definitions.py` & `altproof/gen_route_table.py` - Single source of truth and generator for `route-table.json`.
 - `altproof/teaching_priority.py` - Teaching-priority ranker (extraction value x low legibility).
