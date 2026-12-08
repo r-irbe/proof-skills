@@ -160,6 +160,60 @@ Defines *what documentation* accompanies the theorem.
 - New reusable lemma introduced: [yes/no]
 ```
 
+## Specify transition-system correspondence
+
+Name the two state types, their initial states, the shared observable labels,
+and the relation between states. State which state properties the relation
+preserves. If implementation steps are internal, define when the other system
+may stutter or take several internal steps to match an observation. Record
+termination, progress, fairness, and timing obligations separately when the
+claim depends on them.
+
+| Claim | Proof obligation |
+| :--- | :--- |
+| Executable decision agrees with a predicate | Prove both directions of `check x = true ↔ Spec x`. This compares decisions for one input. |
+| Implementation preserves reference behavior | Relate initial states. For each implementation transition from related states, exhibit a reference transition with the same observable label and related successors. With the appropriate weak matching rule, this can establish inclusion of observable traces. |
+| Two models are bisimilar | Relate initial states and prove matching steps in both directions for the same relation. Match successors under that relation at each step, including after branching. |
+
+The following signatures express **strong** matching without extra dependencies.
+
+```lean
+set_option autoImplicit false
+
+universe u v w
+
+def MatchesSteps {A : Type u} {B : Type v} {Label : Type w}
+    (stepA : A → Label → A → Prop) (stepB : B → Label → B → Prop)
+    (rel : A → B → Prop) : Prop :=
+  ∀ a b, rel a b → ∀ label a', stepA a label a' →
+    ∃ b', stepB b label b' ∧ rel a' b'
+
+def MatchesBothWays {A : Type u} {B : Type v} {Label : Type w}
+    (stepA : A → Label → A → Prop) (stepB : B → Label → B → Prop)
+    (rel : A → B → Prop) : Prop :=
+  MatchesSteps stepA stepB rel ∧
+    MatchesSteps stepB stepA (fun b a => rel a b)
+```
+
+For example, suppose a bounded queue may refuse work after reaching its limit,
+while the reference queue always admits work. If refusal is observable, the
+reference needs a permitted refusal under the stated condition for the forward
+match. If the reference still admits work at that limit and the implementation
+cannot, the reverse match fails. Relate the states using the queue contents and
+limit relevant to the claim. Supply at least one initial related pair with an
+executable transition.
+
+Keep the finite scenario check beside the proof obligation. Declare the
+required case identifiers independently of the runner. For each case, record
+the initial conditions, ordered inputs, expected observable transitions and
+resulting state properties. Compare the exact case set and the ordered
+observations, including a successful case, a changed guard, and any relevant
+interruption or retry. As negative controls, remove a required case and change a
+transition label or outcome. Both changes should fail the comparison. Record
+whether each observation came from an executable model, an emulator, or the
+runtime. A finite replay supplies evidence for those cases. The theorem
+supplies the quantified correspondence under its stated assumptions.
+
 ## Specification Lifecycle
 
 ```
