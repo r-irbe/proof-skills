@@ -5,9 +5,14 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof.Core
-import AltProof.Closers
-import Mathlib.Tactic.LinearCombination
+module
+
+public import AltProof.Core
+public meta import AltProof.Core
+public import AltProof.Closers
+public import Mathlib.Tactic.LinearCombination
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -153,7 +158,7 @@ deriving Inhabited, Repr
 
 /-- Deterministic candidate comparator ranking by `(costX10, exprSize, heartbeats)` so
     fast closers tied on `costX10` prefer smaller elaborated `Expr` proof terms. -/
-def compareCandidates (a b : (CandidateResult × TSyntax `tactic)) : Bool :=
+meta def compareCandidates (a b : (CandidateResult × TSyntax `tactic)) : Bool :=
   if a.1.costX10 != b.1.costX10 then a.1.costX10 < b.1.costX10
   else if a.1.exprSize != b.1.exprSize then a.1.exprSize < b.1.exprSize
   else a.1.heartbeats < b.1.heartbeats
@@ -162,7 +167,7 @@ def compareCandidates (a b : (CandidateResult × TSyntax `tactic)) : Bool :=
     it closes that goal and all subgoals it creates. Restore the caller's proof state.
     Measure exact kernel/elaborator heartbeats via `IO.getNumHeartbeats` and proof-term
     AST size via `Expr.numObjs` inside a fresh `withCurrHeartbeats` window. -/
-def tryCandidateCloser (tacName : String) (tacStx : Syntax) (steps : Nat := 1) : TacticM (Option CandidateResult) := do
+meta def tryCandidateCloser (tacName : String) (tacStx : Syntax) (steps : Nat := 1) : TacticM (Option CandidateResult) := do
   withCurrHeartbeats <| withoutModifyingState <| withoutRecover <| focus do
     try
       let goal ← getMainGoal
@@ -185,7 +190,7 @@ def tryCandidateCloser (tacName : String) (tacStx : Syntax) (steps : Nat := 1) :
 /-- Bounded depth-$D$ ($D \le 3$) in-kernel `withoutModifyingState` Best-First Search.
     When `contestSafe` is true, substitutes `kernel_alt_proof` for `alt_proof` (zero
     `bv_decide`, zero `grind`, zero `native_decide`). -/
-def tryBfsCandidateClosers (feats : GoalFeatures) (contestSafe : Bool := false) :
+meta def tryBfsCandidateClosers (feats : GoalFeatures) (contestSafe : Bool := false) :
     TacticM (Array (CandidateResult × TSyntax `tactic)) := do
   let leafName := if contestSafe then "kernel_alt_proof" else "alt_proof"
   let mut bfsCandidates : List (Nat × String × TacticM (TSyntax `tactic)) := [
@@ -235,7 +240,7 @@ syntax (name := eleganceTactic) "elegance?" : tactic
 /-- On a finite-sum equality, try to expose which local balances yield the result.
 Inspect at most three recent, spellable equalities and try at most nine signed
 pairs. This is a readability preference, not part of the heartbeat ranking. -/
-private def tryNamedSumBalance : TacticM (Option (TSyntax `tactic)) := withMainContext do
+private meta def tryNamedSumBalance : TacticM (Option (TSyntax `tactic)) := withMainContext do
   let target ← instantiateMVars (← (← getMainGoal).getType)
   unless target.consumeMData.isAppOfArity ``Eq 3 && (extractExprFeatures target).hasFinsetSum do
     return none
@@ -261,7 +266,7 @@ private def tryNamedSumBalance : TacticM (Option (TSyntax `tactic)) := withMainC
   return none
 
 @[tactic eleganceTactic, tactic bfsEleganceTactic]
-def evalElegance : Tactic := fun stx =>
+meta def evalElegance : Tactic := fun stx =>
   withTheReader Core.Context ({ · with maxHeartbeats := 0 }) do
     let goal ← getMainGoal
     let hasSiblings := (← getUnsolvedGoals).length > 1
@@ -358,7 +363,7 @@ def evalElegance : Tactic := fun stx =>
 syntax (name := sairEleganceTactic) ("sair_elegance?" <|> "kernel_elegance?") : tactic
 
 @[tactic sairEleganceTactic]
-def evalSairElegance : Tactic := fun stx =>
+meta def evalSairElegance : Tactic := fun stx =>
   withTheReader Core.Context ({ · with maxHeartbeats := 0 }) do
     let goal ← getMainGoal
     let hasSiblings := (← getUnsolvedGoals).length > 1

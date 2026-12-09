@@ -5,10 +5,14 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import Mathlib.Probability.Martingale.Basic
-import Mathlib.Probability.Martingale.Convergence
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Probability.Martingale.Basic
+public import Mathlib.Probability.Martingale.Convergence
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -280,8 +284,8 @@ theorem weightedPartialSum_eLpNorm_one_le {Ω : Type*} {m : MeasurableSpace Ω}
       (Real.toNNReal ((M ^ 2 * (∑' k, (α k) ^ 2) + 1) / 2) : ℝ≥0∞) := by
   have hS_int : Integrable (weightedPartialSum α η n) μ :=
     integrable_weightedPartialSum hη α n
-  rw [eLpNorm_one_eq_lintegral_enorm hS_int.aestronglyMeasurable,
-    ← ofReal_integral_norm_eq_lintegral_enorm hS_int]
+  rw [eLpNorm_one_eq_lintegral_eNorm hS_int.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hS_int]
   have h_pt : ∀ ω, ‖weightedPartialSum α η n ω‖ ≤
       ((weightedPartialSum α η n ω) ^ 2 + 1) / 2 := by
     intro ω
@@ -321,7 +325,7 @@ theorem martingale_l2_ae_tendsto {Ω : Type*} {m : MeasurableSpace Ω}
     ∀ᵐ ω ∂μ, ∃ c : ℝ,
       Filter.Tendsto (fun n => weightedPartialSum α η n ω) Filter.atTop (nhds c) :=
   (martingale_weightedPartialSum hη α).submartingale.exists_ae_tendsto_of_bdd
-    (weightedPartialSum_eLpNorm_one_le hη hα_sq)
+    ((iSup_le (weightedPartialSum_eLpNorm_one_le hη hα_sq)).trans_lt ENNReal.coe_lt_top)
 
 /-- Alias for `martingale_l2_ae_tendsto`. -/
 theorem weightedPartialSum_ae_tendsto_of_summable_sq {Ω : Type*} {m : MeasurableSpace Ω}
