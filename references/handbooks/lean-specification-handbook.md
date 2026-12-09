@@ -235,7 +235,7 @@ def withdrawWithoutUpdate (authorized : Bool) : Event × Bool :=
 def read (authorized : Bool) : Event :=
   if authorized then .allowed else .denied
 
-/-- The first visible event alone accepts the faulty transition. -/
+/-- The first visible labels agree despite the faulty successor. -/
 example : (withdraw true).1 = (withdrawWithoutUpdate true).1 := rfl
 
 /-- Equality of authorization states fails at the matched successors. -/
@@ -248,9 +248,12 @@ example : read (withdraw true).2 = .denied ∧
 end ExampleAccess
 ```
 
-For weak matching, define the finite sequence of silent steps allowed
-around each visible step and identify which observers treat those steps as
-silent. For a retry, observe effects such as a new commit alongside the
+For weak matching, identify the observer that treats an internal step as
+silent. Match a visible step with zero or more silent steps, the same
+visible label, and zero or more silent steps. Match a silent step with
+zero or more silent steps. Require related final states in both cases.
+State divergence and progress requirements separately when relevant.
+For a retry, observe effects such as a new commit alongside the
 returned value when either is part of the claim. A byte-identical response
 can follow a second commit.
 
