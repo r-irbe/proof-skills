@@ -40,7 +40,7 @@ def test_all_json_files_parse_and_uniform_v050_versions():
     json_files = [
         p
         for p in sorted(ROOT.rglob("*.json"))
-        if not any(part in p.parts for part in (".git", ".worktrees", "node_modules"))
+        if not any(part in p.relative_to(ROOT).parts for part in (".git", ".worktrees", "node_modules"))
     ]
     assert len(json_files) >= 20
     for jf in json_files:
@@ -63,7 +63,7 @@ def test_zero_broken_relative_markdown_links():
     link_re = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
     broken: list[tuple[str, str]] = []
     for md in sorted(ROOT.rglob("*.md")):
-        if any(p in md.parts for p in (".git", ".worktrees", "node_modules", "tools")):
+        if any(p in md.relative_to(ROOT).parts for p in (".git", ".worktrees", "node_modules", "tools")):
             continue
         stripped = re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.DOTALL)
         for m in link_re.finditer(stripped):
