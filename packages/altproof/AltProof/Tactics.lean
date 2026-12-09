@@ -5,8 +5,13 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof.Core
-import AltProof.Closers
+module
+
+public import AltProof.Core
+public meta import AltProof.Core
+public import AltProof.Closers
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -115,7 +120,7 @@ deriving Inhabited, Repr
     if the tactic closes all goals. Measures exact kernel/elaborator heartbeats via `IO.getNumHeartbeats`
     inside a fresh `withCurrHeartbeats` window so probing 15+ candidate closers never starves
     the caller's outer `maxHeartbeats` budget. -/
-def tryCandidateCloser (tacName : String) (tacStx : Syntax) (steps : Nat := 1) : TacticM (Option CandidateResult) := do
+meta def tryCandidateCloser (tacName : String) (tacStx : Syntax) (steps : Nat := 1) : TacticM (Option CandidateResult) := do
   withCurrHeartbeats <| withoutModifyingState do
     try
       let hbStart ← IO.getNumHeartbeats
@@ -133,7 +138,7 @@ def tryCandidateCloser (tacName : String) (tacStx : Syntax) (steps : Nat := 1) :
       return none
 
 /-- Bounded depth-$D$ ($D \le 3$) in-kernel `withoutModifyingState` Best-First Search. -/
-def tryBfsCandidateClosers (feats : GoalFeatures) : TacticM (Array (CandidateResult × TSyntax `tactic)) := do
+meta def tryBfsCandidateClosers (feats : GoalFeatures) : TacticM (Array (CandidateResult × TSyntax `tactic)) := do
   let mut bfsCandidates : List (Nat × String × TacticM (TSyntax `tactic)) := [
     (2, "intros; alt_proof", `(tactic| (intros; alt_proof))),
     (2, "constructor <;> alt_proof", `(tactic| (constructor <;> alt_proof)))
@@ -173,7 +178,7 @@ syntax (name := bfsEleganceTactic) "bfs_elegance?" : tactic
 syntax (name := eleganceTactic) "elegance?" : tactic
 
 @[tactic eleganceTactic, tactic bfsEleganceTactic]
-def evalElegance : Tactic := fun stx =>
+meta def evalElegance : Tactic := fun stx =>
   withTheReader Core.Context ({ · with maxHeartbeats := 0 }) do
     let goal ← getMainGoal
     let target ← instantiateMVars (← goal.getType)

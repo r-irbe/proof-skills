@@ -5,7 +5,14 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import Lean
+module
+
+public import AltProof.GoalFeatures
+meta import AltProof.GoalFeatures
+public import Lean
+public meta import Lean.Elab.Tactic.ElabTerm
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -207,27 +214,15 @@ def routesToJson : String :=
     "    {\"id\": \"" ++ r.id ++ "\", \"family\": \"" ++ r.family ++ "\", \"cost_hint\": \"" ++ r.costHint ++ "\", \"provenance\": \"" ++ r.provenance ++ "\"}"
   "{\n  \"version\": 1,\n  \"routes\": [\n" ++ String.intercalate ",\n" entries ++ "\n  ]\n}\n"
 
-/-- Structural AST features extracted from the active goal `Expr` and local context. -/
-structure GoalFeatures where
-  hasFinsetSum : Bool := false
-  hasAbs : Bool := false
-  hasIteOrDecide : Bool := false
-  hasNegOrContra : Bool := false
-  hasNatArith : Bool := false
-  hasWellFounded : Bool := false
-  hasBitVec : Bool := false
-  hasEquality : Bool := false
-deriving Inhabited, Repr, DecidableEq
-
 /-- Check if an `Expr` mentions any constant name satisfying `pred`. -/
-def exprContainsConst (e : Expr) (pred : Name → Bool) : Bool :=
+meta def exprContainsConst (e : Expr) (pred : Name → Bool) : Bool :=
   Option.isSome <| e.find? fun sub =>
     match sub with
     | .const n _ => pred n
     | _ => false
 
 /-- Extract `GoalFeatures` from a target `Expr` and optional local context expressions. -/
-def extractExprFeatures (target : Expr) : GoalFeatures :=
+meta def extractExprFeatures (target : Expr) : GoalFeatures :=
   { hasFinsetSum := exprContainsConst target fun n => n == `Finset.sum
     hasAbs := exprContainsConst target fun n => n == `abs || n == `Norm.norm || n == `Dist.dist
     hasIteOrDecide := exprContainsConst target fun n =>
@@ -239,20 +234,9 @@ def extractExprFeatures (target : Expr) : GoalFeatures :=
       n == `BitVec || (n.getRoot == `BitVec)
     hasEquality := exprContainsConst target fun n => n == ``Eq || n == ``Iff }
 
-/-- Combine two `GoalFeatures` records by logical OR. -/
-def GoalFeatures.merge (a b : GoalFeatures) : GoalFeatures :=
-  { hasFinsetSum := a.hasFinsetSum || b.hasFinsetSum
-    hasAbs := a.hasAbs || b.hasAbs
-    hasIteOrDecide := a.hasIteOrDecide || b.hasIteOrDecide
-    hasNegOrContra := a.hasNegOrContra || b.hasNegOrContra
-    hasNatArith := a.hasNatArith || b.hasNatArith
-    hasWellFounded := a.hasWellFounded || b.hasWellFounded
-    hasBitVec := a.hasBitVec || b.hasBitVec
-    hasEquality := a.hasEquality || b.hasEquality }
-
 /-- Extract `GoalFeatures` from both the active goal target and all non-implementation
     local declarations in the current `MVarId`'s `LocalContext`. -/
-def extractGoalFeatures (goal : MVarId) : MetaM GoalFeatures :=
+meta def extractGoalFeatures (goal : MVarId) : MetaM GoalFeatures :=
   goal.withContext do
     let target ← instantiateMVars (← goal.getType)
     let mut feats := extractExprFeatures target
@@ -388,7 +372,7 @@ deriving Inhabited
 
 /-- Attempt to apply `rule` at the root of `target`, returning `some (rhs, eqProof)` where
     `eqProof : target = rhs` is a kernel-valid equality term. -/
-def tryApplyRuleAtRoot (rule : EqSatRule) (target : Expr) : MetaM (Option (Expr × Expr)) :=
+meta def tryApplyRuleAtRoot (rule : EqSatRule) (target : Expr) : MetaM (Option (Expr × Expr)) :=
   withoutModifyingState do
     try
       let ruleTy ← inferType rule.proofFn
@@ -415,7 +399,7 @@ def tryApplyRuleAtRoot (rule : EqSatRule) (target : Expr) : MetaM (Option (Expr 
 
 /-- Enumerate all single-step rewrites of `e` (at root and recursively inside `.app` arguments
     via `mkCongrArg` / `mkCongrFun`, bounded to subterm depth 4), returning `(e', proof : e = e')`. -/
-partial def rewriteSubtermsOnce (rules : Array EqSatRule) (e : Expr) (subDepth : Nat := 0) :
+meta partial def rewriteSubtermsOnce (rules : Array EqSatRule) (e : Expr) (subDepth : Nat := 0) :
     MetaM (Array (Expr × Expr)) := do
   let mut out : Array (Expr × Expr) := #[]
   -- 1. Root rewrites
@@ -440,7 +424,7 @@ partial def rewriteSubtermsOnce (rules : Array EqSatRule) (e : Expr) (subDepth :
     whenever forward saturation (`lhs = mid`) and backward saturation (`rhs = mid'`) meet up to
     definitional equality (`isDefEq mid mid'`), reconstructs the exact kernel proof
     `Eq.trans prfL (Eq.symm prfR) : lhs = rhs`! Zero external FFI, 3-axiom clean. -/
-def saturateEquality (rules : Array EqSatRule) (lhs rhs : Expr)
+meta def saturateEquality (rules : Array EqSatRule) (lhs rhs : Expr)
     (maxNodes : Nat := 48) (maxDepth : Nat := 4) : MetaM (Option Expr) := do
   if ← withoutModifyingState (isDefEq lhs rhs) then
     return some (← mkEqRefl lhs)
@@ -453,8 +437,8 @@ def saturateEquality (rules : Array EqSatRule) (lhs rhs : Expr)
 
   while (fwdCursor < fwd.size || bwdCursor < bwd.size) && (fwd.size + bwd.size < maxNodes) do
     -- Expand one forward node
-    if fwdCursor < fwd.size then
-      let cur := fwd[fwdCursor]!
+    if h : fwdCursor < fwd.size then
+      let cur := fwd[fwdCursor]
       fwdCursor := fwdCursor + 1
       if cur.depth < maxDepth then
         let steps ← rewriteSubtermsOnce rules cur.expr
@@ -471,8 +455,9 @@ def saturateEquality (rules : Array EqSatRule) (lhs rhs : Expr)
               fwd := fwd.push { expr := nextE, proofFromRoot := chainPrf, depth := cur.depth + 1 }
 
     -- Expand one backward node
-    if bwdCursor < bwd.size && (fwd.size + bwd.size < maxNodes) then
-      let cur := bwd[bwdCursor]!
+    if h : bwdCursor < bwd.size then
+      if fwd.size + bwd.size ≥ maxNodes then break
+      let cur := bwd[bwdCursor]
       bwdCursor := bwdCursor + 1
       if cur.depth < maxDepth then
         let steps ← rewriteSubtermsOnce rules cur.expr
@@ -490,7 +475,7 @@ def saturateEquality (rules : Array EqSatRule) (lhs rhs : Expr)
 
 /-- Extract bidirectional `EqSatRule`s from an elaborated proof term `prf` (handling both
     universally quantified equality lemmas and conjunctions/iff hypotheses). -/
-def rulesFromExpr (prf : Expr) : MetaM (Array EqSatRule) := do
+meta def rulesFromExpr (prf : Expr) : MetaM (Array EqSatRule) := do
   let ty ← inferType prf
   let (_, _, bodyTy) ← forallMetaTelescopeReducing ty
   let numB := ty.getForallBinderNames.length
@@ -521,7 +506,7 @@ def rulesFromExpr (prf : Expr) : MetaM (Array EqSatRule) := do
 syntax (name := eqsatRwTactic) ("eqsat_rw" <|> "egg_rw") (" [" term,* "]")? : tactic
 
 @[tactic eqsatRwTactic]
-def evalEqsatRw : Tactic := fun stx =>
+meta def evalEqsatRw : Tactic := fun stx =>
   withMainContext do
     let goal ← getMainGoal
     let target ← instantiateMVars (← goal.getType)
@@ -570,7 +555,7 @@ def evalEqsatRw : Tactic := fun stx =>
     `Nat.sub`, `Nat.mul`, `Nat.div`, `Nat.mod`, `Nat.pow`, `Nat.gcd`, `Nat.land`, `Nat.lor`,
     `Nat.xor`, `Nat.shiftLeft`, `Nat.shiftRight`, `Nat.pred`, `Nat.succ`, `Nat.log2`, and closed
     environment definitions without `unsafe evalExpr`. -/
-partial def evalClosedNatExpr (e : Expr) : MetaM Nat := do
+meta partial def evalClosedNatExpr (e : Expr) : MetaM Nat := do
   let env ← getEnv
   let rec eval (t : Expr) : MetaM Nat := do
     match t with
@@ -653,7 +638,7 @@ elab "eval_nat% " t:term : term => do
   return mkRawNatLit v
 
 /-- Evaluate a closed `Bool` expression at elaboration time when possible. -/
-partial def evalClosedBoolExpr? (e : Expr) : MetaM (Option Bool) := do
+meta partial def evalClosedBoolExpr? (e : Expr) : MetaM (Option Bool) := do
   if e.hasLooseBVars || e.hasFVar || e.hasMVar then
     return none
   let rec evalB (t : Expr) : MetaM (Option Bool) := do
@@ -689,7 +674,7 @@ partial def evalClosedBoolExpr? (e : Expr) : MetaM (Option Bool) := do
   evalB e
 
 /-- Check whether `fn` applied to `args` is a full-arity primitive `Nat`-valued application. -/
-def isClosedNatPrimitiveApp (fn : Expr) (args : Array Expr) : Bool :=
+meta def isClosedNatPrimitiveApp (fn : Expr) (args : Array Expr) : Bool :=
   (fn.isConstOf ``OfNat.ofNat && args.size ≥ 2) ||
   (fn.isConstOf ``Nat.succ && args.size == 1) ||
   (fn.isConstOf ``Nat.pred && args.size == 1) ||
@@ -707,7 +692,7 @@ def isClosedNatPrimitiveApp (fn : Expr) (args : Array Expr) : Bool :=
 
 /-- Recursively unfold every constant satisfying `shouldUnfold` inside `e`, beta/zeta/proj-reduce,
     fold closed `Nat` and `Bool.rec` subterms, and apply `Lean.ShareCommon.shareCommon`. -/
-partial def preunfoldExprWith (shouldUnfold : Name → Bool) (e : Expr) : MetaM Expr := do
+meta partial def preunfoldExprWith (shouldUnfold : Name → Bool) (e : Expr) : MetaM Expr := do
   let env ← getEnv
   let rec go (t : Expr) : MetaM Expr := do
     match t with
@@ -783,7 +768,7 @@ elab "preunfold% " "[" ids:ident,* "]" t:term : term <= expectedType? => do
 
 /-- Unrolls `k` iterations of `step : Nat → α → α` starting from `base : α`, beta/zeta-reducing and
     folding closed `Nat`/`Bool` subterms at each step, and hash-consing via `ShareCommon.shareCommon`. -/
-def buildUnrolledLoop (k : Nat) (base step : Expr) : MetaM Expr := do
+meta def buildUnrolledLoop (k : Nat) (base step : Expr) : MetaM Expr := do
   let mut acc := base
   for i in [:k] do
     let idx := mkRawNatLit i

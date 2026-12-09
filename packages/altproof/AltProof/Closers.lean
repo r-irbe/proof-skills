@@ -5,21 +5,25 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import Lean
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Int.Interval
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Matrix.Basic
-import Aesop
+module
+
+public import Lean
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Aesop
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -107,7 +111,7 @@ macro_rules
 /-- Instantiate universally quantified local hypotheses of the form `∀ x : α, ...`,
     `∀ x ∈ s, ...`, `∀ x : α, ∀ j : κ, ...`, and 2-way conjunction predicates
     at the freshly introduced index `iFVar` and membership `hiFVar`. -/
-def specializePointwiseHyps (iFVar hiFVar : Expr) : TacticM Unit :=
+meta def specializePointwiseHyps (iFVar hiFVar : Expr) : TacticM Unit :=
   withMainContext do
     let iType ← inferType iFVar
     let hiType ← inferType hiFVar
@@ -190,7 +194,7 @@ def specializePointwiseHyps (iFVar hiFVar : Expr) : TacticM Unit :=
 syntax (name := finsetNonnegTactic) "finset_nonneg" : tactic
 
 @[tactic finsetNonnegTactic]
-def evalFinsetNonneg : Tactic := fun _ => do
+meta def evalFinsetNonneg : Tactic := fun _ => do
   evalTactic (← `(tactic| apply Finset.sum_nonneg))
   let goal ← getMainGoal
   let (#[iFVar, hiFVar], goal') ← goal.introNP 2
@@ -214,7 +218,7 @@ def evalFinsetNonneg : Tactic := fun _ => do
 syntax (name := finsetMonoTactic) "finset_mono" : tactic
 
 @[tactic finsetMonoTactic]
-def evalFinsetMono : Tactic := fun _ => do
+meta def evalFinsetMono : Tactic := fun _ => do
   evalTactic (← `(tactic| apply Finset.sum_le_sum))
   let goal ← getMainGoal
   let (#[iFVar, hiFVar], goal') ← goal.introNP 2
@@ -236,7 +240,7 @@ def evalFinsetMono : Tactic := fun _ => do
 
 /-- Unpack any WHNF-reducible 2-way conjunction hypotheses and `Matrix.rowStochastic`
     membership hypotheses in the main goal's local context. -/
-def unpackContextAndHyps : TacticM Unit :=
+meta def unpackContextAndHyps : TacticM Unit :=
   withMainContext do
     let env ← getEnv
     let hasSumRow := env.contains `Matrix.sum_row_of_mem_rowStochastic
@@ -278,7 +282,7 @@ def unpackContextAndHyps : TacticM Unit :=
               catch _ => pure ()
 
 /-- Instantiate universally quantified local hypotheses at matching local value variables. -/
-def instantiateLocalForallEqsAndBounds : TacticM Unit :=
+meta def instantiateLocalForallEqsAndBounds : TacticM Unit :=
   withMainContext do
     let lctx ← getLCtx
     let mut valVars : Array (Expr × Expr) := #[]
@@ -317,7 +321,7 @@ def instantiateLocalForallEqsAndBounds : TacticM Unit :=
 syntax (name := convexCombTactic) "convex_comb" : tactic
 
 @[tactic convexCombTactic]
-def evalConvexComb : Tactic := fun _ => do
+meta def evalConvexComb : Tactic := fun _ => do
   try evalTactic (← `(tactic| intros)) catch _ => pure ()
   unpackContextAndHyps
   unpackContextAndHyps
@@ -366,7 +370,7 @@ def evalConvexComb : Tactic := fun _ => do
 syntax (name := markovRowSumTactic) "markov_row_sum" : tactic
 
 @[tactic markovRowSumTactic]
-def evalMarkovRowSum : Tactic := fun _ => do
+meta def evalMarkovRowSum : Tactic := fun _ => do
   try evalTactic (← `(tactic| intros)) catch _ => pure ()
   unpackContextAndHyps
   unpackContextAndHyps
@@ -407,7 +411,7 @@ def evalMarkovRowSum : Tactic := fun _ => do
 syntax (name := matrixPosTactic) "matrix_pos" : tactic
 
 @[tactic matrixPosTactic]
-def evalMatrixPos : Tactic := fun _ => do
+meta def evalMatrixPos : Tactic := fun _ => do
   try evalTactic (← `(tactic| intros)) catch _ => pure ()
   unpackContextAndHyps
   unpackContextAndHyps
