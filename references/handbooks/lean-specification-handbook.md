@@ -214,6 +214,46 @@ whether each observation came from an executable model, an emulator, or the
 runtime. A finite replay supplies evidence for those cases. The theorem
 supplies the quantified correspondence under its stated assumptions.
 
+When checking a withdrawal, include the next read. The same withdrawal
+label can conceal a successor that still allows access. This example
+checks the authorization state immediately and then checks the read outcome.
+
+```lean
+set_option autoImplicit false
+
+namespace ExampleAccess
+
+inductive Event where
+  | withdrawn | allowed | denied
+  deriving DecidableEq
+
+def withdraw (_ : Bool) : Event × Bool := (.withdrawn, false)
+
+def withdrawWithoutUpdate (authorized : Bool) : Event × Bool :=
+  (.withdrawn, authorized)
+
+def read (authorized : Bool) : Event :=
+  if authorized then .allowed else .denied
+
+/-- The first visible event alone accepts the faulty transition. -/
+example : (withdraw true).1 = (withdrawWithoutUpdate true).1 := rfl
+
+/-- Equality of authorization states fails at the matched successors. -/
+example : (withdraw true).2 ≠ (withdrawWithoutUpdate true).2 := by decide
+
+/-- A follow-up observation distinguishes those successors. -/
+example : read (withdraw true).2 = .denied ∧
+    read (withdrawWithoutUpdate true).2 = .allowed := by decide
+
+end ExampleAccess
+```
+
+For weak matching, define the finite sequence of silent steps allowed
+around each visible step and identify which observers treat those steps as
+silent. For a retry, observe effects such as a new commit alongside the
+returned value when either is part of the claim. A byte-identical response
+can follow a second commit.
+
 ## Specification Lifecycle
 
 ```
