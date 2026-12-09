@@ -39,6 +39,9 @@ jobs:
       - name: Verify embedded lean-lsp-mcp engine pin and WASM artifact
         run: python3 scripts/check-engine-pin
 
+      - name: Verify cited rule-lean-* ids resolve in the engine rule catalog
+        run: python3 scripts/lint/rule_citations.py --strict
+
       - name: Validate apm.yml + skills/<name>/SKILL.md (strict)
         run: python3 scripts/lint/apm_validate.py --strict
 
