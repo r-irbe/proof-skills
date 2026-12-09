@@ -32,8 +32,8 @@ through the proof-skills engine pin, so an agent can inspect imports and
 ## Acceptance evidence
 
 - `npm test` in `lean4-lsp-mcp` passes with an isolated `TMPDIR`.
-- Real-file smoke on `EASCI/Tactics.lean` uses the live route and returns
-  correct declaration kinds.
+- Real-file smoke on a production Lean source uses the live route and
+  returns correct declaration kinds.
 - `scripts/check-engine-pin`, `scripts/check-structure`, and the skill
   conformance audit pass in `proof-skills`.
 - Focused proof-skills pytest selection passes from a path outside
