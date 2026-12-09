@@ -47,7 +47,7 @@ it through the `proof-skills` engine pin, then prepare a release for review.
 ## Distribution
 
 - Engine version: `0.9.0`
-- Engine commit: `132b9db1f01b505437e39bb3bb54a8ed790cde24`
+- Engine commit: `7c191e8c16fa57814432314bc598f958ef0dc0fd`
 - `proof-skills` branch: `work/interactive-tooling-20261209`
 - Active integration line: `feat/wavef3-goedel-kimina-hammer` (non-default).
 - Default `main` branches remain untouched; release review happens through
