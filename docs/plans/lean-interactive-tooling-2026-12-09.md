@@ -46,6 +46,12 @@ it through the `proof-skills` engine pin, then prepare a release for review.
 
 ## Distribution
 
+- Review record: `reviews/REV-2026-12-10-interactive-tooling.md`.
+- Local verification on the exact PR head: 304 pytest cases and 11
+  subtests passed; strict manifest, structure, conformance, privacy,
+  and engine-pin checks passed.
+- Merge through the normal PR workflow; do not use an admin bypass.
+
 - Engine version: `0.9.0`
 - Engine commit: `7c191e8c16fa57814432314bc598f958ef0dc0fd`
 - `proof-skills` branch: `work/interactive-tooling-20261209`

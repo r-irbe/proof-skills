@@ -31,6 +31,10 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install embedded Lean engine dependencies
+        working-directory: tools/lean-lsp-mcp
+        run: npm ci --ignore-scripts
+
       - name: Install elan and Lean v4.34.1 toolchain
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.34.1

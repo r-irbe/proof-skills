@@ -212,7 +212,7 @@ def test_kernel_handbook_covers_all_42_laws_and_routes():
     assert "decide +kernel" in kernel_decide_text
 
 
-def test_core_lean_exemplars_and_altproof_core_compile_cleanly():
+def test_core_lean_exemplars_and_altproof_core_compile_cleanly(tmp_path: Path):
     lean_bin = _find_lean_binary()
     require_lean = os.environ.get("PROOF_SKILLS_REQUIRE_LEAN", "") == "1"
     if not lean_bin:
@@ -225,11 +225,22 @@ def test_core_lean_exemplars_and_altproof_core_compile_cleanly():
         ROOT / "templates" / "core" / "examples" / "Template_KernelWHNF.lean",
         ROOT / "templates" / "core" / "examples" / "Template_ProofCarryingCodegen.lean",
         ROOT / "templates" / "core" / "examples" / "Template_Theorem_Exemplar.lean",
-        ROOT / "packages" / "altproof" / "AltProof" / "Core.lean",
     ]
-    for path in exemplars:
+    altproof_root = ROOT / "packages" / "altproof"
+    module_dir = tmp_path / "AltProof"
+    module_dir.mkdir()
+    goal_features = altproof_root / "AltProof" / "GoalFeatures.lean"
+    core = altproof_root / "AltProof" / "Core.lean"
+    compilations = [
+        *[(path, ROOT, []) for path in exemplars],
+        (goal_features, altproof_root, ["-o", str(module_dir / "GoalFeatures.olean")]),
+        (core, altproof_root, []),
+    ]
+    for path, cwd, options in compilations:
         res = subprocess.run(
-            [lean_bin, str(path)],
+            [lean_bin, *options, str(path.relative_to(cwd))],
+            cwd=cwd,
+            env={**os.environ, "LEAN_PATH": str(tmp_path)},
             capture_output=True,
             text=True,
             timeout=90,
