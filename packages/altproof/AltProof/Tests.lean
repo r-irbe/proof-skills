@@ -5,9 +5,11 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof.Tactics
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Matrix.Basic
+module
+
+public import AltProof.Tactics
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Basic
 
 set_option autoImplicit false
 set_option linter.unusedTactic false

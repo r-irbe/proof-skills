@@ -5,8 +5,10 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof
-import AltProof.Stochastic
+module
+
+public import AltProof
+public import AltProof.Stochastic
 
 set_option autoImplicit false
 
