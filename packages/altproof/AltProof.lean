@@ -5,6 +5,8 @@ Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof.Core
-import AltProof.Closers
-import AltProof.Tactics
+module
+
+public import AltProof.Core
+public import AltProof.Closers
+public import AltProof.Tactics
