@@ -22,7 +22,39 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def check_engine_pin(root: Path, check_remote: bool = False) -> list[str]:
+def check_receiver_engine(root: Path, sub_dir: Path, expected: str, launcher: Path | None) -> list[str]:
+    errors: list[str] = []
+    link = subprocess.run(
+        ["git", "-C", str(root), "ls-tree", "HEAD", "--", "tools/lean-lsp-mcp"],
+        capture_output=True, text=True, check=False,
+    )
+    if link.returncode or link.stdout.strip() != f"160000 commit {expected}\ttools/lean-lsp-mcp":
+        errors.append("committed tools/lean-lsp-mcp gitlink does not match the engine pin")
+
+    tracked = subprocess.run(
+        ["git", "--no-optional-locks", "-C", str(sub_dir), "status", "--porcelain=v1",
+         "--untracked-files=no", "--ignore-submodules=none"],
+        capture_output=True, text=True, check=False,
+    )
+    if tracked.returncode:
+        errors.append("could not inspect the engine's tracked state")
+    elif tracked.stdout:
+        errors.append("engine checkout has tracked changes")
+
+    engine_root = sub_dir.resolve()
+    launcher_path = engine_root / "bin" / "lean-lsp-mcp.js"
+    selected_launcher = launcher if launcher is not None else launcher_path
+    if not selected_launcher.is_file() or selected_launcher.resolve() != launcher_path:
+        errors.append(f"configured launcher must resolve to {launcher_path}: {selected_launcher}")
+
+    dist = engine_root / "dist" / "index.js"
+    if not dist.is_file() or dist.resolve() != dist or dist.stat().st_size == 0:
+        errors.append(f"missing, redirected or empty built entry point: {dist}")
+    return errors
+
+
+def check_engine_pin(root: Path, check_remote: bool = False, *, require_built: bool = False,
+                     launcher: Path | None = None) -> list[str]:
     errors: list[str] = []
     pin_file = root / "tools" / "lean-lsp-mcp.pin"
     sub_dir = root / "tools" / "lean-lsp-mcp"
@@ -47,6 +79,11 @@ def check_engine_pin(root: Path, check_remote: bool = False) -> list[str]:
             f"engine submodule drift: tools/lean-lsp-mcp HEAD={actual!r} != pinned={expected!r} "
             f"(fix: git -C {sub_dir} checkout {expected})"
         )
+
+    if require_built:
+        errors.extend(check_receiver_engine(root, sub_dir, expected, launcher))
+        if errors:
+            return errors
 
     src_index = sub_dir / "src" / "index.ts"
     dist_index = sub_dir / "dist" / "index.js"
@@ -94,9 +131,16 @@ def check_engine_pin(root: Path, check_remote: bool = False) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify tools/lean-lsp-mcp submodule pin")
     parser.add_argument("--remote", action="store_true", help="also compare against origin/main")
+    parser.add_argument("--require-built", action="store_true",
+                        help="check the committed gitlink, tracked engine state and built entry point")
+    parser.add_argument("--launcher", type=Path,
+                        help="with --require-built, check the configured launcher path")
     args = parser.parse_args()
+    if args.launcher is not None and not args.require_built:
+        parser.error("--launcher requires --require-built")
     root = Path(__file__).resolve().parents[1]
-    errs = check_engine_pin(root, check_remote=args.remote)
+    errs = check_engine_pin(root, check_remote=args.remote, require_built=args.require_built,
+                            launcher=args.launcher)
     if errs:
         for err in errs:
             print(f"ERROR: {err}", file=sys.stderr)
@@ -107,6 +151,8 @@ def main() -> int:
     if wasm_file.is_file():
         wasm_info = f" (wasm={wasm_file.stat().st_size}B sha256:{_sha256_file(wasm_file)[:16]})"
     print(f"PASS: tools/lean-lsp-mcp pinned at {pin}{wasm_info}")
+    if args.require_built:
+        print("Verified tracked engine state, configured launcher path and built entry point.")
     return 0
 
 
