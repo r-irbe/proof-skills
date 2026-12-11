@@ -54,7 +54,12 @@ def check_receiver_engine(root: Path, sub_dir: Path, expected: str, launcher: Pa
 
 
 def check_engine_pin(root: Path, check_remote: bool = False, *, require_built: bool = False,
-                     launcher: Path | None = None) -> list[str]:
+                     launcher: Path | None = None, expected_dist_sha256: str | None = None) -> list[str]:
+    if expected_dist_sha256 is not None:
+        if not require_built:
+            return ["--expected-dist-sha256 requires --require-built"]
+        if not re.fullmatch(r"[0-9a-f]{64}", expected_dist_sha256):
+            return ["expected built entry point SHA-256 must be 64 lowercase hexadecimal digits"]
     errors: list[str] = []
     pin_file = root / "tools" / "lean-lsp-mcp.pin"
     sub_dir = root / "tools" / "lean-lsp-mcp"
@@ -87,8 +92,8 @@ def check_engine_pin(root: Path, check_remote: bool = False, *, require_built: b
 
     src_index = sub_dir / "src" / "index.ts"
     dist_index = sub_dir / "dist" / "index.js"
-    if dist_index.is_file() and src_index.is_file():
-        if dist_index.stat().st_mtime < src_index.stat().st_mtime:
+    if dist_index.is_file() and (src_index.is_file() or expected_dist_sha256 is not None):
+        if src_index.is_file() and dist_index.stat().st_mtime < src_index.stat().st_mtime:
             errors.append(
                 f"stale prebuilt bundle: {dist_index} is older than {src_index} "
                 f"(fix: npm --prefix {sub_dir} run build)"
@@ -96,6 +101,8 @@ def check_engine_pin(root: Path, check_remote: bool = False, *, require_built: b
         dist_sha = _sha256_file(dist_index)
         if not dist_sha or dist_index.stat().st_size == 0:
             errors.append(f"empty prebuilt bundle: {dist_index}")
+        if expected_dist_sha256 is not None and dist_sha != expected_dist_sha256:
+            errors.append(f"built entry point SHA-256 differs from the independently approved digest: {dist_index}")
 
     wasm_file = sub_dir / "data" / "lean_analyzer.wasm"
     if wasm_file.exists() or (sub_dir / "package.json").is_file():
@@ -135,12 +142,16 @@ def main() -> int:
                         help="check the committed gitlink, tracked engine state and built entry point")
     parser.add_argument("--launcher", type=Path,
                         help="with --require-built, check the configured launcher path")
+    parser.add_argument("--expected-dist-sha256",
+                        help="with --require-built, match dist/index.js to an independently approved SHA-256")
     args = parser.parse_args()
+    if args.expected_dist_sha256 is not None and not args.require_built:
+        parser.error("--expected-dist-sha256 requires --require-built")
     if args.launcher is not None and not args.require_built:
         parser.error("--launcher requires --require-built")
     root = Path(__file__).resolve().parents[1]
     errs = check_engine_pin(root, check_remote=args.remote, require_built=args.require_built,
-                            launcher=args.launcher)
+                            launcher=args.launcher, expected_dist_sha256=args.expected_dist_sha256)
     if errs:
         for err in errs:
             print(f"ERROR: {err}", file=sys.stderr)
@@ -153,6 +164,8 @@ def main() -> int:
     print(f"PASS: tools/lean-lsp-mcp pinned at {pin}{wasm_info}")
     if args.require_built:
         print("Verified tracked engine state, configured launcher path and built entry point.")
+    if args.expected_dist_sha256 is not None:
+        print(f"Verified built entry point SHA-256: {args.expected_dist_sha256}")
     return 0
 
 

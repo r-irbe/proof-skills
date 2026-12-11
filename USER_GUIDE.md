@@ -98,6 +98,12 @@ of a fresh, non-empty built entry point. The entry-point check compares its
 timestamp with `src/index.ts`. Retain a separate build or artifact receipt
 for output provenance and exercise the launcher for runtime verification.
 
+If the handover records an independently approved SHA-256 for the built
+`dist/index.js`, append `--expected-dist-sha256 "$approved_dist_sha256"` to
+the same command. Retain the output with the approved record. This compares
+the entry-point bytes. Dependency integrity, build provenance and launcher
+behavior require their own checks.
+
 ---
 
 ## 2. Skill Routing Architecture (38 Core Skills + 7 Opt-In Pack Skills)
