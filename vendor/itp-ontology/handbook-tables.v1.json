@@ -6,9 +6,9 @@
   "dialects_count": 6,
   "counts": {
     "goal_shape_templates": 190,
-    "intent_phrasebook": 169,
+    "intent_phrasebook": 170,
     "error_to_fix": 149,
-    "total_rows": 508
+    "total_rows": 509
   },
   "goal_shape_templates": [
     {
@@ -3646,6 +3646,17 @@
         "User / Engineer Intent": "Design a theorem statement resistant to vacuity",
         "Recommended Tool / Idiom": "`@lean-specification` + `@counterexample-first-proving`",
         "Actionable Recipe": "Verify preconditions are jointly satisfiable before handing to `prover`"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Verify a required observable path in a refinement",
+      "tactic_or_idiom": "Trace witness from a related initial pair",
+      "notes": "List the required trace independently, then check its observations and successor properties",
+      "columns": {
+        "User / Engineer Intent": "Verify a required observable path in a refinement",
+        "Recommended Tool / Idiom": "Trace witness from a related initial pair",
+        "Actionable Recipe": "List the required trace independently, then check its observations and successor properties"
       }
     },
     {
@@ -10663,7 +10674,7 @@
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
       "goal_shape_count": 3,
-      "intent_count": 2,
+      "intent_count": 3,
       "error_count": 2,
       "goal_shape_templates": [
         {
@@ -10710,6 +10721,17 @@
             "User / Engineer Intent": "Design a theorem statement resistant to vacuity",
             "Recommended Tool / Idiom": "`@lean-specification` + `@counterexample-first-proving`",
             "Actionable Recipe": "Verify preconditions are jointly satisfiable before handing to `prover`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Verify a required observable path in a refinement",
+          "tactic_or_idiom": "Trace witness from a related initial pair",
+          "notes": "List the required trace independently, then check its observations and successor properties",
+          "columns": {
+            "User / Engineer Intent": "Verify a required observable path in a refinement",
+            "Recommended Tool / Idiom": "Trace witness from a related initial pair",
+            "Actionable Recipe": "List the required trace independently, then check its observations and successor properties"
           }
         },
         {

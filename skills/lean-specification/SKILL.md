@@ -58,6 +58,8 @@ stage tracked by document templates.
      both soundness and completeness (`f x = true ↔ Spec x`), never a one-way `f x = true -> ...` implication
      alone
      (`ONE_WAY_BOOL_CHECKER`).
+4. For transition correspondence, list required observable traces independently of both models.
+   Check each trace from a related initial pair and verify its required final state.
 ## Recovery & STOP
 - STOP if the artifact is informal -- extract requirements via `@lean-doc-sync` first.
 - STOP if the spec depends on Mathlib primitives missing at the pin -- escalate to `@lean-research`.
