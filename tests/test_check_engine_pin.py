@@ -1,6 +1,8 @@
 """Exercise the receiver check against real disposable Git trees."""
 
+from hashlib import sha256
 import runpy
+import sys
 import subprocess
 from pathlib import Path
 
@@ -103,3 +105,33 @@ def test_receiver_refuses_empty_or_redirected_dist(checkouts, tmp_path):
     dist.unlink()
     dist.symlink_to(outside)
     assert any("built entry point" in err for err in check_engine_pin(toolkit, require_built=True))
+
+
+def test_receiver_compares_independently_approved_dist_bytes(checkouts):
+    toolkit, engine = checkouts
+    dist = write_dist(engine)
+    approved = sha256(dist.read_bytes()).hexdigest()
+
+    def check():
+        return check_engine_pin(toolkit, require_built=True, expected_dist_sha256=approved)
+
+    assert check() == []
+    dist.write_text("export const version = 2;\n")
+    assert check_engine_pin(toolkit, require_built=True) == []
+    assert any("SHA-256 differs" in error for error in check())
+
+
+def test_receiver_dist_digest_requires_built_mode_and_valid_syntax(checkouts):
+    toolkit, _ = checkouts
+    assert check_engine_pin(toolkit, expected_dist_sha256="a" * 64) == [
+        "--expected-dist-sha256 requires --require-built",
+    ]
+    assert check_engine_pin(toolkit, require_built=True, expected_dist_sha256="A" * 64) == [
+        "expected built entry point SHA-256 must be 64 lowercase hexadecimal digits",
+    ]
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "check-engine-pin"), "--expected-dist-sha256", "a" * 64],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 2
+    assert "--expected-dist-sha256 requires --require-built" in result.stderr
