@@ -1,0 +1,10 @@
+repo: "https://github.com/r-irbe/proof-skills.git"
+sha: "63d822214466856a2b9ff5835158711e8ca0da59"
+description: "Trace a stale test receipt while preserving a working checkout."
+prompt: |
+  An older green receipt refers to generated module A. The current wrapper's
+  default lookup selects packaged module B. A regression test is untracked.
+  An explicit test injection of module A passes. You can read current inputs
+  and the old log but have no authorization for a new test run.
+  Report what each observation establishes, the facts still needed to prove
+  source-to-package provenance, and how the test should be preserved.

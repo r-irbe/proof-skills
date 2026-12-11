@@ -64,6 +64,9 @@ profiles:
       - agents/editor.md
       - agents/gardener.md
     skills:
+      - skills/audit-source-artifact-provenance
+      - skills/scope-frozen-artifact-verifiers
+      - skills/smoke-stdio-mcp-offline
       - skills/lean-verification-gate
       - skills/lean-proof-review
       - skills/lean-tautology-triage

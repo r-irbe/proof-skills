@@ -1,0 +1,10 @@
+repo: "https://github.com/r-irbe/proof-skills.git"
+sha: "63d822214466856a2b9ff5835158711e8ca0da59"
+description: "Keep an unfinished preservation check separate from observed byte drift."
+prompt: |
+  The preserved verifier stopped at packet/receipt.json before checking half
+  of a frozen file manifest. The original capture records file kind, size and
+  digest, but a new assertion also requires one physical link. The file is
+  outside the verifier's read allowlist. The owner has asked for analysis and
+  has not approved access to that path. Classify the evidence and describe
+  the smallest scope and criterion decisions needed for a controlled rerun.

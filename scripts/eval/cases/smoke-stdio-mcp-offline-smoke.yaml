@@ -1,0 +1,18 @@
+id: smoke-stdio-mcp-offline-smoke
+ensemble_rubric: applied-domain-quality
+title: "Exercise an installed MCP launcher offline"
+skill: smoke-stdio-mcp-offline
+difficulty: medium
+input:
+  prompt: >-
+    An authorized offline smoke would start an installer because a runtime dependency is absent.
+  expected_output_substring: >-
+    Hold before launch and preserve the blocked preflight. Initialize, tools/list, the status call and EOF shutdown remain unchecked.
+expected:
+  contains:
+  - "entry-point selection, bootstrap"
+  - "handbook_installed=true card_installed=true"
+grader: deterministic
+tags:
+- verification
+- evidence
