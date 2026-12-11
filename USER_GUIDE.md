@@ -85,6 +85,19 @@ bash scripts/setup-env.sh --doctor     # or: apm run doctor (verifies Python, No
 - **Auto-Bootstrap on First MCP Launch**:
   - `tools/lean-lsp-mcp/bin/lean-lsp-mcp.js` checks for `node_modules/@modelcontextprotocol/sdk` before starting the server. If missing, it automatically runs `npm ci --omit=dev` with all installer output redirected to `stderr` (preserving clean JSON-RPC `stdout`). Any MCP harness launching `bin/lean-lsp-mcp.js` works with zero manual `npm install`.
 
+For a receiving check after building the bundled engine, run from the toolkit
+checkout and pass the launcher path used by the MCP client:
+
+```sh
+python3 scripts/check-engine-pin --require-built --launcher tools/lean-lsp-mcp/bin/lean-lsp-mcp.js
+```
+
+The check compares the committed Git link, the text pin and the engine's HEAD.
+It checks tracked engine changes, the resolved launcher path and the presence
+of a fresh, non-empty built entry point. The entry-point check compares its
+timestamp with `src/index.ts`. Retain a separate build or artifact receipt
+for output provenance and exercise the launcher for runtime verification.
+
 ---
 
 ## 2. Skill Routing Architecture (38 Core Skills + 7 Opt-In Pack Skills)
