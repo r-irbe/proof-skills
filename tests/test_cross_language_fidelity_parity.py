@@ -225,6 +225,7 @@ def test_core_lean_exemplars_and_altproof_core_compile_cleanly(tmp_path: Path):
         ROOT / "templates" / "core" / "examples" / "Template_KernelWHNF.lean",
         ROOT / "templates" / "core" / "examples" / "Template_ProofCarryingCodegen.lean",
         ROOT / "templates" / "core" / "examples" / "Template_Theorem_Exemplar.lean",
+        ROOT / "templates" / "core" / "examples" / "Template_RequiredTrace.lean",
     ]
     altproof_root = ROOT / "packages" / "altproof"
     module_dir = tmp_path / "AltProof"

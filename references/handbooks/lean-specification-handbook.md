@@ -23,6 +23,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | User / Engineer Intent | Recommended Tool / Idiom | Actionable Recipe |
 | :--- | :--- | :--- |
 | Design a theorem statement resistant to vacuity | `@lean-specification` + `@counterexample-first-proving` | Verify preconditions are jointly satisfiable before handing to `prover` |
+| Verify a required observable path in a refinement | Trace witness from a related initial pair | List the required trace independently, then check its observations and successor properties |
 | Avoid over-concrete fixed-arity signatures | Collection/index abstraction (`List α`, `Fin n -> α`) | Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern) |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
@@ -202,6 +203,23 @@ match. If the reference still admits work at that limit and the implementation
 cannot, the reverse match fails. Relate the states using the queue contents and
 limit relevant to the claim. Supply at least one initial related pair with an
 executable transition.
+
+A matching-step proof can pass when both systems omit a required path. A
+transition from an unreachable state also leaves an initial-state claim
+unverified. For each required observation or ordered sequence, freeze a
+scenario ID, an allowed related initial pair, and the required final-state
+properties before reading either model's transitions. Check the path from
+that pair in both models. If a contract requires behavior from every
+admissible initial state or branch, express that quantifier in the theorem.
+For a required refusal, witness the observable denial and the resulting
+state. For a forbidden trace, prove its exclusion under the stated
+assumptions.
+
+The [required trace exemplar](../../templates/core/examples/Template_RequiredTrace.lean)
+checks two identical machines that can serve reads from an initially open
+state. Their step correspondence holds, although withdrawal is disabled.
+Enabling withdrawal gives a path that emits withdrawal followed by a
+denied read and ends in a closed state.
 
 Keep the finite scenario check beside the proof obligation. Declare the
 required case identifiers independently of the runner. For each case, record
