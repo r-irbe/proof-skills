@@ -31,7 +31,7 @@ def test_all_24_souls_parse_and_bind_active_skills():
         assert fm.get("name") == sp.stem
         assert fm.get("role_container") in reg["role_containers"]
         assert fm.get("primary_skill") in active_core, (
-            f"{sp.name}: primary_skill {fm.get('primary_skill')!r} not in active 43 core skills"
+            f"{sp.name}: primary_skill {fm.get('primary_skill')!r} not in active core skills"
         )
         assert fm.get("primary_skill") == reg["soul_overlays"][sp.stem]["primary_skill"]
 
@@ -78,20 +78,29 @@ def test_zero_broken_relative_markdown_links():
     assert not broken, f"Broken relative Markdown links found: {broken[:10]}"
 
 
-def test_50_smoke_cases_and_no_retired_handoffs():
+def test_smoke_cases_cover_all_active_skills_and_handoffs():
     core_slugs = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
     pack_slugs = {p.parent.name for p in (ROOT / "packs" / "applied-strategy" / "skills").glob("*/SKILL.md")}
-    assert len(core_slugs) == 43
+    hermes_slugs = {
+        "audit-source-artifact-provenance",
+        "scope-frozen-artifact-verifiers",
+        "smoke-stdio-mcp-offline",
+    }
+    assert hermes_slugs <= core_slugs
+    assert len(core_slugs - hermes_slugs) == 43
     assert len(pack_slugs) == 7
+    apm = yaml.safe_load((ROOT / "apm.yml").read_text(encoding="utf-8"))
+    governance = set(apm["profiles"]["governance"]["skills"])
+    assert {f"skills/{slug}" for slug in hermes_slugs} <= governance
 
     smoke_files = sorted((ROOT / "scripts" / "eval" / "cases").glob("*-smoke.yaml"))
-    assert len(smoke_files) == 50
     smoke_slugs = {p.stem[:-6] for p in smoke_files}
     assert smoke_slugs == (core_slugs | pack_slugs)
 
-    # All 9 skills/*/tests/*.yaml files must be linked in their parent SKILL.md
+    # Each local scenario must be linked in its parent skill.
     test_yamls = sorted((ROOT / "skills").glob("*/tests/*.yaml"))
-    assert len(test_yamls) == 9
+    assert len(test_yamls) == 9 + len(hermes_slugs)
+    assert {ty.parents[1].name for ty in test_yamls} >= hermes_slugs
     for ty in test_yamls:
         sk_text = (ty.parents[1] / "SKILL.md").read_text(encoding="utf-8")
         assert ty.name in sk_text, f"{ty.relative_to(ROOT)} not linked in SKILL.md"

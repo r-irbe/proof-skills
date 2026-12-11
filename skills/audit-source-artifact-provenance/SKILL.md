@@ -1,33 +1,81 @@
 ---
 name: "audit-source-artifact-provenance"
-description: "Audit stale diagnostic or WASM acceptance receipts: distinguish HEAD, dirty source, untracked regression tests, generated binaries and packaged consumer artifacts; reproduce drift through the real default loader without overwriting WIP."
-version: 3
-created: "2026-11-08"
-updated: "2026-11-08"
+description: |
+  USE FOR: tracing a stale test receipt from source and build output to the artifact a consumer loads.
+  DO NOT USE FOR: certifying an entire dependency population or approving a repair.
+  TRIGGERS: stale receipt, dirty source, packaged WASM, default loader, artifact hash.
+tier: warm
+runtime_targets:
+- copilot-cli
+- claude-code
+- antigravity
+- pi
+- cursor
+- gemini-cli
+dispatch_targets: []
+handoffs:
+  predecessors:
+  - agent:gateway
+  - skill:smoke-stdio-mcp-offline
+  successors:
+  - skill:scope-frozen-artifact-verifiers
+  - skill:lean-doc-sync
+metadata:
+  version: "4"
+  created: "2026-11-08"
+  last_reviewed: "2026-12-11"
 ---
-## When to Use
-Use when old green test receipts refer to source or generated artifacts that may differ from a current consumer checkout. First attribute identities; do not infer that byte drift is a behavioral bug.
 
-## Procedure
-1. Resolve current normative documentation and actual scoped policy before interpreting CI. Stale strict-ASCII comments or grep predicates are not authority to ban ordinary Unicode: distinguish dangerous-character/density controls and explicit machine-file scopes from blanket restrictions.
-2. Obtain approval for execution beyond audit scope. Inventory HEAD, tracked status and relevant untracked files using read-only Git; preserve existing WIP.
-3. Compare old recorded hashes against current working files and HEAD blobs. Missing HEAD blobs may mean untracked tests rather than committed upstream changes.
-4. Identify the consumer's actual artifact lookup order, wrapper and packaged binary. Hash producer output, prototype copy and canonical packaged artifact separately; matching labels or mtimes are insufficient.
-5. Diff older prototypes against the current base before porting; isolate intended fixes from newer behavior a whole-file overlay would erase.
-6. Write independent expectations from current policy and generic negative controls. Probe the real wrapper with identified artifacts, then confirm failure through its actual default loader without injected instances.
-7. Use existing runtimes, private allowlisted home/cache/temp paths and bounded direct logs. Retain intended RED, distinguish setup failures from policy failures and recheck input hashes afterward.
-8. Require a frozen source/test manifest, fresh reproducible build-to-package provenance and appropriate independent review before promotion. A stale CI/policy mismatch requires alignment, not restoration of an obsolete restriction. Keep canonical adoption separate.
-## Pitfalls
-- A tracked-clean checkout may still contain untracked regression tests that a HEAD-only clone omits.
-- A green comparison binary does not prove that current source built it or authorize copying it into canonical data.
-- A prototype whole-file overlay can silently revert newer readiness, lifecycle, context or launcher fixes.
-- Artifact-injected tests alone do not establish what the default production loader actually selects.
-- Concurrent owner commits are observations to preserve and attribute, not changes made by the audit.
-- Read current CI contracts as well as package scripts: successful normal build/tests may coexist with failing size, encoding, runtime-matrix or formal-proof gates. A reproduced baseline failure attributes it but does not waive it.
-- A text-encoding invariant applied recursively to a packaged ELF is a representation mismatch. Contract revisions need owner approval; do not silently use binary skipping, since NUL/invalid UTF-8 in source could bypass it.
-- A source/evidence reviewer who only inspected receipts has not independently rerun tests, rehashed artifacts or certified the whole dependency population. Preserve that distinction in the verdict.
-- Build wrappers may display only final log lines: a zero-test doctest tail is not the full native test count. Inspect the underlying complete log before reporting totals.
-## Verification
-1. Receipts identify exact runtime, wrapper, binary, fixtures, direct return codes and before/after input hashes.
-2. The current default-loader failure is reproduced rather than inferred from file differences.
-3. Required acceptance remains open if source-to-artifact provenance, current tests or repair review is missing.
+# Audit source and artifact provenance
+
+## Routing
+
+Use this audit when an older build or test receipt may describe different
+source, fixtures, or consumer artifacts. Establish which bytes were in use
+before interpreting a changed digest.
+
+## Workflow
+
+1. Record the current policy and acceptance criteria. Read the checker and
+   package scripts where they differ. Apply encoding and size checks to their
+   declared file scopes and record conflicting rules.
+2. Inventory the checkout HEAD, staged and unstaged edits, and relevant
+   untracked files read-only. Compare the receipt's source and test hashes
+   with working files and HEAD blobs. A test absent from HEAD may be local
+   work. Attribute concurrent edits to their owner.
+3. Follow the default consumer lookup through its wrapper. Hash the producer
+   output, any comparison copy and the selected packaged artifact separately.
+   Record the precise selection and build provenance evidence.
+4. With authority to run a test, freeze inputs in an isolated directory. Use
+   current policy to set an independent expected result. Exercise the real
+   wrapper with unchanged lookup settings. Capture command, runtime, fixture
+   and exit status, inspect the complete log, and recheck the input digests.
+   An injected-artifact test covers only the injected case.
+5. Record identity findings, observed behavior, and open acceptance
+   requirements. Before proposing promotion, require build-to-package
+   provenance tied to the current source and test manifest. Compare any
+   proposed patch with the current base to preserve intervening changes.
+
+## Recovery & STOP
+
+- Preserve dirty work and original receipts. Stop at a denied operation or
+  missing authority for a test. Continue identity analysis using admitted data.
+- If lookup cannot be observed, record it as unresolved. Separate setup
+  failure and reproduced behavior from byte differences.
+- If the old receipt covers a retired criterion, keep it with its original
+  outcome and record the current criterion for review.
+
+## Handoffs
+
+- Receive a bounded runtime receipt from `@smoke-stdio-mcp-offline` when
+  it identifies an artifact whose build provenance is open.
+- Send a pinned preservation manifest and the failed criterion to
+  `@scope-frozen-artifact-verifiers` when the checker stopped on scope.
+- Send confirmed identities, tested behavior and evidence limits to
+  `@lean-doc-sync` when a Lean-facing release record needs correction.
+
+## See also
+
+- [Lookup card](../../references/cards/audit-source-artifact-provenance-tables.md)
+- [Handbook](../../references/handbooks/audit-source-artifact-provenance-handbook.md)
+- [Receipt and loader scenario](tests/receipt-and-loader.yaml)

@@ -2,15 +2,37 @@
   "schema_version": "1.0.0",
   "version": "1.0.0",
   "description": "Compiled Goal-Shape Templates, Intent-to-Tactic Phrasebook, Error-to-Fix tables, and Cross-ITP Dialect Mechanisms.",
-  "handbooks_count": 43,
+  "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 184,
-    "intent_phrasebook": 163,
-    "error_to_fix": 143,
-    "total_rows": 490
+    "goal_shape_templates": 190,
+    "intent_phrasebook": 169,
+    "error_to_fix": 149,
+    "total_rows": 508
   },
   "goal_shape_templates": [
+    {
+      "handbook": "audit-source-artifact-provenance-handbook",
+      "goal_shape": "A green receipt predates a build or packaging change",
+      "route_or_concordance": "Compare four identities",
+      "template": "Record source and fixture, build output, bundled member and loader choice.",
+      "columns": {
+        "Goal / Term Shape": "A green receipt predates a build or packaging change",
+        "Primary Tactic / Pattern": "Compare four identities",
+        "Canonical Recipe / Notes": "Record source and fixture, build output, bundled member and loader choice."
+      }
+    },
+    {
+      "handbook": "audit-source-artifact-provenance-handbook",
+      "goal_shape": "A test used an injected artifact",
+      "route_or_concordance": "Exercise the default lookup",
+      "template": "Preserve the injection as a separate control.",
+      "columns": {
+        "Goal / Term Shape": "A test used an injected artifact",
+        "Primary Tactic / Pattern": "Exercise the default lookup",
+        "Canonical Recipe / Notes": "Preserve the injection as a separate control."
+      }
+    },
     {
       "handbook": "counterexample-first-proving-handbook",
       "goal_shape": "Universal arithmetic claim `forall  a b : Nat, P a b`",
@@ -2050,9 +2072,75 @@
         "Concordance ID": "`CONC-15-WELL-FOUNDED-RECURSION`",
         "Lean 4 Target Template": "`def f (x : A) : B := ... termination_by m x decreasing_by omega`"
       }
+    },
+    {
+      "handbook": "scope-frozen-artifact-verifiers-handbook",
+      "goal_shape": "A verifier stops on a historical path",
+      "route_or_concordance": "Account for the whole manifest",
+      "template": "Identify admitted entries, exact exceptions and unresolved paths.",
+      "columns": {
+        "Goal / Term Shape": "A verifier stops on a historical path",
+        "Primary Tactic / Pattern": "Account for the whole manifest",
+        "Canonical Recipe / Notes": "Identify admitted entries, exact exceptions and unresolved paths."
+      }
+    },
+    {
+      "handbook": "scope-frozen-artifact-verifiers-handbook",
+      "goal_shape": "An assertion requires properties absent from the capture",
+      "route_or_concordance": "Ask for the intended criterion",
+      "template": "Retain the original criterion and later measurements separately.",
+      "columns": {
+        "Goal / Term Shape": "An assertion requires properties absent from the capture",
+        "Primary Tactic / Pattern": "Ask for the intended criterion",
+        "Canonical Recipe / Notes": "Retain the original criterion and later measurements separately."
+      }
+    },
+    {
+      "handbook": "smoke-stdio-mcp-offline-handbook",
+      "goal_shape": "The launcher can install missing dependencies",
+      "route_or_concordance": "Check all startup prerequisites",
+      "template": "Hold when runtime dependencies or isolation are missing.",
+      "columns": {
+        "Goal / Term Shape": "The launcher can install missing dependencies",
+        "Primary Tactic / Pattern": "Check all startup prerequisites",
+        "Canonical Recipe / Notes": "Hold when runtime dependencies or isolation are missing."
+      }
+    },
+    {
+      "handbook": "smoke-stdio-mcp-offline-handbook",
+      "goal_shape": "A smoke checks one approved status endpoint",
+      "route_or_concordance": "List operations reached",
+      "template": "Report initialize, list, status and EOF as separate observations.",
+      "columns": {
+        "Goal / Term Shape": "A smoke checks one approved status endpoint",
+        "Primary Tactic / Pattern": "List operations reached",
+        "Canonical Recipe / Notes": "Report initialize, list, status and EOF as separate observations."
+      }
     }
   ],
   "intent_phrasebook": [
+    {
+      "handbook": "audit-source-artifact-provenance-handbook",
+      "intent": "Preserve local regression coverage",
+      "tactic_or_idiom": "Inventory tracked and untracked files",
+      "notes": "Keep the test and working digest, and record its absence from the commit.",
+      "columns": {
+        "Intent": "Preserve local regression coverage",
+        "Recommended Pattern / Tool": "Inventory tracked and untracked files",
+        "Recipe": "Keep the test and working digest, and record its absence from the commit."
+      }
+    },
+    {
+      "handbook": "audit-source-artifact-provenance-handbook",
+      "intent": "Separate audit from promotion",
+      "tactic_or_idiom": "File the identities and observed outcomes",
+      "notes": "Assign open build or review checks to the responsible owner.",
+      "columns": {
+        "Intent": "Separate audit from promotion",
+        "Recommended Pattern / Tool": "File the identities and observed outcomes",
+        "Recipe": "Assign open build or review checks to the responsible owner."
+      }
+    },
     {
       "handbook": "counterexample-first-proving-handbook",
       "intent": "\"Check if a new theorem statement is actually true before proving\"",
@@ -3845,9 +3933,75 @@
         "Lean 4 Equivalent": "`filter_upwards with n hn`",
         "Translation Notes": "Filter eventuality discharge (`CONC-20`)"
       }
+    },
+    {
+      "handbook": "scope-frozen-artifact-verifiers-handbook",
+      "intent": "Rerun a corrected scope",
+      "tactic_or_idiom": "Pin the files and new verifier",
+      "notes": "Approve exact entries and label the output as a separate run.",
+      "columns": {
+        "Intent": "Rerun a corrected scope",
+        "Recommended Pattern / Tool": "Pin the files and new verifier",
+        "Recipe": "Approve exact entries and label the output as a separate run."
+      }
+    },
+    {
+      "handbook": "scope-frozen-artifact-verifiers-handbook",
+      "intent": "Explain a partial result",
+      "tactic_or_idiom": "List exercised roots and unchecked gates",
+      "notes": "Keep the prior outcome and document the new coverage.",
+      "columns": {
+        "Intent": "Explain a partial result",
+        "Recommended Pattern / Tool": "List exercised roots and unchecked gates",
+        "Recipe": "Keep the prior outcome and document the new coverage."
+      }
+    },
+    {
+      "handbook": "smoke-stdio-mcp-offline-handbook",
+      "intent": "Bind results to a launcher",
+      "tactic_or_idiom": "Record the actual executable chain",
+      "notes": "Keep full configured arguments separately from a potentially truncated trace.",
+      "columns": {
+        "Intent": "Bind results to a launcher",
+        "Recommended Pattern / Tool": "Record the actual executable chain",
+        "Recipe": "Keep full configured arguments separately from a potentially truncated trace."
+      }
+    },
+    {
+      "handbook": "smoke-stdio-mcp-offline-handbook",
+      "intent": "Preserve startup evidence",
+      "tactic_or_idiom": "Separate stdout, stderr and process status",
+      "notes": "Keep the original verdict on any timeout or failed shutdown.",
+      "columns": {
+        "Intent": "Preserve startup evidence",
+        "Recommended Pattern / Tool": "Separate stdout, stderr and process status",
+        "Recipe": "Keep the original verdict on any timeout or failed shutdown."
+      }
     }
   ],
   "error_to_fix": [
+    {
+      "handbook": "audit-source-artifact-provenance-handbook",
+      "error_pattern": "Current digest differs from the receipt",
+      "cause": "Two revisions or representations are mixed",
+      "fix": "Identify the current bytes and test behavior under the current criterion.",
+      "columns": {
+        "Error / Bottleneck": "Current digest differs from the receipt",
+        "Root Cause": "Two revisions or representations are mixed",
+        "Remediating Fix": "Identify the current bytes and test behavior under the current criterion."
+      }
+    },
+    {
+      "handbook": "audit-source-artifact-provenance-handbook",
+      "error_pattern": "The log tail reports zero tests",
+      "cause": "The wrapper only displays its final phase",
+      "fix": "Read the complete log and report which phase actually ran tests.",
+      "columns": {
+        "Error / Bottleneck": "The log tail reports zero tests",
+        "Root Cause": "The wrapper only displays its final phase",
+        "Remediating Fix": "Read the complete log and report which phase actually ran tests."
+      }
+    },
     {
       "handbook": "counterexample-first-proving-handbook",
       "error_pattern": "`plausible` reports `Unable to synthesize SampleableExt`",
@@ -5420,9 +5574,132 @@
         "Root Cause (Rocq vs Lean 4)": "MathComp keys instances on projections; Lean keys on types",
         "Deterministic Fix": "Define `instance : Ring T := ...` on the carrier type `T` (or a `Type` wrapper synonym)"
       }
+    },
+    {
+      "handbook": "scope-frozen-artifact-verifiers-handbook",
+      "error_pattern": "Read denied before digest comparison",
+      "cause": "Required input is outside the allowed scope",
+      "fix": "Retain the stop and seek authority for the exact required file.",
+      "columns": {
+        "Error / Bottleneck": "Read denied before digest comparison",
+        "Root Cause": "Required input is outside the allowed scope",
+        "Remediating Fix": "Retain the stop and seek authority for the exact required file."
+      }
+    },
+    {
+      "handbook": "scope-frozen-artifact-verifiers-handbook",
+      "error_pattern": "New inode criterion fails on a byte-identical file",
+      "cause": "Current topology and captured identity differ",
+      "fix": "Report the two observations and assign the criterion decision.",
+      "columns": {
+        "Error / Bottleneck": "New inode criterion fails on a byte-identical file",
+        "Root Cause": "Current topology and captured identity differ",
+        "Remediating Fix": "Report the two observations and assign the criterion decision."
+      }
+    },
+    {
+      "handbook": "smoke-stdio-mcp-offline-handbook",
+      "error_pattern": "A trace sees an extra executable",
+      "cause": "The configured runtime may be a dispatcher",
+      "fix": "Use exact process and executable evidence for any exception.",
+      "columns": {
+        "Error / Bottleneck": "A trace sees an extra executable",
+        "Root Cause": "The configured runtime may be a dispatcher",
+        "Remediating Fix": "Use exact process and executable evidence for any exception."
+      }
+    },
+    {
+      "handbook": "smoke-stdio-mcp-offline-handbook",
+      "error_pattern": "The launcher must be killed after EOF",
+      "cause": "Shutdown did not complete successfully",
+      "fix": "Terminate the owned group and report forced termination.",
+      "columns": {
+        "Error / Bottleneck": "The launcher must be killed after EOF",
+        "Root Cause": "Shutdown did not complete successfully",
+        "Remediating Fix": "Terminate the owned group and report forced termination."
+      }
     }
   ],
   "by_handbook": {
+    "audit-source-artifact-provenance-handbook": {
+      "file": "references/handbooks/audit-source-artifact-provenance-handbook.md",
+      "skill_ref": "skills/audit-source-artifact-provenance/SKILL.md",
+      "goal_shape_count": 2,
+      "intent_count": 2,
+      "error_count": 2,
+      "goal_shape_templates": [
+        {
+          "handbook": "audit-source-artifact-provenance-handbook",
+          "goal_shape": "A green receipt predates a build or packaging change",
+          "route_or_concordance": "Compare four identities",
+          "template": "Record source and fixture, build output, bundled member and loader choice.",
+          "columns": {
+            "Goal / Term Shape": "A green receipt predates a build or packaging change",
+            "Primary Tactic / Pattern": "Compare four identities",
+            "Canonical Recipe / Notes": "Record source and fixture, build output, bundled member and loader choice."
+          }
+        },
+        {
+          "handbook": "audit-source-artifact-provenance-handbook",
+          "goal_shape": "A test used an injected artifact",
+          "route_or_concordance": "Exercise the default lookup",
+          "template": "Preserve the injection as a separate control.",
+          "columns": {
+            "Goal / Term Shape": "A test used an injected artifact",
+            "Primary Tactic / Pattern": "Exercise the default lookup",
+            "Canonical Recipe / Notes": "Preserve the injection as a separate control."
+          }
+        }
+      ],
+      "intent_phrasebook": [
+        {
+          "handbook": "audit-source-artifact-provenance-handbook",
+          "intent": "Preserve local regression coverage",
+          "tactic_or_idiom": "Inventory tracked and untracked files",
+          "notes": "Keep the test and working digest, and record its absence from the commit.",
+          "columns": {
+            "Intent": "Preserve local regression coverage",
+            "Recommended Pattern / Tool": "Inventory tracked and untracked files",
+            "Recipe": "Keep the test and working digest, and record its absence from the commit."
+          }
+        },
+        {
+          "handbook": "audit-source-artifact-provenance-handbook",
+          "intent": "Separate audit from promotion",
+          "tactic_or_idiom": "File the identities and observed outcomes",
+          "notes": "Assign open build or review checks to the responsible owner.",
+          "columns": {
+            "Intent": "Separate audit from promotion",
+            "Recommended Pattern / Tool": "File the identities and observed outcomes",
+            "Recipe": "Assign open build or review checks to the responsible owner."
+          }
+        }
+      ],
+      "error_to_fix": [
+        {
+          "handbook": "audit-source-artifact-provenance-handbook",
+          "error_pattern": "Current digest differs from the receipt",
+          "cause": "Two revisions or representations are mixed",
+          "fix": "Identify the current bytes and test behavior under the current criterion.",
+          "columns": {
+            "Error / Bottleneck": "Current digest differs from the receipt",
+            "Root Cause": "Two revisions or representations are mixed",
+            "Remediating Fix": "Identify the current bytes and test behavior under the current criterion."
+          }
+        },
+        {
+          "handbook": "audit-source-artifact-provenance-handbook",
+          "error_pattern": "The log tail reports zero tests",
+          "cause": "The wrapper only displays its final phase",
+          "fix": "Read the complete log and report which phase actually ran tests.",
+          "columns": {
+            "Error / Bottleneck": "The log tail reports zero tests",
+            "Root Cause": "The wrapper only displays its final phase",
+            "Remediating Fix": "Read the complete log and report which phase actually ran tests."
+          }
+        }
+      ]
+    },
     "counterexample-first-proving-handbook": {
       "file": "references/handbooks/counterexample-first-proving-handbook.md",
       "skill_ref": "skills/counterexample-first-proving/SKILL.md",
@@ -11384,6 +11661,164 @@
             "Porting Issue": "`HB.instance` canonical projection mismatch",
             "Root Cause (Rocq vs Lean 4)": "MathComp keys instances on projections; Lean keys on types",
             "Deterministic Fix": "Define `instance : Ring T := ...` on the carrier type `T` (or a `Type` wrapper synonym)"
+          }
+        }
+      ]
+    },
+    "scope-frozen-artifact-verifiers-handbook": {
+      "file": "references/handbooks/scope-frozen-artifact-verifiers-handbook.md",
+      "skill_ref": "skills/scope-frozen-artifact-verifiers/SKILL.md",
+      "goal_shape_count": 2,
+      "intent_count": 2,
+      "error_count": 2,
+      "goal_shape_templates": [
+        {
+          "handbook": "scope-frozen-artifact-verifiers-handbook",
+          "goal_shape": "A verifier stops on a historical path",
+          "route_or_concordance": "Account for the whole manifest",
+          "template": "Identify admitted entries, exact exceptions and unresolved paths.",
+          "columns": {
+            "Goal / Term Shape": "A verifier stops on a historical path",
+            "Primary Tactic / Pattern": "Account for the whole manifest",
+            "Canonical Recipe / Notes": "Identify admitted entries, exact exceptions and unresolved paths."
+          }
+        },
+        {
+          "handbook": "scope-frozen-artifact-verifiers-handbook",
+          "goal_shape": "An assertion requires properties absent from the capture",
+          "route_or_concordance": "Ask for the intended criterion",
+          "template": "Retain the original criterion and later measurements separately.",
+          "columns": {
+            "Goal / Term Shape": "An assertion requires properties absent from the capture",
+            "Primary Tactic / Pattern": "Ask for the intended criterion",
+            "Canonical Recipe / Notes": "Retain the original criterion and later measurements separately."
+          }
+        }
+      ],
+      "intent_phrasebook": [
+        {
+          "handbook": "scope-frozen-artifact-verifiers-handbook",
+          "intent": "Rerun a corrected scope",
+          "tactic_or_idiom": "Pin the files and new verifier",
+          "notes": "Approve exact entries and label the output as a separate run.",
+          "columns": {
+            "Intent": "Rerun a corrected scope",
+            "Recommended Pattern / Tool": "Pin the files and new verifier",
+            "Recipe": "Approve exact entries and label the output as a separate run."
+          }
+        },
+        {
+          "handbook": "scope-frozen-artifact-verifiers-handbook",
+          "intent": "Explain a partial result",
+          "tactic_or_idiom": "List exercised roots and unchecked gates",
+          "notes": "Keep the prior outcome and document the new coverage.",
+          "columns": {
+            "Intent": "Explain a partial result",
+            "Recommended Pattern / Tool": "List exercised roots and unchecked gates",
+            "Recipe": "Keep the prior outcome and document the new coverage."
+          }
+        }
+      ],
+      "error_to_fix": [
+        {
+          "handbook": "scope-frozen-artifact-verifiers-handbook",
+          "error_pattern": "Read denied before digest comparison",
+          "cause": "Required input is outside the allowed scope",
+          "fix": "Retain the stop and seek authority for the exact required file.",
+          "columns": {
+            "Error / Bottleneck": "Read denied before digest comparison",
+            "Root Cause": "Required input is outside the allowed scope",
+            "Remediating Fix": "Retain the stop and seek authority for the exact required file."
+          }
+        },
+        {
+          "handbook": "scope-frozen-artifact-verifiers-handbook",
+          "error_pattern": "New inode criterion fails on a byte-identical file",
+          "cause": "Current topology and captured identity differ",
+          "fix": "Report the two observations and assign the criterion decision.",
+          "columns": {
+            "Error / Bottleneck": "New inode criterion fails on a byte-identical file",
+            "Root Cause": "Current topology and captured identity differ",
+            "Remediating Fix": "Report the two observations and assign the criterion decision."
+          }
+        }
+      ]
+    },
+    "smoke-stdio-mcp-offline-handbook": {
+      "file": "references/handbooks/smoke-stdio-mcp-offline-handbook.md",
+      "skill_ref": "skills/smoke-stdio-mcp-offline/SKILL.md",
+      "goal_shape_count": 2,
+      "intent_count": 2,
+      "error_count": 2,
+      "goal_shape_templates": [
+        {
+          "handbook": "smoke-stdio-mcp-offline-handbook",
+          "goal_shape": "The launcher can install missing dependencies",
+          "route_or_concordance": "Check all startup prerequisites",
+          "template": "Hold when runtime dependencies or isolation are missing.",
+          "columns": {
+            "Goal / Term Shape": "The launcher can install missing dependencies",
+            "Primary Tactic / Pattern": "Check all startup prerequisites",
+            "Canonical Recipe / Notes": "Hold when runtime dependencies or isolation are missing."
+          }
+        },
+        {
+          "handbook": "smoke-stdio-mcp-offline-handbook",
+          "goal_shape": "A smoke checks one approved status endpoint",
+          "route_or_concordance": "List operations reached",
+          "template": "Report initialize, list, status and EOF as separate observations.",
+          "columns": {
+            "Goal / Term Shape": "A smoke checks one approved status endpoint",
+            "Primary Tactic / Pattern": "List operations reached",
+            "Canonical Recipe / Notes": "Report initialize, list, status and EOF as separate observations."
+          }
+        }
+      ],
+      "intent_phrasebook": [
+        {
+          "handbook": "smoke-stdio-mcp-offline-handbook",
+          "intent": "Bind results to a launcher",
+          "tactic_or_idiom": "Record the actual executable chain",
+          "notes": "Keep full configured arguments separately from a potentially truncated trace.",
+          "columns": {
+            "Intent": "Bind results to a launcher",
+            "Recommended Pattern / Tool": "Record the actual executable chain",
+            "Recipe": "Keep full configured arguments separately from a potentially truncated trace."
+          }
+        },
+        {
+          "handbook": "smoke-stdio-mcp-offline-handbook",
+          "intent": "Preserve startup evidence",
+          "tactic_or_idiom": "Separate stdout, stderr and process status",
+          "notes": "Keep the original verdict on any timeout or failed shutdown.",
+          "columns": {
+            "Intent": "Preserve startup evidence",
+            "Recommended Pattern / Tool": "Separate stdout, stderr and process status",
+            "Recipe": "Keep the original verdict on any timeout or failed shutdown."
+          }
+        }
+      ],
+      "error_to_fix": [
+        {
+          "handbook": "smoke-stdio-mcp-offline-handbook",
+          "error_pattern": "A trace sees an extra executable",
+          "cause": "The configured runtime may be a dispatcher",
+          "fix": "Use exact process and executable evidence for any exception.",
+          "columns": {
+            "Error / Bottleneck": "A trace sees an extra executable",
+            "Root Cause": "The configured runtime may be a dispatcher",
+            "Remediating Fix": "Use exact process and executable evidence for any exception."
+          }
+        },
+        {
+          "handbook": "smoke-stdio-mcp-offline-handbook",
+          "error_pattern": "The launcher must be killed after EOF",
+          "cause": "Shutdown did not complete successfully",
+          "fix": "Terminate the owned group and report forced termination.",
+          "columns": {
+            "Error / Bottleneck": "The launcher must be killed after EOF",
+            "Root Cause": "Shutdown did not complete successfully",
+            "Remediating Fix": "Terminate the owned group and report forced termination."
           }
         }
       ]

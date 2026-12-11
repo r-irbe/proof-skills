@@ -20,6 +20,11 @@
       "passed": true,
       "score": 1.0
     },
+    "audit-source-artifact-provenance-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
     "counterexample-first-proving-smoke": {
       "grader": "deterministic",
       "passed": true,
@@ -321,6 +326,16 @@
       "score": 1.0
     },
     "rocq-proof-adapter-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "scope-frozen-artifact-verifiers-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "smoke-stdio-mcp-offline-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0

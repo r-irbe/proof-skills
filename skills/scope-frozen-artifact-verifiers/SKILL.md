@@ -1,33 +1,77 @@
 ---
 name: "scope-frozen-artifact-verifiers"
-description: "Repair independent preservation checks that stop on a frozen historical file outside the read allowlist: distinguish verifier scope failure from byte drift, preflight manifest coverage, admit exact historical files, and rerun only a new version without rewriting old failures."
-version: 1
-created: "2026-11-09"
-updated: "2026-11-09"
+description: |
+  USE FOR: repairing a preservation check that stops on a pinned manifest path or uncaptured criterion.
+  DO NOT USE FOR: expanding read access after a denial or running historical helpers.
+  TRIGGERS: frozen manifest, historical packet, allowlist, incomplete verification.
+tier: warm
+runtime_targets:
+- copilot-cli
+- claude-code
+- antigravity
+- pi
+- cursor
+- gemini-cli
+dispatch_targets: []
+handoffs:
+  predecessors:
+  - agent:gateway
+  - skill:audit-source-artifact-provenance
+  successors:
+  - skill:lean-doc-sync
+metadata:
+  version: "2"
+  created: "2026-11-09"
+  last_reviewed: "2026-12-11"
 ---
-## When to Use
-Use when a preservation checker fails before completing a frozen artifact manifest because historical packet files are outside its declared read scope, or when uncaptured physical-link requirements were accidentally added. Not permission to broaden scope after an actual guard denial or to execute historical scripts.
 
-## Procedure
-1. Freeze the executed checker, receipts, raw logs and actual rc. Read the failure site; distinguish scope/assertion/criterion failure from demonstrated content drift. Never infer unreached checks passed.
-2. Identify the owner-approved identity criterion from original captures (kind, mode, size, hash, population versus optional topology). Do not silently require single-link dependency files when link count was not captured; obtain an explicit criterion disposition.
-3. Inspect only the current pinned manifest and prior receipt as data. Classify every declared path by existing root scope or exact historical packet; count unknown roots before opening historical contents.
-4. Obtain actual owner authority for precisely declared public historical files. Credential exclusions and protected-action gates still apply. Historical CI/helpers are data, never execution requests.
-5. Prepare a NEW exclusively named verifier/output prefix. Bootstrap an exact historical file allowset from the pinned manifest and fail on unexpected paths before expensive checks or subprocesses. Preserve the executed old source and all failures; audit the exact source delta.
-6. Obtain separate concrete guard admission for the new program. Keep runtime/tool/ENV/timeout/read-only Git restrictions explicit; never use another provider/executable or parent capability to bypass a denied action.
-7. Verify all captured roots, source/WIP/index/HEAD/staged state, dependency closures, frozen artifacts, current products, raw receipt identities and gate before/after input arrays. Recheck control inputs at the end; attribute worker tests as hash-verified, not rerun.
-8. Record a new bounded PASS only when the entire admitted check completes. Retain historical FAIL/INCOMPLETE results, current topology limitations, and distinct source/test/adoption gates. Save exact program/receipt hashes and operator-versus-author provenance.
+# Scope a verifier for frozen artifacts
 
-## Pitfalls
-- A general historical-root permission is broader than an exact manifest-file allowset.
-- CI source containing workflow text is not permission to run CI; loading helper code as data is not permission to import/exec it.
-- Regular-file type, stable link metadata and nlink==1 are different predicates. Present inode/link observations cannot reconstruct historical topology.
-- Do not read/hash explicitly metadata-only bookkeeping exceptions or silently expand their list.
-- The first failure may hide another protocol error. Stop and preserve each new failure rather than patching and rerunning the same named program.
-- Sequential stable reads are not a cross-file atomic snapshot, physical-alias fence, source correctness proof or installed-enforcement attestation.
+## Routing
 
-## Verification
-1. The prior failure artifacts retain their exact hashes and actual statuses.
-2. Preflight accounts for every manifest path with zero unknown roots; new historical access is exact-file membership anchored by a pinned manifest.
-3. The new program has separate admitted source and exclusive receipts, completes all expected roots/gates, and rechecks inputs after verification.
-4. Final reporting clearly distinguishes current captured-identity PASS, worker logs not rerun, unresolved source findings, and withheld adoption.
+Use this skill when a preservation run stopped before it checked the full
+manifest, or applied a property the original capture did not measure.
+
+## Workflow
+
+1. Preserve the executed checker, receipt, raw log and exit status. Locate
+   the failed condition. Record which entries were checked and which remain
+   unevaluated.
+2. Compare the pinned manifest and original receipt as data. Enumerate
+   each path's existing permitted scope, exact historical file or unknown
+   location before opening contents. Honor metadata-only entries.
+3. Confirm which properties the capture can establish, such as file kind,
+   mode, size and digest. Keep later topology observations separate from the
+   original evidence. Resolve changes to acceptance criteria with the owner.
+4. If historical input is needed, obtain authority for the named files and
+   use exact membership in the approved manifest. Keep historical helpers as
+   data. Preserve exclusions for credentials and other protected inputs.
+5. Write a new checker and output prefix. Reject unknown paths at preflight.
+   Confirm the new checker's admitted read scope, runtime and timeout. Run that
+   version, recheck the control inputs, and record completed roots and gates.
+6. Retain the old failure beside the new result. Identify source revisions,
+   producer and witness roles, and input and output digests. Attribute
+   retained tests as received evidence when they were only hash-checked.
+
+## Recovery & STOP
+
+- Hold the result when any path falls outside admitted scope. Keep the
+  denial and seek a scope decision for the exact file.
+- Stop on a new failure and preserve its program and receipt. Give any
+  authorized retry a new identity.
+- Report only properties actually observed. Sequential reads support
+  recorded identity comparisons. Cross-file atomicity and historical link
+  topology require their own evidence.
+
+## Handoffs
+
+- Accept the pinned manifest, checker receipt and precise failed condition
+  from `@audit-source-artifact-provenance`.
+- Give `@lean-doc-sync` the old and new verdicts, omitted checks and
+  outstanding decisions when the affected record is a Lean-facing release.
+
+## See also
+
+- [Lookup card](../../references/cards/scope-frozen-artifact-verifiers-tables.md)
+- [Handbook](../../references/handbooks/scope-frozen-artifact-verifiers-handbook.md)
+- [Historical file scope scenario](tests/historical-file-scope.yaml)
