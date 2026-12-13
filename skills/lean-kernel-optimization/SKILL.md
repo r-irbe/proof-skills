@@ -21,9 +21,9 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.6.0
-  source_spec: KERNEL-LAW-01..31, WAVE-13 G1, Wave-20 Recursor Lambda Size, GMP Pow2/Sqr & PolyBitOp
-  last_reviewed: '2026-11'
+  version: 0.7.0
+  source_spec: KERNEL-LAW-01..33, WAVE-13 G1, Wave-20 Recursor Lambda Size, GMP Pow2/Sqr & PolyBitOp, W35 Transfers
+  last_reviewed: '2026-12'
 ---
 
 # Lean 4 Kernel WHNF, SWAR & Hardware Codegen (`KERNEL-LAW-01..31`)
@@ -44,7 +44,8 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
    `rfl`/`@[csimp]` bridges in Sec. 3 (`WAVE-13 G1`).
 3. **WHNF & GMP Scaling** -- Pair `Nat.succ`/`Nat.add 1` (`ADR-INV-0025`), `Nat.mul x x` on `< 2^63` scalars vs wide
    `Nat.pow x 2` (`0.58x` `mpn_sqr`, >=30 limbs) + `O(L)` single-limb scaling, refute huge Kronecker packing (`-29B`),
-   cap branching step lambdas `<= 30` nodes (`-28`), and emit `checked-small -> NeedsWide` C++20/PTX.
+   cap branching step lambdas `<= 30` nodes (`-28`), unpack `Nat.rec` continuations (`-32`, avoiding `List.cons`/`List.rec`
+   repacking) with zero-`let` 2-step unrolling (`-33`), and emit `checked-small -> NeedsWide` C++20/PTX.
 4. **3-Axiom `no-grind` Gate** -- Keep `grind`/eqsat off submission paths; close with `kernel_decide` (`rfl | decide
    +kernel | omega`), set `profile = "kernel"`, and verify `real - twinlit` (`instructions:u`).
 

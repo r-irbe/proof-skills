@@ -28,6 +28,8 @@ skill_ref: "skills/lean-math-discrete/SKILL.md"
 | Swap nested finite sums `sum i, sum j` | `rw [Finset.sum_comm]` | Works on any `Finset` product |
 | Prove finite cardinality identity | `simp only [Finset.card_...]; omega` | Combine `Finset.card` lemmas with `omega` |
 | Decide finite graph/combinatorial property | `by decide` | Works when vertices have `[Fintype V] [DecidableEq V]` |
+| Prove Cayley's tree formula (`Nat.card (LabeledTree n) = n ^ (n - 2)`) | Joyal's bijection `LabeledTree n x Fin n x Fin n ~ (Fin n -> Fin n)` | Use `SimpleGraph.IsTree.existsUnique_path`, `Finset.orderEmbOfFin`, recurrent-set pigeonhole, and `isTree_iff_minimal_connected` |
+| Prove formal `PowerSeries` Lagrange inversion without Laurent series | `PowerSeries.derivative` + `PowerSeries.subst` + `[HasUniqueDiv R]` | Induct on `m` for `((F.subst Y) * Y').coeff m = (F * P^(m+1)).coeff m`, split via `eq_X_mul_shift_add_const`, cancel with `nsmul_right_injective` |
 
 ## 3. Error / Bottleneck -> Fix
 
