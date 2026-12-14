@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 190,
+    "goal_shape_templates": 193,
     "intent_phrasebook": 170,
-    "error_to_fix": 149,
-    "total_rows": 509
+    "error_to_fix": 151,
+    "total_rows": 514
   },
   "goal_shape_templates": [
     {
@@ -927,6 +927,42 @@
         "Primary Kernel Law(s)": "`KERNEL-LAW-31` Discovery-vs-Submission Boundary",
         "Recommended AltProof Route": "`constructive-decidable-reduction`",
         "Canonical Kernel Pattern / Tactic": "Discover rewrites via `grind`/`egg`/CP-SAT off-path; materialize explicit 3-axiom proofs (`kernel_decide`) with zero `grind` residue on submission paths"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "`List.cons`/`List.rec` repacking across `@Nat.rec` continuations",
+      "route_or_concordance": "`KERNEL-LAW-32` (W35-A)",
+      "template": "`kernel-friendly-term-design`",
+      "columns": {
+        "Goal / Term Shape": "`List.cons`/`List.rec` repacking across `@Nat.rec` continuations",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-32` (W35-A)",
+        "Recommended AltProof Route": "`kernel-friendly-term-design`",
+        "Canonical Kernel Pattern / Tactic": "Pass scalar/limb state directly as unpacked continuation arguments (`prsStepUnpacked`, unpacked base-4 Takahashi) instead of consing/destructuring lists per step"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "`let`-binding inside 2-step unrolled `@Nat.rec` step body",
+      "route_or_concordance": "`KERNEL-LAW-33` (W35-B)",
+      "template": "`kernel-friendly-term-design`",
+      "columns": {
+        "Goal / Term Shape": "`let`-binding inside 2-step unrolled `@Nat.rec` step body",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-33` (W35-B)",
+        "Recommended AltProof Route": "`kernel-friendly-term-design`",
+        "Canonical Kernel Pattern / Tactic": "Eliminate inner `let` bindings in 2-step unrolled `@Nat.rec` bodies via direct helper application (`polyLoop2NoLet`, `loopWin2`, `sieveLoop2`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Large finite-state / transfer-matrix `decide +kernel` (> 10^5 states/entries)",
+      "route_or_concordance": "Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native Pattern",
+      "template": "`algorithm-class-substitution`",
+      "columns": {
+        "Goal / Term Shape": "Large finite-state / transfer-matrix `decide +kernel` (> 10^5 states/entries)",
+        "Primary Kernel Law(s)": "Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native Pattern",
+        "Recommended AltProof Route": "`algorithm-class-substitution`",
+        "Canonical Kernel Pattern / Tactic": "Split `NatTree` data shards, use 100% GMP-native `Nat` `div`/`mod` (zero `Nat.bitwise`) with `O(1)` `r1`-block skip (`rowWTree`/`blockStartTree` + `checkAllBlocks_ok`), and dispatch `decide +kernel` over balanced binary shard trees under default heartbeats"
       }
     },
     {
@@ -5268,6 +5304,28 @@
       }
     },
     {
+      "handbook": "lean-review-council-handbook",
+      "error_pattern": "Proof approved from author self-report contains hidden axiom or replay mismatch",
+      "cause": "Seat `` skipped independent `--trust=0` replay",
+      "fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Proof approved from author self-report contains hidden axiom or replay mismatch",
+        "Root Cause": "Seat `` skipped independent `--trust=0` replay",
+        "Remediating Fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote"
+      }
+    },
+    {
+      "handbook": "lean-review-council-handbook",
+      "error_pattern": "RALPH Handle phase clobbers concurrent dirty or untracked work",
+      "cause": "Missing pre-edit freeze / `git status` check",
+      "fix": "Require F0/freeze-status + `git status` precheck and isolated git worktree (`git worktree add -b ...`); never revert dirty/untracked files",
+      "columns": {
+        "Symptom / Error / Bottleneck": "RALPH Handle phase clobbers concurrent dirty or untracked work",
+        "Root Cause": "Missing pre-edit freeze / `git status` check",
+        "Remediating Fix": "Require F0/freeze-status + `git status` precheck and isolated git worktree (`git worktree add -b ...`); never revert dirty/untracked files"
+      }
+    },
+    {
       "handbook": "lean-security-formalization-handbook",
       "error_pattern": "Noninterference holds vacuously because `step` is deterministic no-op",
       "cause": "Missing liveness / functional correctness companion theorem",
@@ -7869,7 +7927,7 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 16,
+      "goal_shape_count": 19,
       "intent_count": 9,
       "error_count": 8,
       "goal_shape_templates": [
@@ -8063,6 +8121,42 @@
             "Primary Kernel Law(s)": "`KERNEL-LAW-31` Discovery-vs-Submission Boundary",
             "Recommended AltProof Route": "`constructive-decidable-reduction`",
             "Canonical Kernel Pattern / Tactic": "Discover rewrites via `grind`/`egg`/CP-SAT off-path; materialize explicit 3-axiom proofs (`kernel_decide`) with zero `grind` residue on submission paths"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "`List.cons`/`List.rec` repacking across `@Nat.rec` continuations",
+          "route_or_concordance": "`KERNEL-LAW-32` (W35-A)",
+          "template": "`kernel-friendly-term-design`",
+          "columns": {
+            "Goal / Term Shape": "`List.cons`/`List.rec` repacking across `@Nat.rec` continuations",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-32` (W35-A)",
+            "Recommended AltProof Route": "`kernel-friendly-term-design`",
+            "Canonical Kernel Pattern / Tactic": "Pass scalar/limb state directly as unpacked continuation arguments (`prsStepUnpacked`, unpacked base-4 Takahashi) instead of consing/destructuring lists per step"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "`let`-binding inside 2-step unrolled `@Nat.rec` step body",
+          "route_or_concordance": "`KERNEL-LAW-33` (W35-B)",
+          "template": "`kernel-friendly-term-design`",
+          "columns": {
+            "Goal / Term Shape": "`let`-binding inside 2-step unrolled `@Nat.rec` step body",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-33` (W35-B)",
+            "Recommended AltProof Route": "`kernel-friendly-term-design`",
+            "Canonical Kernel Pattern / Tactic": "Eliminate inner `let` bindings in 2-step unrolled `@Nat.rec` bodies via direct helper application (`polyLoop2NoLet`, `loopWin2`, `sieveLoop2`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Large finite-state / transfer-matrix `decide +kernel` (> 10^5 states/entries)",
+          "route_or_concordance": "Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native Pattern",
+          "template": "`algorithm-class-substitution`",
+          "columns": {
+            "Goal / Term Shape": "Large finite-state / transfer-matrix `decide +kernel` (> 10^5 states/entries)",
+            "Primary Kernel Law(s)": "Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native Pattern",
+            "Recommended AltProof Route": "`algorithm-class-substitution`",
+            "Canonical Kernel Pattern / Tactic": "Split `NatTree` data shards, use 100% GMP-native `Nat` `div`/`mod` (zero `Nat.bitwise`) with `O(1)` `r1`-block skip (`rowWTree`/`blockStartTree` + `checkAllBlocks_ok`), and dispatch `decide +kernel` over balanced binary shard trees under default heartbeats"
           }
         }
       ],
@@ -10427,7 +10521,7 @@
       "skill_ref": "skills/lean-review-council/SKILL.md",
       "goal_shape_count": 2,
       "intent_count": 2,
-      "error_count": 2,
+      "error_count": 4,
       "goal_shape_templates": [
         {
           "handbook": "lean-review-council-handbook",
@@ -10497,6 +10591,28 @@
             "Symptom / Error / Bottleneck": "RALPH loop exceeds 3 iterations without convergence",
             "Root Cause": "Specification ambiguity rather than tactic defect",
             "Remediating Fix": "Escalate specification dispute to human / `specifier` ADR"
+          }
+        },
+        {
+          "handbook": "lean-review-council-handbook",
+          "error_pattern": "Proof approved from author self-report contains hidden axiom or replay mismatch",
+          "cause": "Seat `` skipped independent `--trust=0` replay",
+          "fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Proof approved from author self-report contains hidden axiom or replay mismatch",
+            "Root Cause": "Seat `` skipped independent `--trust=0` replay",
+            "Remediating Fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote"
+          }
+        },
+        {
+          "handbook": "lean-review-council-handbook",
+          "error_pattern": "RALPH Handle phase clobbers concurrent dirty or untracked work",
+          "cause": "Missing pre-edit freeze / `git status` check",
+          "fix": "Require F0/freeze-status + `git status` precheck and isolated git worktree (`git worktree add -b ...`); never revert dirty/untracked files",
+          "columns": {
+            "Symptom / Error / Bottleneck": "RALPH Handle phase clobbers concurrent dirty or untracked work",
+            "Root Cause": "Missing pre-edit freeze / `git status` check",
+            "Remediating Fix": "Require F0/freeze-status + `git status` precheck and isolated git worktree (`git worktree add -b ...`); never revert dirty/untracked files"
           }
         }
       ]
