@@ -33,6 +33,8 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | Hardware codegen from verified Lean bit/word kernel | `PolyBitOp`, Exact-vs-Packed Lowering | `proof-carrying-codegen` | Emit MLIR (`ctpop`/`gpu.shuffle xor`), Ada `sm_89` PTX, AVX2/AVX-512 Rust, or freestanding C++20; enforce `exact` (`GMP`/`rug`) vs `checked-small -> NeedsWide` overflow traps (`N01..N12`) |
 | Dense Kronecker packing of wide polynomial/grid states | `KERNEL-LAW-29`, `KERNEL-LAW-29B`, `KERNEL-LAW-30` | `algorithm-class-substitution` | Avoid artificial contest cutoffs (`KERNEL-LAW-29`) and static lookup tables (`KERNEL-LAW-30`); refute multi-hundred-limb Kronecker huge-`Nat` blowup (`polydisc`) with bounded subresultant/modular limb regimes |
 | Discovery automation (`grind`/EqSat) targeting strict `no-grind` | `KERNEL-LAW-31` Discovery-vs-Submission Boundary | `constructive-decidable-reduction` | Discover rewrites via `grind`/`egg`/CP-SAT off-path; materialize explicit 3-axiom proofs (`kernel_decide`) with zero `grind` residue on submission paths |
+| `List.cons`/`List.rec` repacking across `@Nat.rec` continuations | `KERNEL-LAW-32` (W35-A) | `kernel-friendly-term-design` | Pass scalar/limb state directly as unpacked continuation arguments (`prsStepUnpacked`, unpacked base-4 Takahashi) instead of consing/destructuring lists per step |
+| `let`-binding inside 2-step unrolled `@Nat.rec` step body | `KERNEL-LAW-33` (W35-B) | `kernel-friendly-term-design` | Eliminate inner `let` bindings in 2-step unrolled `@Nat.rec` bodies via direct helper application (`polyLoop2NoLet`, `loopWin2`, `sieveLoop2`) |
 
 ---
 
@@ -283,6 +285,21 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 45. **`KERNEL-LAW-31` (`KernelLaw31Section123Duality`) -- Section 1/2/3 Abstraction-Concrete Duality & Discovery `grind`/EqSat vs `no-grind` Submission Boundary**
     - **Kernel Mechanism**: Conflating abstract specs (`Prop`, typeclasses) with concrete hot `def`s creates `1,600x..3,345x` WHNF slowdown, while leaving discovery automation (`grind`, `egg`, CP-SAT search) on strict submission paths risks `Lean.ofReduceBool`, excess axioms, or elaboration timeouts.
     - **Rule**: Enforce strict Section 1 (`abbrev` cold specs) / Section 2 (monomorphic zero-`Prop` kernel `def`s) / Section 3 (`rfl` / `@[csimp]` proof bridge + `kernel_decide`) separation (`KERNEL-LAW-31`), and run `grind`/e-graph/CP-SAT strictly in offline discovery while materializing clean `no-grind` 3-axiom proofs (`[propext, Classical.choice, Quot.sound]`).
+
+46. **`KERNEL-LAW-32` (W35-A) -- Unpacked `@Nat.rec` Continuations (No `List.cons`/`List.rec` Repacking Across Steps)**
+    - **Kernel Mechanism**: Repacking loop state into `List.cons` and destructuring via `List.rec` across `@Nat.rec` continuations forces heap-style constructor allocation and pattern-match iota steps on every iteration. Passing unpacked scalar/register arguments directly into the continuation removes the intermediate container overhead.
+    - **Verified W35 Evidence (`real - twinlit` `instructions:u`)**:
+      - **`polydisc` (subresultant PRS)**: Unpacked PRS continuation (`normalResultantGoUnpacked` / `prsStepUnpacked`) achieved **`-1.408%`** `SUM6` vs W34 (`D5b -2.082%`).
+      - **`fib` (base-4 terminal Takahashi)**: Unpacked-continuation fused 2-bit base-4 schedule (`stepR4_even_m%` / `stepR4_odd_m%`, motive `R2`) achieved **`-0.78%`** `CANON6` / **`-1.03%`** `JITTER6` vs W34.
+    - **Rule**: Keep `@Nat.rec` loop state unpacked in continuation arguments (`<= 6` scalar registers) rather than consing/repacking `List` or `Prod` wrappers per step.
+
+47. **`KERNEL-LAW-33` (W35-B) -- Zero-`let` 2-Step `@Nat.rec` Unrolling & Unified Direct Dispatch**
+    - **Kernel Mechanism**: Unrolling `@Nat.rec` by 2 steps halves structural iota-reduction overhead, but retaining `let` bindings inside the unrolled step body reintroduces `Expr::Let` zeta-reduction and substitution overhead on every iteration. Combining zero-`let` 2-step `@Nat.rec` unrolling with hoisted invariant shifts and unified low-depth direct dispatch (e.g., Wheel-11/14 direct dispatch or 0-quotient packed limbs) eliminates both control-flow and zeta overhead.
+    - **Verified W35 Evidence (`real - twinlit` `instructions:u`)**:
+      - **`permanent`**: Zero-`let` 2-row unrolled `Nat.rec` (`polyLoop2NoLet` / `polyStep2NoLet`) achieved **`-1.29%`** `R3` (`d=16`) / **`-0.93%`** `SUM15` vs W34.
+      - **`primecount`**: Unified Wheel-11/14 direct dispatch (`W11_1024_dir` + outlined `W14_1024_hi_dir`) + unrolled `p=43` Mersenne sieve + zero-`let` 2-step `sieveLoop2` achieved **`-27.4%`** `PUB6` / **`-33.1%`** `N2048` / **`-18.2%`** `N3000` vs W34.
+      - **`mertens`**: Unified 16-limb 0-quotient `P21_128_dir` + hoisted shift `s = Nat.mul 8 (Nat.land 511 n)` + zero-`let` 2-step `loopWin2` SWAR achieved **`-8.26%`** `PUB6` / **`-1.98%`** `JITTER6` / **`-5.17%`** `N1024` vs W34 (15/15 inputs improved).
+    - **Rule**: When 2-step unrolling a hot `@Nat.rec` loop, pass intermediate step results via first-order helper arguments with **zero inner `let` bindings**, hoist invariant bit-shifts outside the loop, and flatten shallow dispatch trees.
 
 ---
 
