@@ -36,17 +36,19 @@ def test_resolving_citations_pass(tmp_path: Path):
 
 def test_dangling_citation_fails_with_site(tmp_path: Path):
     catalog = _catalog(tmp_path, [{"rule_id": "rule-lean-no-native-decide", "status": "active"}])
-    files = [_write(tmp_path, "docs/a.md", "ok\nsee rule-lean-no-native-decid for details\n")]
+    dangling = "rule-lean-" + "no-native-decid"
+    files = [_write(tmp_path, "docs/a.md", f"ok\nsee {dangling} for details\n")]
     errors, _, _ = rule_citations.check(tmp_path, files, catalog)
-    assert errors == ["dangling rule id 'rule-lean-no-native-decid' (not in rule-catalog.v1.json) cited at docs/a.md:2"]
+    assert errors == [f"dangling rule id '{dangling}' (not in rule-catalog.v1.json) cited at docs/a.md:2"]
 
 
 def test_deprecated_citation_warns(tmp_path: Path):
-    catalog = _catalog(tmp_path, [{"rule_id": "rule-lean-old", "status": "deprecated"}])
-    files = [_write(tmp_path, "a.md", "rule-lean-old\n")]
+    old_id = "rule-lean-" + "old"
+    catalog = _catalog(tmp_path, [{"rule_id": old_id, "status": "deprecated"}])
+    files = [_write(tmp_path, "a.md", f"{old_id}\n")]
     errors, warnings, _ = rule_citations.check(tmp_path, files, catalog)
     assert errors == []
-    assert warnings == ["deprecated rule id 'rule-lean-old' cited at a.md:1"]
+    assert warnings == [f"deprecated rule id '{old_id}' cited at a.md:1"]
 
 
 def test_family_patterns_and_embedded_tokens_are_not_ids(tmp_path: Path):
@@ -63,7 +65,8 @@ def test_family_patterns_and_embedded_tokens_are_not_ids(tmp_path: Path):
 
 
 def test_missing_or_wrong_schema_catalog_fails_closed(tmp_path: Path):
-    files = [_write(tmp_path, "a.md", "rule-lean-x\n")]
+    sample_id = "rule-lean-" + "x"
+    files = [_write(tmp_path, "a.md", f"{sample_id}\n")]
     errors, _, _ = rule_citations.check(tmp_path, files, tmp_path / "absent.json")
     assert len(errors) == 1 and errors[0].startswith("rule catalog not found:")
     errors, _, _ = rule_citations.check(tmp_path, files, _catalog(tmp_path, [], schema="v0"))
@@ -72,8 +75,9 @@ def test_missing_or_wrong_schema_catalog_fails_closed(tmp_path: Path):
 
 def test_non_text_and_undecodable_files_are_skipped(tmp_path: Path):
     catalog = _catalog(tmp_path, [])
-    (tmp_path / "blob.wasm").write_bytes(b"rule-lean-ghost")
-    (tmp_path / "bad.md").write_bytes(b"\xff\xfe rule-lean-ghost")
+    ghost_bytes = b"rule-lean-" + b"ghost"
+    (tmp_path / "blob.wasm").write_bytes(ghost_bytes)
+    (tmp_path / "bad.md").write_bytes(b"\xff\xfe " + ghost_bytes)
     errors, _, n_ids = rule_citations.check(tmp_path, ["blob.wasm", "bad.md"], catalog)
     assert errors == []
     assert n_ids == 0
