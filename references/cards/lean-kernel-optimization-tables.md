@@ -30,8 +30,9 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | Hardware codegen from verified Lean bit/word kernel | `PolyBitOp`, Exact-vs-Packed Lowering | `proof-carrying-codegen` |
 | Dense Kronecker packing of wide polynomial/grid states | `KERNEL-LAW-29`, `KERNEL-LAW-29B`, `KERNEL-LAW-30` | `algorithm-class-substitution` |
 | Discovery automation (`grind`/EqSat) targeting strict `no-grind` | `KERNEL-LAW-31` Discovery-vs-Submission Boundary | `constructive-decidable-reduction` |
-| `List.cons`/`List.rec` repacking across `@Nat.rec` continuations | `KERNEL-LAW-32` (W35-A) | `kernel-friendly-term-design` (`polydisc` `-1.408%`, `fib` `-1.03%` jitter) |
-| `let`-binding inside 2-step unrolled `@Nat.rec` step body | `KERNEL-LAW-33` (W35-B) | `kernel-friendly-term-design` (`permanent` `-1.29%`, `mertens` `-8.26%`, `primecount` `-27.4%`) |
+| `List.cons`/`List.rec` repacking across `@Nat.rec` continuations | `KERNEL-LAW-32` (W35-A) | `kernel-friendly-term-design` |
+| `let`-binding inside 2-step unrolled `@Nat.rec` step body | `KERNEL-LAW-33` (W35-B) | `kernel-friendly-term-design` |
+| Large finite-state / transfer-matrix `decide +kernel` (> 10^5 states/entries) | Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native Pattern | `algorithm-class-substitution` |
 
 ## 2. Intent -> Recipe Phrasebook
 
