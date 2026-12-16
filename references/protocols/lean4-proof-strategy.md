@@ -3,7 +3,9 @@
 > Project-agnostic guide to writing, debugging, and cleaning up Lean 4 proofs.
 > Distilled from working on a large formalization project. Pair with
 > [`lean4-tactic-hierarchy.md`](./lean4-tactic-hierarchy.md) for tactic
-> selection, and with [`mathlib4-conventions.md`](./mathlib4-conventions.md)
+> selection, [`goedel-kimina-hammer-pipeline.md`](./goedel-kimina-hammer-pipeline.md)
+> for DAG-parallel blueprint proving, Kimina batch verification, and LeanHammer dispatch,
+> and with [`mathlib4-conventions.md`](./mathlib4-conventions.md)
 > for naming and style.
 
 ---

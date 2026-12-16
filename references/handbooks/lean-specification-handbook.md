@@ -23,6 +23,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | User / Engineer Intent | Recommended Tool / Idiom | Actionable Recipe |
 | :--- | :--- | :--- |
 | Design a theorem statement resistant to vacuity | `@lean-specification` + `@counterexample-first-proving` | Verify preconditions are jointly satisfiable before handing to `prover` |
+| Verify a required observable path in a refinement | Trace witness from a related initial pair | List the required trace independently, then check its observations and successor properties |
 | Avoid over-concrete fixed-arity signatures | Collection/index abstraction (`List α`, `Fin n -> α`) | Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern) |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
@@ -159,6 +160,123 @@ Defines *what documentation* accompanies the theorem.
 - Paper coverage gap closed: [yes/no, which claim]
 - New reusable lemma introduced: [yes/no]
 ```
+
+## Specify transition-system correspondence
+
+Name the two state types, their initial states, the shared observable labels,
+and the relation between states. State which state properties the relation
+preserves. If implementation steps are internal, define when the other system
+may stutter or take several internal steps to match an observation. Record
+termination, progress, fairness, and timing obligations separately when the
+claim depends on them.
+
+| Claim | Proof obligation |
+| :--- | :--- |
+| Executable decision agrees with a predicate | Prove both directions of `check x = true ↔ Spec x`. This compares decisions for one input. |
+| Implementation preserves reference behavior | Relate initial states. For each implementation transition from related states, exhibit a reference transition with the same observable label and related successors. With the appropriate weak matching rule, this can establish inclusion of observable traces. |
+| Two models are bisimilar | Relate initial states and prove matching steps in both directions for the same relation. Match successors under that relation at each step, including after branching. |
+
+The following signatures express **strong** matching without extra dependencies.
+
+```lean
+set_option autoImplicit false
+
+universe u v w
+
+def MatchesSteps {A : Type u} {B : Type v} {Label : Type w}
+    (stepA : A → Label → A → Prop) (stepB : B → Label → B → Prop)
+    (rel : A → B → Prop) : Prop :=
+  ∀ a b, rel a b → ∀ label a', stepA a label a' →
+    ∃ b', stepB b label b' ∧ rel a' b'
+
+def MatchesBothWays {A : Type u} {B : Type v} {Label : Type w}
+    (stepA : A → Label → A → Prop) (stepB : B → Label → B → Prop)
+    (rel : A → B → Prop) : Prop :=
+  MatchesSteps stepA stepB rel ∧
+    MatchesSteps stepB stepA (fun b a => rel a b)
+```
+
+For example, suppose a bounded queue may refuse work after reaching its limit,
+while the reference queue always admits work. If refusal is observable, the
+reference needs a permitted refusal under the stated condition for the forward
+match. If the reference still admits work at that limit and the implementation
+cannot, the reverse match fails. Relate the states using the queue contents and
+limit relevant to the claim. Supply at least one initial related pair with an
+executable transition.
+
+A matching-step proof can pass when both systems omit a required path. A
+transition from an unreachable state also leaves an initial-state claim
+unverified. For each required observation or ordered sequence, freeze a
+scenario ID, an allowed related initial pair, and the required final-state
+properties before reading either model's transitions. Check the path from
+that pair in both models. If a contract requires behavior from every
+admissible initial state or branch, express that quantifier in the theorem.
+For a required refusal, witness the observable denial and the resulting
+state. For a forbidden trace, prove its exclusion under the stated
+assumptions.
+
+The [required trace exemplar](../../templates/core/examples/Template_RequiredTrace.lean)
+checks two identical machines that can serve reads from an initially open
+state. Their step correspondence holds, although withdrawal is disabled.
+Enabling withdrawal gives a path that emits withdrawal followed by a
+denied read and ends in a closed state.
+
+Keep the finite scenario check beside the proof obligation. Declare the
+required case identifiers independently of the runner. For each case, record
+the initial conditions, ordered inputs, expected observable transitions and
+resulting state properties. Compare the exact case set and the ordered
+observations, including a successful case, a changed guard, and any relevant
+interruption or retry. As negative controls, remove a required case and change a
+transition label or outcome. Both changes should fail the comparison. Record
+whether each observation came from an executable model, an emulator, or the
+runtime. A finite replay supplies evidence for those cases. The theorem
+supplies the quantified correspondence under its stated assumptions.
+
+When checking a withdrawal, include the next read. The same withdrawal
+label can conceal a successor that still allows access. This example
+checks the authorization state immediately and then checks the read outcome.
+
+```lean
+set_option autoImplicit false
+
+namespace ExampleAccess
+
+inductive Event where
+  | withdrawn | allowed | denied
+  deriving DecidableEq
+
+def withdraw (_ : Bool) : Event × Bool := (.withdrawn, false)
+
+def withdrawWithoutUpdate (authorized : Bool) : Event × Bool :=
+  (.withdrawn, authorized)
+
+def read (authorized : Bool) : Event :=
+  if authorized then .allowed else .denied
+
+/-- The first visible event alone accepts the faulty transition. -/
+example : (withdraw true).1 = (withdrawWithoutUpdate true).1 := rfl
+
+/-- Equality of authorization states fails at the matched successors. -/
+example : (withdraw true).2 ≠ (withdrawWithoutUpdate true).2 := by decide
+
+/-- A follow-up observation distinguishes those successors. -/
+example : read (withdraw true).2 = .denied ∧
+    read (withdrawWithoutUpdate true).2 = .allowed := by decide
+
+end ExampleAccess
+```
+
+For weak matching, define the finite sequence of silent steps allowed
+around each visible step and identify which observers treat those steps as
+silent. For a retry, observe effects such as a new commit alongside the
+For weak matching, identify the observer that treats an internal step as
+silent. Match a visible step with zero or more silent steps, the same
+visible label, and zero or more silent steps. Match a silent step with
+zero or more silent steps. Require related final states in both cases.
+State divergence and progress requirements separately when relevant.
+For a retry, observe effects such as a new commit alongside the
+returned value when either is part of the claim. A byte-identical response
+can follow a second commit.
 
 ## Specification Lifecycle
 

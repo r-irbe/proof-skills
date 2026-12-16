@@ -9,7 +9,7 @@ type: hybrid
 
 profiles:
   core:
-    description: "Core Lean 4 proving, specification, Plausible falsification, proof repair, build, and SAIR kernel WHNF optimization."
+    description: "Core Lean 4 proving, specification, Plausible falsification, proof repair, build, and kernel WHNF optimization."
     agents:
       - agents/specifier.md
       - agents/prover.md
@@ -21,7 +21,7 @@ profiles:
       - skills/lean-proof
       - skills/lean-proof-repair
       - skills/lean-core-only
-      - skills/lean-sair-kernel-optimization
+      - skills/lean-kernel-optimization
       - skills/lean-build
       - skills/lean-setup
       - skills/lean-bisect
@@ -64,6 +64,9 @@ profiles:
       - agents/editor.md
       - agents/gardener.md
     skills:
+      - skills/audit-source-artifact-provenance
+      - skills/scope-frozen-artifact-verifiers
+      - skills/smoke-stdio-mcp-offline
       - skills/lean-verification-gate
       - skills/lean-proof-review
       - skills/lean-tautology-triage
@@ -112,3 +115,22 @@ profiles:
     packages:
       - packages/altproof
       - scripts/lean/altproof/pyproject.toml
+
+dependencies:
+  apm: []
+  mcp:
+    - name: lean-lsp
+      registry: false
+      transport: stdio
+      command: node
+      args:
+        - "${PROOF_SKILLS_ROOT}/tools/lean-lsp-mcp/bin/lean-lsp-mcp.js"
+      description: "Bundled Lean 4 LSP + .ilean + Kuzu knowledge-graph MCP server (21 consolidated tools across 6 prover families; requires stable Node >=22.6.0)"
+
+scripts:
+  setup: "bash scripts/setup-env.sh"
+  doctor: "bash scripts/setup-env.sh --doctor"
+  validate: "python3 scripts/lint/apm_validate.py --strict"
+  conformance: "python3 scripts/skill-audit/check_conformance.py --fail-on any"
+  structure: "python3 scripts/check-structure --strict"
+  zk-lint: "python3 scripts/lean/zettelkasten_lint.py --zk-dir zettelkasten --strict"

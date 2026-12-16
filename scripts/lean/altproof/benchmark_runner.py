@@ -4,7 +4,7 @@ Scans a Lean 4 formalization corpus, detects algorithmic
 substitution and tactic optimization candidates, ranks them using the two-axis
 cost model, and emits structured benchmark metrics.
 
-Strict 7-bit ASCII only (INV-001).
+Scoped Unicode policy (INV-001; typographic-free by default).
 """
 
 from __future__ import annotations
@@ -85,14 +85,14 @@ def render_markdown_report(benchmark_data: dict) -> str:
         'verification: "pending"',
         'master_concept: "CONCEPT-ALT-PROOF-TACTIC-ENGINEERING"',
         "sources:",
-        '  - "docs/investigation-garden/altproof/ALT_PROOF_SAIR_CALIBRATION_CASES.md"',
+        '  - "docs/investigation-garden/altproof/ALT_PROOF_KERNEL_CALIBRATION_CASES.md"',
         '  - "tools/altproof/benchmark_runner.py"',
         "indexed-by:",
         '  - "MOC-root-investigator"',
         "related:",
         '  - "MOC-root-investigator"',
         '  - "REF-ALT-PROOF-LANDSCAPE"',
-        '  - "REF-ALT-PROOF-SAIR-CALIBRATION-CASES"',
+        '  - "REF-ALT-PROOF-KERNEL-CALIBRATION-CASES"',
         '  - "REF-ALT-PROOF-T2-ACCEPTANCE"',
         "---",
         "# AltProof Corpus-Wide Optimization Benchmark",

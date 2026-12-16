@@ -16,7 +16,7 @@ dispatch_targets: []
 handoffs:
   predecessors:
   - skill:lean-proof
-  - skill:lean-sair-kernel-optimization
+  - skill:lean-kernel-optimization
   - skill:lean-proof-repair
   successors:
   - skill:lean-proof-review
@@ -28,38 +28,48 @@ metadata:
   last_reviewed: 2026-11
 ---
 
-# Lean 4 Deterministic Verification Gate (Enforcement, Axiom Closure & Replay)
+# Lean 4 Deterministic Verification Gate
 
-Execute all deterministic, machine-verifiable trust gates over a Lean 4 build before semantic human/council review.
+Run deterministic trust gates over a Lean 4 build before semantic human/council review.
 
 ## Routing
-- **USE FOR:** project-wide `#print axioms` lockdown (`[propext, Classical.choice, Quot.sound]`), cold kernel
-  replay (`lake build` / `lean4checker`), zero-`sorry` / `autoImplicit false` linting, and pre-council CI checks.
-- **DO NOT USE FOR:** single-file mathematical faithfulness review (`@lean-proof-review`) or whole-corpus quality scoring (`@lean-corpus-audit`).
+- **USE FOR:** `#print axioms` lockdown (`[propext, Classical.choice, Quot.sound]`), cold kernel replay
+  (`lake build` / `lean4checker`), zero-`sorry` / `autoImplicit false` linting, and pre-council CI checks.
+- **DO NOT USE FOR:** single-file faithfulness review (`@lean-proof-review`) or whole-corpus scoring (`@lean-corpus-audit`).
 
 ## Workflow
-1. **Static & Hygiene Gate** -- Run `lean_diagnostics` and enforcement scripts to verify `0 sorry`, `0 admit`,
-  `set_option autoImplicit false`, and `0` forbidden metaprograms (`native_decide` / `Lean.ofReduceBool` unless
-  explicitly whitelisted).
-2. **Transitive Axiom Closure** -- Invoke `lean_axiom_closure` across all exported declarations and verify every
-  transitive closure is a subset of `[propext, Classical.choice, Quot.sound]`.
-3. **Kernel Replay Verification** -- After `sorry` removal or toolchain bumps, run targeted/cold `lake build`
-  replay so cached `.olean` artifacts cannot mask unchecked terms.
-4. **Emit Gate Certificate** -- Record the exact module manifest count and axiom set before handing off to `@lean-proof-review` or `@lean-review-council`.
+1. **Static & Hygiene Gate** -- Run `lean_diagnostics`, `lean-rules`, and `paper_supplement_audit.py` for
+   `0 sorry`, `0 admit`, `0 @[deprecated]` shims, `autoImplicit false`, scoped `INV-001` Unicode, and
+   `0` forbidden `native_decide` (`Lean.ofReduceBool`).
+2. **Manifest & Axiom Closure** -- Regenerate `#print axioms` probes (`axiom_audit.py --generate-script`),
+   run `lean_axiom_closure`, and verify `[propext, Classical.choice, Quot.sound]`.
+3. **Cold Kernel Replay** -- Run `scripts/lean/replay_verify.sh` / `cold_kernel_replay.lean` across 100%
+   of `.olean` constants with `0` warnings.
+4. **Gate Certificate** -- Quote exact scanned module/constant counts and only tools physically executed
+   before handing off to `@lean-review-council` or `@lean-doc-sync`.
+
+## Imported claims
+
+Pin the submission and independently supplied claim and toolchain. Compare the submitted declaration against
+the reference type, then check replay and transitive axiom closure separately. Record exact target and any
+skipped/unavailable checks; see
+[imported claim checks](../../references/handbooks/lean-verification-gate-handbook.md#imported-claim-checks).
 
 ## Recovery & STOP
-- Any custom `axiom`, `sorryAx`, or unapproved `Lean.ofReduceBool` / `Lean.trustCompiler` dependency is a hard
-  blocker; return immediately to `@lean-proof` or `@lean-sair-kernel-optimization`.
-- Always quote the scanned declaration/module count (never treat an empty scan manifest as a pass).
+- Any custom `axiom`, `sorryAx`, `@[deprecated]` shim, or unapproved `Lean.ofReduceBool` / `Lean.trustCompiler`
+  is a hard blocker; return to `@lean-proof` or `@lean-kernel-optimization`.
+- Quote scanned counts; never treat a stale manifest or unexecuted binary as a pass.
 
 ## Handoffs
-- **Predecessors:** `lean-proof`, `lean-sair-kernel-optimization`, `lean-proof-repair`.
+- **Predecessors:** `lean-proof`, `lean-kernel-optimization`, `lean-proof-repair`.
 - **Successors:** `lean-proof-review`, `lean-review-council`, `lean-doc-sync`.
 
 ## Detailed reference
-- Fast 3-table lookup card: [`../../references/cards/lean-verification-gate-tables.md`](../../references/cards/lean-verification-gate-tables.md)
-- Full handbook: [`../../references/handbooks/lean-verification-gate-handbook.md`](../../references/handbooks/lean-verification-gate-handbook.md)
-- Verification template: [`../../templates/core/Template_Verification.md`](../../templates/core/Template_Verification.md)
+- **Card**: [`../../references/cards/lean-verification-gate-tables.md`](../../references/cards/lean-verification-gate-tables.md)
+- **Handbook**: [`../../references/handbooks/lean-verification-gate-handbook.md`](../../references/handbooks/lean-verification-gate-handbook.md)
+- **Protocol**:
+  [`../../references/protocols/double-blind-paper-and-supplement-release.md`](../../references/protocols/double-blind-paper-and-supplement-release.md)
+- **Template**: [`../../templates/core/Template_Verification.md`](../../templates/core/Template_Verification.md)
 
 ## See also
 - [`../lean-proof-review/SKILL.md`](../lean-proof-review/SKILL.md) -- 4-layer semantic proof review

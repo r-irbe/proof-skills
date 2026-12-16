@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Proof-Skills. All rights reserved.
+Copyright (c) 2026 Radu Irbe. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
@@ -44,6 +44,16 @@ theorem cost_extraction_outranks_pin :
 /-- Upstreamable lemma (+200 bonus) reduces cost by a further 200 units. -/
 theorem cost_upstream_bonus_pin :
     computeCostX10 10 1 true 0 = -240 := rfl
+
+/-- Two-axis Pareto evaluator detects both strict dominance and elegance/kernel tradeoffs. -/
+theorem two_axis_eval_pareto_pins :
+    let b : TwoAxisScore := { eleganceCostX10 := 100, kernelHeartbeats := 20000, legibility := "medium" }
+    let dom : TwoAxisScore := { eleganceCostX10 := 80, kernelHeartbeats := 15000, legibility := "high" }
+    let tr : TwoAxisScore := { eleganceCostX10 := 50, kernelHeartbeats := 25000, legibility := "low" }
+    (computeTwoAxisCostX10 b dom).paretoStatus = "dominates" ∧
+    (computeTwoAxisCostX10 b tr).paretoStatus = "tradeoff" ∧
+    (computeTwoAxisCostX10 b tr).axesInverted = true := by
+  decide
 
 /-- Relevance filter selects 8 routes when both `hasFinsetSum` and `hasAbs` hold. -/
 theorem filter_finset_abs_routes_pin :
@@ -470,5 +480,53 @@ theorem doeblin_zero_sum_l1_pin
     (δ : ℝ) (hM : ∀ i j, δ ≤ M i j) (d : Fin 3 → ℝ) (hd0 : ∑ i, d i = 0) :
     ∑ j, |∑ i, d i * M i j| ≤ (1 - 3 * δ) * ∑ i, |d i| := by
   simpa using zero_sum_vecMul_l1_le_of_entry_floor M hrow δ hM d hd0
+
+/-- `eqsat_rw_sair` discharges equational congruence using strictly 3 standard axioms (`no-grind`). -/
+theorem eqsat_rw_sair_pin {α : Type*} (f : α → α) (a b c : α)
+    (hab : a = b) (hbc : b = c) : f a = f c := by
+  eqsat_rw_sair
+
+/-- `sair_elegance?` probes strictly 3-axiom contest-safe closers without `grind`/`bv_decide`. -/
+theorem sair_elegance_pin (n : Nat) : n + 0 = n := by
+  sair_elegance?
+  rfl
+
+open Lean Elab Tactic in
+theorem elegance_closer_focus_pin (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
+  constructor
+  run_tac
+    let goals ← getGoals
+    let result ← tryCandidateCloser "assumption" (← `(tactic| assumption))
+    unless result.isSome do
+      throwError "A candidate closed the active goal but was rejected with a sibling pending"
+    let incomplete ← tryCandidateCloser "skip" (← `(tactic| skip))
+    unless incomplete.isNone do
+      throwError "An incomplete candidate was reported as a closer"
+    unless (← getGoals) == goals do
+      throwError "Speculation changed the original goal queue"
+  elegance?
+  all_goals assumption
+
+/--
+info: Try this:
+  [apply] focus assumption
+-/
+#guard_msgs in
+example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
+  constructor
+  elegance?
+  · assumption
+  · assumption
+
+/--
+info: Try this:
+  [apply] linear_combination vertexBalance - degreeBalance
+-/
+#guard_msgs in
+example (x y z w : ℤ) (f : Fin 2 → ℤ)
+    (vertexBalance : x + y = ∑ i, f i) (degreeBalance : z + y = w) :
+    x - z = (∑ i, f i) - w := by
+  elegance?
+  linear_combination vertexBalance - degreeBalance
 
 end AltProof.Tests

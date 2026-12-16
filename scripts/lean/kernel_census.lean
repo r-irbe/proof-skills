@@ -15,11 +15,12 @@ partial def censusFiles (dir : System.FilePath) : IO (Array System.FilePath) := 
 
 -- Kernel.replay and collectAxioms are Lean APIs; the foreign cold-replay draft
 -- motivated this adapter, but remains unmodified and is not a runtime dependency.
-#eval show MetaM Unit from do
-  let some directory ← IO.getEnv "KERNEL_CENSUS_LIB_DIR" | throwError "Missing census artifact view"
+unsafe def main : IO Unit := do
+  initSearchPath (← findSysroot)
+  let some directory ← IO.getEnv "KERNEL_CENSUS_LIB_DIR" | throw <| IO.userError <| "Missing census artifact view"
   let base : System.FilePath := directory
   let files := (← censusFiles base).qsort (fun a b => a.toString < b.toString)
-  if files.isEmpty then throwError "Empty compiled scope"
+  if files.isEmpty then throw <| IO.userError <| "Empty compiled scope"
   searchPathRef.modify (base :: ·)
   let mut targetModules : NameSet := {}
   let mut imports : Array Import := #[]
@@ -29,7 +30,7 @@ partial def censusFiles (dir : System.FilePath) : IO (Array System.FilePath) := 
     targetModules := targetModules.insert name
     imports := imports.push { module := name, importAll := true }
   -- Explicitly enable initializers before loading the imported extension.
-  unsafe enableInitializersExecution
+  enableInitializersExecution
   -- Load the
   -- compiler's exported axiom extension rather than repeatedly walking Mathlib.
   let fullEnv ← importModules imports {} 0 (leakEnv := true) (loadExts := true) (level := .private)
@@ -55,14 +56,14 @@ partial def censusFiles (dir : System.FilePath) : IO (Array System.FilePath) := 
         match previous, info with
         | .thmInfo a, .thmInfo b =>
           if a == b then repeatedTheorems := repeatedTheorems.push info.name.toString
-          else throwError "Conflicting repeated theorem {info.name}"
-        | _, _ => throwError "Duplicate non-theorem constant {info.name}"
+          else throw <| IO.userError <| s!"Conflicting repeated theorem {info.name}"
+        | _, _ => throw <| IO.userError <| s!"Duplicate non-theorem constant {info.name}"
       else
         constants := constants.insert info.name info
   let externalEnv ← importModules external {} 0 (level := .private)
   for (name, _) in constants.toList do
     if (externalEnv.toKernelEnv.find? name).isSome then
-      throwError "Target constant already in replay base: {name}"
+      throw <| IO.userError <| s!"Target constant already in replay base: {name}"
   let mut privateTheorems := 0
   let mut axiomAudited := 0
   let mut theorems := 0
@@ -83,15 +84,16 @@ partial def censusFiles (dir : System.FilePath) : IO (Array System.FilePath) := 
       theorems := theorems + 1
       if isPrivateName name then privateTheorems := privateTheorems + 1
       theoremNames := theoremNames.push name.toString
-      if info.isUnsafe || info.isPartial then throwError "Unreplayed theorem: {name}"
+      if info.isUnsafe || info.isPartial then throw <| IO.userError <| s!"Unreplayed theorem: {name}"
     | .defnInfo _ => definitions := definitions + 1
     | .axiomInfo _ => declaredAxioms := declaredAxioms + 1
     | _ => pure ()
     if !info.isUnsafe && !info.isPartial then
       axiomAudited := axiomAudited + 1
       if ((fullEnv.setExporting false).toKernelEnv.find? name).isNone then
-        throwError "Theorem absent from axiom environment: {name}"
-      let axioms ← withEnv fullEnv do collectAxioms name
+        throw <| IO.userError <| s!"Theorem absent from axiom environment: {name}"
+      let axioms ← (collectAxioms name : CoreM (Array Name)).toIO'
+        { fileName := "kernel_census", fileMap := "".toFileMap } { env := fullEnv }
       for ax in axioms do
         distinct := distinct.insert ax
         if ax != ``propext && ax != ``Classical.choice && ax != ``Quot.sound then
@@ -100,7 +102,7 @@ partial def censusFiles (dir : System.FilePath) : IO (Array System.FilePath) := 
   let replayedEnv ← Kernel.Environment.replay constants externalEnv.toKernelEnv
   let mut replayed := 0
   for name in eligible do
-    if (replayedEnv.find? name).isNone then throwError "Missing replayed constant: {name}"
+    if (replayedEnv.find? name).isNone then throw <| IO.userError <| s!"Missing replayed constant: {name}"
     replayed := replayed + 1
   let retained ← keepAlive.get
   let report := Json.mkObj [
@@ -116,4 +118,4 @@ partial def censusFiles (dir : System.FilePath) : IO (Array System.FilePath) := 
     ("constantNames", toJson ((constants.toList.map (fun p => p.1.toString)).toArray.qsort (· < ·))),
     ("theoremNames", toJson (theoremNames.qsort (· < ·)))]
   IO.println s!"KERNEL_CENSUS_JSON:{report.compress}"
-  if declaredAxioms > 0 || !bad.isEmpty then throwError "Disallowed kernel axioms"
+  if declaredAxioms > 0 || !bad.isEmpty then throw <| IO.userError <| "Disallowed kernel axioms"

@@ -16,9 +16,11 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import re
 import sys
 import zipfile
+import zlib
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -26,11 +28,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 SKIP_DIRS = {
     ".git",
+    ".lake",
     "node_modules",
     "__pycache__",
     ".pytest_cache",
     ".ruff_cache",
     ".mypy_cache",
+    "target",
 }
 
 ARCHIVE_SUFFIXES = {".kz", ".zip"}
@@ -43,11 +47,11 @@ def _build_forbidden_patterns() -> list[tuple[str, re.Pattern[str]]]:
         ("private-project-upper", r"\b" + "EA" + "SCI" + r"\b"),
         ("private-project-lower", r"\b" + "ea" + "sci" + r"\b"),
         ("private-repo-hyphen", "tacit" + "-" + "mui"),
-        ("private-ui-name", r"\b" + "Tacit" + "Flow" + r"\b"),
+        ("private-ui-name", r"\b" + "Ta" + "cit" + "Flow" + r"\b"),
         (
             "private-project-title",
             r"(?<!somatic )(?<!extracting )(?<!Transparent and )\b"
-            + "Tacit"
+            + "Ta" + "cit"
             + r"\b(?! [Kk]nowledge)",
         ),
         ("private-fleet-pkg", r"\b" + "Pi" + "Fleet" + r"\b"),
@@ -79,7 +83,10 @@ class Finding:
 
 def _should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root)
-    return any(part in SKIP_DIRS for part in rel.parts)
+    if path.name == ".git" or ".git" in rel.parts:
+        return True
+    parts = rel.parts if path.is_dir() else rel.parts[:-1]
+    return any(part in SKIP_DIRS for part in parts)
 
 
 def _scan_text(text: str, rel_file: str, inner_prefix: str = "") -> list[Finding]:
@@ -123,18 +130,32 @@ def _scan_binary_bytes(data: bytes, rel_file: str, inner_prefix: str = "") -> li
 
 def _scan_zip_bytes(data: bytes, rel_file: str) -> list[Finding]:
     findings: list[Finding] = []
+    saw_unreadable_entry = False
     try:
         with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
             for info in zf.infolist():
                 if info.is_dir():
                     continue
-                entry_bytes = zf.read(info.filename)
+                try:
+                    entry_bytes = zf.read(info.filename)
+                except (
+                    RuntimeError,
+                    NotImplementedError,
+                    zlib.error,
+                    EOFError,
+                    zipfile.BadZipFile,
+                ):
+                    saw_unreadable_entry = True
+                    continue
                 try:
                     entry_text = entry_bytes.decode("utf-8")
                     findings.extend(_scan_text(entry_text, rel_file, inner_prefix=info.filename))
                 except UnicodeDecodeError:
                     findings.extend(_scan_binary_bytes(entry_bytes, rel_file, inner_prefix=info.filename))
-    except zipfile.BadZipFile:
+    except (zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error, EOFError):
+        findings.extend(_scan_binary_bytes(data, rel_file))
+        return findings
+    if saw_unreadable_entry:
         findings.extend(_scan_binary_bytes(data, rel_file))
     return findings
 
@@ -144,7 +165,13 @@ def audit_tree(root: Path) -> tuple[list[Finding], int]:
     findings: list[Finding] = []
     scanned = 0
 
-    for path in sorted(root.rglob("*")):
+    candidate_paths: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for fname in sorted(filenames):
+            candidate_paths.append(Path(dirpath) / fname)
+
+    for path in sorted(candidate_paths):
         if not path.is_file() or _should_skip(path, root):
             continue
         if path.resolve() == self_path:

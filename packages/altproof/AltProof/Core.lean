@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Proof-Skills. All rights reserved.
+Copyright (c) 2026 Radu Irbe. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
@@ -207,6 +207,51 @@ structure TwoAxisScore where
   kernelHeartbeats : Nat
   legibility : String
 deriving Inhabited, Repr, DecidableEq
+
+/-- Pareto evaluation comparing a candidate `TwoAxisScore` against its baseline. -/
+structure TwoAxisEval where
+  beforeTotalCostX10 : Int
+  afterTotalCostX10 : Int
+  improved : Bool
+  dominates : Bool
+  regressed : Bool
+  tradeoff : Bool
+  paretoStatus : String
+  axesInverted : Bool
+  eleganceDeltaX10 : Int
+  kernelDelta : Int
+deriving Inhabited, Repr, DecidableEq
+
+/-- Evaluate `after` against `before` across reader-elegance and kernel-heartbeat axes. -/
+def computeTwoAxisCostX10 (before after : TwoAxisScore) (w : CostWeights := {}) : TwoAxisEval :=
+  let beforeK := (before.kernelHeartbeats / 1000 : Nat)
+  let afterK := (after.kernelHeartbeats / 1000 : Nat)
+  let beforeTotal := before.eleganceCostX10 + (beforeK : Int) * w.kernelCostWeightX10
+  let afterTotal := after.eleganceCostX10 + (afterK : Int) * w.kernelCostWeightX10
+  let dom :=
+    (after.eleganceCostX10 ≤ before.eleganceCostX10 && after.kernelHeartbeats < before.kernelHeartbeats) ||
+    (after.eleganceCostX10 < before.eleganceCostX10 && after.kernelHeartbeats ≤ before.kernelHeartbeats)
+  let reg := after.eleganceCostX10 > before.eleganceCostX10 && after.kernelHeartbeats > before.kernelHeartbeats
+  let inv :=
+    (after.eleganceCostX10 < before.eleganceCostX10 && after.kernelHeartbeats > before.kernelHeartbeats) ||
+    (after.eleganceCostX10 > before.eleganceCostX10 && after.kernelHeartbeats < before.kernelHeartbeats)
+  let isTrade :=
+    !dom && !reg && (after.eleganceCostX10 != before.eleganceCostX10 || after.kernelHeartbeats != before.kernelHeartbeats)
+  let status :=
+    if dom then "dominates"
+    else if reg then "regressed"
+    else if isTrade then "tradeoff"
+    else "neutral"
+  { beforeTotalCostX10 := beforeTotal
+    afterTotalCostX10 := afterTotal
+    improved := afterTotal < beforeTotal
+    dominates := dom
+    regressed := reg
+    tradeoff := isTrade
+    paretoStatus := status
+    axesInverted := inv
+    eleganceDeltaX10 := after.eleganceCostX10 - before.eleganceCostX10
+    kernelDelta := (after.kernelHeartbeats : Int) - (before.kernelHeartbeats : Int) }
 
 /-- Format route table as JSON string for export. -/
 def routesToJson : String :=
@@ -546,6 +591,18 @@ meta def evalEqsatRw : Tactic := fun stx =>
         return
 
     throwError "eqsat_rw: bounded equality saturation did not connect LHS and RHS within node budget"
+
+/-- `eqsat_rw_sair` / `eqsat_rw_kernel`: strictly 3-axiom contest-safe / kernel-clean alias for
+    `eqsat_rw`. Performs pure-Lean `MetaM` equality saturation using only `[propext, Classical.choice,
+    Quot.sound]` (`Eq.trans`, `Eq.symm`, `congrArg`, `congrFun`), never invoking `grind`,
+    `native_decide`, or `Lean.ofReduceBool`. -/
+syntax (name := eqsatRwSairTactic) ("eqsat_rw_sair" <|> "eqsat_rw_kernel") (" [" term,* "]")? : tactic
+
+macro_rules
+  | `(tactic| eqsat_rw_sair) => `(tactic| eqsat_rw)
+  | `(tactic| eqsat_rw_kernel) => `(tactic| eqsat_rw)
+  | `(tactic| eqsat_rw_sair [$[$ts:term],*]) => `(tactic| eqsat_rw [$[$ts],*])
+  | `(tactic| eqsat_rw_kernel [$[$ts:term],*]) => `(tactic| eqsat_rw [$[$ts],*])
 
 -- ============================================================================
 -- 4. SAIR Elaboration-Time Superoptimizers (`eval_nat%`, `preunfold%`, `swar_unroll%`)

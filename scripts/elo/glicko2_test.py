@@ -42,7 +42,7 @@ def _approx(actual: float, expected: float, tol: float, label: str) -> bool:
     return True
 
 
-def test_glickman_worked_example() -> bool:
+def test_glickman_worked_example() -> None:
     """Glickman 2012 §5: player r=1500, RD=200, σ=0.06, τ=0.5; 3 games.
 
     Expected output values (from the paper):
@@ -63,10 +63,9 @@ def test_glickman_worked_example() -> bool:
     ok &= _approx(updated.rd,      151.52, 0.05, "Glickman §5 RD")
     ok &= _approx(updated.vol,     0.05999, 0.0001, "Glickman §5 vol")
     assert ok
-    return ok
 
 
-def test_inactive_player_only_grows_rd() -> bool:
+def test_inactive_player_only_grows_rd() -> None:
     """Per Glicko-2 §6: a rated player who plays no games keeps the same
     rating but their RD grows toward 350.
     """
@@ -80,10 +79,9 @@ def test_inactive_player_only_grows_rd() -> bool:
     else:
         print(f"PASS inactive RD grew: {r0.rd:.2f} → {r1.rd:.2f}")
     assert ok
-    return ok
 
 
-def test_symmetric_draw_no_movement() -> bool:
+def test_symmetric_draw_no_movement() -> None:
     """Two equally-rated, equally-confident players draw → no rating change."""
     a = Rating(rating=1500, rd=50, vol=0.06)
     b = Rating(rating=1500, rd=50, vol=0.06)
@@ -93,10 +91,9 @@ def test_symmetric_draw_no_movement() -> bool:
     ok &= _approx(a2.rating, 1500.0, 0.001, "symmetric draw: A rating unchanged")
     ok &= _approx(b2.rating, 1500.0, 0.001, "symmetric draw: B rating unchanged")
     assert ok
-    return ok
 
 
-def test_winner_gains_loser_loses() -> bool:
+def test_winner_gains_loser_loses() -> None:
     """Sanity: a higher-rated player beating a lower-rated one shifts ratings
     in the expected direction (winner up, loser down)."""
     a = Rating(rating=1500, rd=200, vol=0.06)
@@ -119,10 +116,9 @@ def test_winner_gains_loser_loses() -> bool:
     delta_b = 1500 - b2.rating
     ok &= _approx(delta_a, delta_b, 0.01, "symmetric Δ magnitudes")
     assert ok
-    return ok
 
 
-def test_cli_smoke_against_csv() -> bool:
+def test_cli_smoke_against_csv() -> None:
     """End-to-end: write 4 matches to CSV, run compute_glicko2, verify
     output shape + ordering."""
     matches = [
@@ -154,22 +150,27 @@ def test_cli_smoke_against_csv() -> bool:
     else:
         print("PASS game counts both = 4")
     assert ok
-    return ok
 
 
 def main() -> int:
     print("=" * 60)
     print("Glicko-2 sanity tests")
     print("=" * 60)
-    results = [
-        test_glickman_worked_example(),
-        test_inactive_player_only_grows_rd(),
-        test_symmetric_draw_no_movement(),
-        test_winner_gains_loser_loses(),
-        test_cli_smoke_against_csv(),
+    tests = [
+        test_glickman_worked_example,
+        test_inactive_player_only_grows_rd,
+        test_symmetric_draw_no_movement,
+        test_winner_gains_loser_loses,
+        test_cli_smoke_against_csv,
     ]
-    passed = sum(results)
-    total = len(results)
+    passed = 0
+    for fn in tests:
+        try:
+            fn()
+            passed += 1
+        except AssertionError:
+            pass
+    total = len(tests)
     print("=" * 60)
     print(f"{passed}/{total} tests passed")
     return 0 if passed == total else 1

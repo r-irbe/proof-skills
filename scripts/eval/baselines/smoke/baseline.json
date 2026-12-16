@@ -20,6 +20,11 @@
       "passed": true,
       "score": 1.0
     },
+    "audit-source-artifact-provenance-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
     "counterexample-first-proving-smoke": {
       "grader": "deterministic",
       "passed": true,
@@ -50,6 +55,11 @@
       "passed": true,
       "score": 1.0
     },
+    "lean-asymptotic-algorithms-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
     "lean-bisect-smoke": {
       "grader": "deterministic",
       "passed": true,
@@ -61,6 +71,11 @@
       "score": 1.0
     },
     "lean-build-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "lean-computational-reflection-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0
@@ -81,6 +96,11 @@
       "score": 1.0
     },
     "lean-doc-sync-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "lean-egraph-cpsat-superopt-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0
@@ -185,7 +205,7 @@
       "passed": true,
       "score": 1.0
     },
-    "lean-sair-kernel-optimization-smoke": {
+    "lean-kernel-optimization-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0
@@ -245,12 +265,22 @@
       "passed": true,
       "score": 1.0
     },
+    "lean-unboxed-limbs-swar-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
     "lean-upstream-pr-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0
     },
     "lean-verification-gate-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "lean-worker-wrapper-cps-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0
@@ -296,6 +326,16 @@
       "score": 1.0
     },
     "rocq-proof-adapter-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "scope-frozen-artifact-verifiers-smoke": {
+      "grader": "deterministic",
+      "passed": true,
+      "score": 1.0
+    },
+    "smoke-stdio-mcp-offline-smoke": {
       "grader": "deterministic",
       "passed": true,
       "score": 1.0

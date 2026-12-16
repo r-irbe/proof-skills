@@ -5,7 +5,7 @@
 # Usage:
 #   ./enforce_all.sh [LEAN_DIR] [--strict]
 # Environment overrides:
-#   LEAN_RULES_PROFILE=core|default|sair|fluid-pde|p2m|all (default: core)
+#   LEAN_RULES_PROFILE=core|default|kernel|fluid-pde|p2m|all (default: core)
 
 set -uo pipefail
 
@@ -99,6 +99,22 @@ if run_py proof_quality.py --lean-dir "$LEAN_DIR" --output "$TRACKING_DIR/proof_
     echo "[PASS] Proof quality: PASS"
 else
     echo "[WARN] Proof quality: issues found"
+    EXIT_CODE=1
+fi
+echo ""
+
+echo "--- Export Cone & Vacuity Gate ---"
+GATE_FLAGS=(--lean-dir "$LEAN_DIR" --project-root . --output "$TRACKING_DIR/export_cone_gate.md")
+if ! command -v lean >/dev/null 2>&1 && ! command -v lake >/dev/null 2>&1; then
+    GATE_FLAGS+=(--no-lean)
+fi
+if [ "$STRICT" = "--strict" ]; then
+    GATE_FLAGS+=(--strict)
+fi
+if run_py export_cone_gate.py "${GATE_FLAGS[@]}" 2>&1; then
+    echo "[PASS] Export cone gate: PASS"
+else
+    echo "[WARN] Export cone gate: issues found"
     EXIT_CODE=1
 fi
 echo ""

@@ -28,18 +28,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 if __package__:
+    from .cost_ranker import TwoAxisScore, cost
     from .extraction_detector import detect_v3, module_symbols
-else:
-    from extraction_detector import detect_v3, module_symbols
-if __package__:
+    from .legibility import score_block
     from .report_renderer import BlockReport, render_file
+    from .trace_symbols import TraceIndex, attribute_theorem_spans, find_enclosing_theorem
 else:
+    from cost_ranker import TwoAxisScore, cost
+    from extraction_detector import detect_v3, module_symbols
+    from legibility import score_block
     from report_renderer import BlockReport, render_file
-
-DECL_START_RE = re.compile(
-    r"^(?:@[^\n]*\n)*\s*(?:theorem|lemma|def|instance|abbrev)\s+([A-Za-z_][\w']*)",
-    re.MULTILINE,
-)
+    from trace_symbols import TraceIndex, attribute_theorem_spans, find_enclosing_theorem
 
 MAX_BLOCKS_PER_FILE = 50
 
@@ -87,15 +86,18 @@ def blocks_for_file(ast: dict, source: str) -> list[tuple[list, str]]:
 
 
 def decl_spans(source: str) -> list[tuple[str, int, int]]:
-    """Top-level declaration spans (name, start, end) from source text;
-    end is the next declaration's start or EOF. v1 textual attribution
-    (position only, not semantics)."""
-    matches = list(DECL_START_RE.finditer(source))
-    spans = []
-    for i, m in enumerate(matches):
-        end = matches[i + 1].start() if i + 1 < len(matches) else len(source)
-        spans.append((m.group(1), m.start(), end))
-    return spans
+    """Declaration spans `(name, start_char, end_char)` derived from `trace_symbols`."""
+    spans = attribute_theorem_spans(source)
+    lines = source.splitlines(keepends=True)
+    line_starts = [0]
+    for ln in lines:
+        line_starts.append(line_starts[-1] + len(ln))
+    out: list[tuple[str, int, int]] = []
+    for sp in spans:
+        s0 = line_starts[min(max(0, sp.start_line - 1), len(line_starts) - 1)]
+        s1 = line_starts[min(max(0, sp.end_line), len(line_starts) - 1)]
+        out.append((sp.name, s0, max(s0, s1)))
+    return out
 
 
 def attribute_theorem(pos: int, spans: list) -> str:
@@ -106,11 +108,35 @@ def attribute_theorem(pos: int, spans: list) -> str:
     return name
 
 
-def report_one(ast_path: Path, sandbox: Path) -> tuple[str, int, int, str] | None:
+def _block_kernel_cost(ast: dict, byte_to_char: dict[int, int], c_start: int, c_end: int) -> float:
+    total = 0.0
+    for tc in ast.get("tactics", []):
+        try:
+            sb = bytepos(tc["pos"])
+            eb = bytepos(tc["endPos"])
+        except ValueError:
+            continue
+        p = byte_to_char.get(sb)
+        e = byte_to_char.get(eb)
+        if p is None or e is None or p < c_start or e > c_end:
+            continue
+        if "kernelCost" in tc and isinstance(tc["kernelCost"], (int, float)):
+            total += float(tc["kernelCost"])
+        elif "kernel_cost" in tc and isinstance(tc["kernel_cost"], (int, float)):
+            total += float(tc["kernel_cost"])
+        elif "heartbeats" in tc and isinstance(tc["heartbeats"], (int, float)):
+            total += float(tc["heartbeats"]) / 1000.0
+    return round(total, 4)
+
+
+def report_one(
+    ast_path: Path, sandbox: Path, index: TraceIndex | None = None
+) -> tuple[str, int, int, str] | None:
     """Render one file's report. Returns (rel_source, n_blocks_with_cands,
     total_candidates, markdown) or None."""
     rel = ast_path.relative_to(sandbox / ".lake/build/ir")
-    src = sandbox / (str(rel)[: -len(".ast.json")] + ".lean")
+    rel_source = str(rel)[: -len(".ast.json")] + ".lean"
+    src = sandbox / rel_source
     if not src.exists():
         return None
     try:
@@ -118,8 +144,15 @@ def report_one(ast_path: Path, sandbox: Path) -> tuple[str, int, int, str] | Non
         source = src.read_bytes().decode("utf-8")
     except Exception:
         return None
+    if index is None:
+        index = TraceIndex(sandbox)
     file_syms = module_symbols(source)
-    spans = decl_spans(source)
+    spans = attribute_theorem_spans(source, index=index, source_rel=rel_source)
+    byte_to_char = {0: 0}
+    byte_offset = 0
+    for ch_idx, ch in enumerate(source, 1):
+        byte_offset += len(ch.encode("utf-8"))
+        byte_to_char[byte_offset] = ch_idx
     entries = []
     total = 0
     for b, proof_text in blocks_for_file(ast, source):
@@ -127,57 +160,78 @@ def report_one(ast_path: Path, sandbox: Path) -> tuple[str, int, int, str] | Non
         if not cands:
             continue
         total += len(cands)
-        thm = attribute_theorem(b[0][0], spans)
         ls = source[: b[0][0]].count("\n") + 1
         le = source[: b[-1][1]].count("\n") + 1
-        saving = sum(c.estimated_lines_saved for c in cands)
-        entries.append(
-            (
-                saving,
-                BlockReport(
-                    ls,
-                    le,
-                    proof_text.strip(),
-                    cands[:3],
-                ),
-            )
+        thm = find_enclosing_theorem(ls, spans) or "(outside declarations)"
+        trimmed = proof_text.strip()
+        leg = score_block(trimmed)
+        vs = round(float(leg["verbose_score"]), 2)
+        kc = _block_kernel_cost(ast, byte_to_char, b[0][0], b[-1][1])
+        n_lines = trimmed.count("\n") + 1
+        ec = round(cost(n_lines, kernel_cost=kc), 2)
+        lbl = (
+            "high"
+            if vs >= 0.8 and not leg["has_semicolons"]
+            else ("standard" if vs >= 0.5 else "heavy")
         )
-        entries[-1][1].theorem = thm
+        saving = sum(c.estimated_lines_saved for c in cands)
+        br = BlockReport(
+            ls,
+            le,
+            trimmed,
+            cands[:3],
+            theorem=thm,
+            two_axis_scores=[
+                TwoAxisScore(elegance_cost=ec, kernel_cost=kc, legibility=lbl)
+            ],
+            verbose_score=vs,
+            elegance_cost=ec,
+            kernel_cost=kc,
+            legibility_label=lbl,
+        )
+        entries.append((saving, br))
     if not entries:
         return None
     entries.sort(key=lambda e: -e[0])
     omitted = max(0, len(entries) - MAX_BLOCKS_PER_FILE)
     kept = [e[1] for e in entries[:MAX_BLOCKS_PER_FILE]]
-    md = render_file(str(rel)[: -len(".ast.json")] + ".lean", kept)
+    md = render_file(rel_source, kept)
     # theorem-attributed section titles (S2): rewrite the per-block
     # "#### proof at lines A-B" headers to name the enclosing theorem.
-    import re as _re
-
-    by_line = {}
-    for saving, br in entries:
-        by_line[str(br.line_start)] = getattr(br, "theorem", "?")
+    by_span: dict[tuple[str, str], str] = {}
+    by_line: dict[str, str] = {}
+    for _saving, br in entries:
+        thm_name = getattr(br, "theorem", "?")
+        by_span[(str(br.line_start), str(br.line_end))] = thm_name
+        by_line[str(br.line_start)] = thm_name
 
     def _sub(m):
-        thm = by_line.get(m.group(1), "?")
-        return f"#### `{thm}` (lines {m.group(1)}-{m.group(2)})"
+        thm_name = by_span.get((m.group(1), m.group(2)), by_line.get(m.group(1), "?"))
+        suffix = m.group(3) or ""
+        return f"#### `{thm_name}` (lines {m.group(1)}-{m.group(2)}){suffix}"
 
-    md = _re.sub(r"#### proof at lines (\d+)-(\d+)", _sub, md)
+    md = re.sub(
+        r"#### proof at lines (\d+)-(\d+)( - verbose score [\d.]+)?",
+        _sub,
+        md,
+    )
     if omitted:
         md += (
             f"\n> {omitted} further block(s) with candidates omitted "
             f"(cap {MAX_BLOCKS_PER_FILE}/file, ranked by estimated saving).\n"
         )
-    return str(rel)[: -len(".ast.json")] + ".lean", len(entries), total, md
+    return rel_source, len(entries), total, md
 
 
 def main() -> int:
     sandbox = Path(sys.argv[1])
     out_dir = Path(sys.argv[2])
     out_dir.mkdir(parents=True, exist_ok=True)
+    trace_index = TraceIndex(sandbox)
     index = []
     n_files = n_blocks = n_cands = 0
     for ast_path in sorted((sandbox / ".lake/build/ir").rglob("*.ast.json")):
-        r = report_one(ast_path, sandbox)
+        r = report_one(ast_path, sandbox, index=trace_index)
         if r is None:
             continue
         rel, nb, nc, md = r

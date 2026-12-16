@@ -26,9 +26,9 @@ handoffs:
   - skill:lean-retro-methodology
   - skill:research-council
 metadata:
-  version: 0.5.0
+  version: 0.6.0
   source_spec: skills/lean-review-council/SKILL.md (this file)
-  last_reviewed: '2026-05-27'
+  last_reviewed: '2026-12'
 ---
 
 # Lean 4 Review Council
@@ -72,6 +72,11 @@ inter-council
 - STOP if the Documenter or Synthesizer fails to produce a session report -- the council session is incomplete;
   do not advance to
   module-level aggregation.
+- STOP if Seat `Σ` has not independently replayed every target theorem under `lean --trust=0` (or `lean4checker --fresh`)
+  with a captured `#print axioms` receipt (`⊆ {propext, Classical.choice, Quot.sound}`, zero `sorryAx`/`Lean.ofReduceBool`/`grind`);
+  author self-reports never satisfy the gate.
+- STOP before any RALPH Handle edit or integration if active freeze/wave status and `git status` have not been checked --
+  NEVER revert, discard, or overwrite existing dirty/untracked files; use isolated git worktrees on feature branches.
 ## Handoffs
 - **Predecessors:** `agent:gateway` (top-level invocation), `skill:lean-proof-review` (when a layer needs
   council-scale

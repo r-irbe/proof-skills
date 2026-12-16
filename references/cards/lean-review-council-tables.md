@@ -30,3 +30,5 @@ skill_ref: "skills/lean-review-council/SKILL.md"
 | :--- | :--- | :--- |
 | Council approves theorem with unguarded `Nat` truncation | Seat `` skipped boundary witness check | Mandate `FIDELITY-01..08` deterministic precheck before council vote |
 | RALPH loop exceeds 3 iterations without convergence | Specification ambiguity rather than tactic defect | Escalate specification dispute to human / `specifier` ADR |
+| Proof approved from author self-report contains hidden axiom or replay mismatch | Seat `` skipped independent `--trust=0` replay | Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote |
+| RALPH Handle phase clobbers concurrent dirty or untracked work | Missing pre-edit freeze / `git status` check | Require F0/freeze-status + `git status` precheck and isolated git worktree (`git worktree add -b ...`); never revert dirty/untracked files |

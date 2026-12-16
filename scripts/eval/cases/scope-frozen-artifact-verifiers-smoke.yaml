@@ -1,0 +1,18 @@
+id: scope-frozen-artifact-verifiers-smoke
+ensemble_rubric: applied-domain-quality
+title: "Review the scope of a frozen-artifact verifier"
+skill: scope-frozen-artifact-verifiers
+difficulty: medium
+input:
+  prompt: >-
+    A frozen-file checker held at an out-of-scope historical file before comparing any of its bytes.
+  expected_output_substring: >-
+    Retain the original failure and mark the historical entry unverified. Request admission of the exact required file for a separately identified verifier.
+expected:
+  contains:
+  - "Preserve the executed checker"
+  - "handbook_installed=true card_installed=true"
+grader: deterministic
+tags:
+- verification
+- evidence

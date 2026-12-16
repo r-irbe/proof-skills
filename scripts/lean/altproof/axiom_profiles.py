@@ -24,14 +24,24 @@ import sys
 STD = {'propext', 'Quot.sound', 'Classical.choice'}
 
 
+AXIOM_RESULT = re.compile(
+    r"^'(?P<name>[^\n]+?)'[ \t]+"
+    r"(?:depends on axioms:[ \t]*\[(?P<axioms>[^\[\]]*)\]"
+    r"|does not depend on any axioms)[ \t]*$",
+    re.M,
+)
+
+
 def parse_listing(path):
-    text = open(path, encoding='utf-8').read()
+    from pathlib import Path
+
     out = {}
-    for m in re.finditer(r"^'(.+?)'\s+depends on axioms:\s*\[([^\]]*)\]", text, re.M | re.S):
-        deps = [a.strip() for a in m.group(2).replace('\n', ' ').split(',') if a.strip()]
-        out[m.group(1)] = deps
-    for m in re.finditer(r"^'(.+?)'\s+does not depend on any axioms", text, re.M):
-        out[m.group(1)] = []
+    for match in AXIOM_RESULT.finditer(Path(path).read_text(encoding="utf-8")):
+        name = match["name"]
+        deps = [axiom.strip() for axiom in (match["axioms"] or "").split(",") if axiom.strip()]
+        if name in out and set(out[name]) != set(deps):
+            raise ValueError(f"Conflicting axiom results for {name}")
+        out[name] = deps
     return out
 
 
@@ -50,6 +60,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Axiom-profile tiers over a Lean corpus's declaration listing.")
     parser.add_argument("pos_listing", nargs="?", default=None, help="Optional positional path to axiom_output.txt")
     parser.add_argument("--listing", default=default_listing, help="Path to axiom_output.txt")
+    parser.add_argument(
+        "--require-declaration",
+        action="append",
+        default=[],
+        help="Exact declaration that must appear in the listing (repeatable)",
+    )
     parser.add_argument(
         "--allow-axioms",
         default=None,
@@ -70,7 +86,18 @@ def main(argv=None):
     if args.extra_axioms:
         allowed |= {a.strip() for a in args.extra_axioms.split(",") if a.strip()}
 
-    ax = parse_listing(listing)
+    try:
+        ax = parse_listing(listing)
+    except (OSError, ValueError) as error:
+        print(f"Axiom listing unavailable: {error}", file=sys.stderr)
+        return 2
+    if not ax:
+        print(f"No axiom results in {listing}", file=sys.stderr)
+        return 2
+    missing = sorted(set(args.require_declaration) - ax.keys())
+    if missing:
+        print(f"Missing axiom results for: {', '.join(missing)}", file=sys.stderr)
+        return 2
     tiers = {'constructive': 0, 'standard-classical': 0, 'non-standard': 0}
     bad = []
     for name, deps in ax.items():

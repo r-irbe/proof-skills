@@ -359,12 +359,20 @@ def rebuild(project,prefix,output):
                 target=view/rel;target.parent.mkdir(parents=True,exist_ok=True);target.symlink_to(lib/rel)
             env=dict(os.environ,KERNEL_CENSUS_LIB_DIR=str(view))
             with atomic_log(replay_log,parent) as log:
-                replay=command(['lake','env','lean',str(HERE/'kernel_census.lean')],cwd=project,env=env,stdout=log,stderr=subprocess.STDOUT)
+                replay=command(['lake','env','lean','--run',str(HERE/'kernel_census.lean')],cwd=project,env=env,stdout=log,stderr=subprocess.STDOUT)
         if source_before!={str(p.relative_to(project)):digest(p) for p in source_files(project,prefix)}:raise RuntimeError('Sources changed during census')
         compiler_final=Path(resolve_compiler(project))
         if (str(compiler_final.resolve()),digest(compiler_final))!=compiler_identity or environment_initial!=environment_fingerprint():raise RuntimeError('Compiler/environment changed during census')
         if tools_before!=tool_hashes() or config_before!=config_hashes(project) or before!=artifacts(lib,manifest['modules']) or context_before!=context_hashes(context):raise RuntimeError('Tool/configuration/compiler/artifact snapshot changed during census')
-        payloads=[line.removeprefix('KERNEL_CENSUS_JSON:') for line in replay_log.read_text().splitlines() if line.startswith('KERNEL_CENSUS_JSON:')]
+        if replay.returncode:
+            raise RuntimeError(f'Kernel replay failed (exit {replay.returncode}): {replay_log}')
+        payloads = []
+        with replay_log.open(encoding='utf-8') as stream:
+            for line in stream:
+                if line.startswith('PANIC at '):
+                    raise RuntimeError(f'Lean panic in kernel replay: {replay_log}')
+                if line.startswith('KERNEL_CENSUS_JSON:'):
+                    payloads.append(line.removeprefix('KERNEL_CENSUS_JSON:'))
         if len(payloads)!=1:raise RuntimeError('Missing/ambiguous kernel receipt: '+str(replay_log))
         receipt={'schemaVersion':2,'mutableCache':True,'projectRoot':str(project),'prefix':prefix,'manifest':manifest,'artifactHashes':before,
                  'kernel':json.loads(payloads[0]),'buildExitCode':0,'buildTargets':build_targets,'replayExitCode':replay.returncode,

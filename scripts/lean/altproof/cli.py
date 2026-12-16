@@ -11,8 +11,10 @@ Supports:
   - altproof extract <file.lean> [--theorem NAME]
   - altproof report <sandbox_dir> <out_dir>
   - altproof routes [--json | --regen]
+  - altproof coupling-scan <root_dir>
+  - altproof twinlit [--probe | --baseline FILE --slot EXPR=VAL ...]
 
-Strict 7-bit ASCII only (INV-001).
+Scoped Unicode policy (INV-001; typographic-free by default).
 """
 
 from __future__ import annotations
@@ -41,6 +43,7 @@ SUBCOMMANDS = (
     "legibility",
     "axiom-profiles",
     "coupling-scan",
+    "twinlit",
 )
 
 
@@ -127,7 +130,7 @@ def _cmd_routes(argv: list[str]) -> int:
 
     parser = argparse.ArgumentParser(
         prog="altproof routes",
-        description="Inspect or regenerate the canonical AltProof 16-route table",
+        description="Inspect or regenerate the packaged AltProof 20-route catalog",
     )
     parser.add_argument("--regen", action="store_true", help="Regenerate route-table.json")
     parser.add_argument("--json", action="store_true", help="Emit JSON route table payload")
@@ -151,13 +154,15 @@ def main(argv: list[str] | None = None) -> int:
         print("  tree-shake      Slice minimal reachable declarations/modules from .ilean graph")
         print("  detect-v4       Run .ilean / TraceIndex S2+S3 extraction detector on a Lean file")
         print("  dispatch        Run AltProof tactic advisor and two-axis legibility scorer")
-        print("  rank            Compute two-axis B1 extraction-outranks + SAIR kernel cost")
+        print("  rank            Compute two-axis B1 extraction-outranks + kernel cost")
         print("  cluster         Run cross-theorem have-clustering (S5) over a Lean directory")
         print("  extract         Run v3 extraction detector on a Lean file")
         print("  report          Render whole-corpus elegance Markdown report suite")
-        print("  routes          Inspect or regenerate the 16-route AltProof table")
+        print("  routes          Inspect or regenerate the packaged AltProof 20-route catalog")
         print("  legibility      Score proof block legibility and structural golf opportunities")
         print("  axiom-profiles  Audit declaration axiom profiles")
+        print("  coupling-scan   Scan module/declaration coupling metrics across a Lean directory")
+        print("  twinlit         Run differential PMU (real - twinlit instructions:u) benchmark")
         return 0
 
     cmd = args[0]
@@ -175,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             import tree_shake
         return tree_shake.main(rest)
+
     if cmd in ("detect-v4", "detect_v4"):
         if __package__:
             from . import detect_v4
@@ -213,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             import legibility
         if not rest or rest[0] in ("-h", "--help"):
-            print("usage: altproof legibility <file.lean>")
+            print("usage: altproof legibility --file <file.lean> [--trace-root DIR] | <route-table.json|-> <block-file>")
             return 0
         return legibility.main(["legibility.py"] + rest)
     if cmd in ("axiom-profiles", "axiom_profiles"):
@@ -228,6 +234,12 @@ def main(argv: list[str] | None = None) -> int:
         else:
             import coupling_scanner
         return coupling_scanner.main(rest)
+    if cmd in ("twinlit", "twinlit-pmu", "twinlit_pmu"):
+        lean_scripts_dir = str(HERE.parent)
+        if lean_scripts_dir not in sys.path:
+            sys.path.insert(0, lean_scripts_dir)
+        import twinlit_pmu
+        return twinlit_pmu.main(rest)
 
     mod_path = HERE / (cmd.replace("-", "_") + ".py")
     if mod_path.exists():

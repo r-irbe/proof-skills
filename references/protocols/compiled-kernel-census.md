@@ -19,10 +19,15 @@ malformed, legacy and stale receipts return nonzero and cannot be gate eligible.
 Use `--mode rebuild` explicitly to build the default target and every selected
 source module, capture the context, run the kernel replay/axiom audit and publish
 an atomic receipt. A per-output OS advisory lock refuses concurrent writers and releases after a crash. A
-failed build removes the previous success receipt; no stale success is retained
-as the result of that attempt. The JSON stdout is a bounded summary; exact
+failed build or replay removes the previous success receipt; no stale success
+is retained as the result of that attempt. Replay must exit zero and its complete
+merged log must contain no Lean `PANIC at` diagnostic. A success marker printed
+before a panic does not authorize a receipt. Failed replay logs are retained.
+The JSON stdout is a bounded summary; exact
 constant/theorem names and context manifests remain in the receipt.
 
+The producer runs the helper with `lean --run`, outside command elaboration.
+Imported extensions remain enabled for Lean's transitive axiom audit.
 The producer uses Lean's supported replay and transitive axiom APIs. All eligible
 constants are replayed and axiom audited; unsafe/partial exclusions are counted.
 Only `propext`, `Classical.choice` and `Quot.sound` are permitted. Identical
