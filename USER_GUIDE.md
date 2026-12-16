@@ -70,6 +70,16 @@ Plugin and Gemini manifests retain `--experimental-strip-types`; APM invokes
 the same bin launcher without the outer flag. This version requirement is not
 certification of every external agent host or MCP runtime combination.
 
+The MCP server requires **stable Node.js >=22.6.0** (matching the bundled engine's
+`engines.node` requirement), including when using precompiled `dist/index.js`.
+The doctor checks canonical `node -v` output (`vMAJOR.MINOR.PATCH`) against this
+minimum. Prerelease/nightly versions are not validated or supported by this
+check; this does not imply they cannot work. Older Node versions are outside
+the supported contract even if a launcher fallback can use precompiled output.
+Plugin and Gemini manifests retain `--experimental-strip-types`; APM invokes
+the same bin launcher without the outer flag. This version requirement is not
+certification of every external agent host or MCP runtime combination.
+
 Run the one-command customer bootstrap and non-mutating environment doctor:
 
 ```bash
@@ -84,6 +94,25 @@ bash scripts/setup-env.sh --doctor     # or: apm run doctor (verifies Python, No
   4. Runs the `--doctor` health check and outputs ready-to-paste MCP configuration snippets for Claude Code, Cursor, Gemini CLI, Antigravity, and Copilot.
 - **Auto-Bootstrap on First MCP Launch**:
   - `tools/lean-lsp-mcp/bin/lean-lsp-mcp.js` checks for `node_modules/@modelcontextprotocol/sdk` before starting the server. If missing, it automatically runs `npm ci --omit=dev` with all installer output redirected to `stderr` (preserving clean JSON-RPC `stdout`). Any MCP harness launching `bin/lean-lsp-mcp.js` works with zero manual `npm install`.
+
+For a receiving check after building the bundled engine, run from the toolkit
+checkout and pass the launcher path used by the MCP client:
+
+```sh
+python3 scripts/check-engine-pin --require-built --launcher tools/lean-lsp-mcp/bin/lean-lsp-mcp.js
+```
+
+The check compares the committed Git link, the text pin and the engine's HEAD.
+It checks tracked engine changes, the resolved launcher path and the presence
+of a fresh, non-empty built entry point. The entry-point check compares its
+timestamp with `src/index.ts`. Retain a separate build or artifact receipt
+for output provenance and exercise the launcher for runtime verification.
+
+If the handover records an independently approved SHA-256 for the built
+`dist/index.js`, append `--expected-dist-sha256 "$approved_dist_sha256"` to
+the same command. Retain the output with the approved record. This compares
+the entry-point bytes. Dependency integrity, build provenance and launcher
+behavior require their own checks.
 
 ---
 

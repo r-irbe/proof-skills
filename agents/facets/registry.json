@@ -139,7 +139,10 @@
         "lean-verification-gate",
         "lean-tautology-triage",
         "lean-corpus-audit",
-        "lean-review-council"
+        "lean-review-council",
+        "audit-source-artifact-provenance",
+        "scope-frozen-artifact-verifiers",
+        "smoke-stdio-mcp-offline"
       ],
       "soul_overlays": [
         "proof-reviewer",

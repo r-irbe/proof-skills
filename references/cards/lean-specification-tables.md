@@ -23,6 +23,7 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Intent | Recommended Pattern / Tool | Recipe |
 | :--- | :--- | :--- |
 | Design a theorem statement resistant to vacuity | `@lean-specification` + `@counterexample-first-proving` | Verify preconditions are jointly satisfiable before handing to `prover` |
+| Verify a required observable path in a refinement | Trace witness from a related initial pair | List the required trace independently, then check its observations and successor properties |
 | Avoid over-concrete fixed-arity signatures | Collection/index abstraction (`List `, `Fin n -> `) | Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern) |
 
 ## 3. Error / Bottleneck -> Fix

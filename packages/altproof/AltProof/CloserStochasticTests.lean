@@ -1,12 +1,14 @@
 /-
-Copyright (c) 2026 Proof-Skills. All rights reserved.
+Copyright (c) 2026 Radu Irbe. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof
-import AltProof.Stochastic
+module
+
+public import AltProof
+public import AltProof.Stochastic
 
 set_option autoImplicit false
 

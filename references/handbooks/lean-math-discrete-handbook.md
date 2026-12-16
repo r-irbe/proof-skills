@@ -1405,6 +1405,50 @@ AND file the follow-up (G-6).
 
 ---
 
+## 6. Verified Competition-Math Proof Patterns (Joyal Bijection & Formal PowerSeries Lagrange Inversion)
+
+### 6.1 Joyal's Bijection for Cayley's Tree Formula (`SimpleGraph.IsTree`)
+
+When proving `Nat.card {G : SimpleGraph (Fin n) // G.IsTree} = n ^ (n - 2)` for `1 <= n`, avoid fragile leaf-deletion induction or Prufer-code indexing and instead construct **Joyal's direct bijection** between vertebrates and endofunctions:
+```
+LabeledTree n x Fin n x Fin n  ~  (Fin n -> Fin n)
+```
+
+1. **Forward map (`toFun`)**: Given `(T, a, b)`, obtain the unique path `P` from `a` to `b` via `SimpleGraph.IsTree.existsUnique_path` and let `S = P.support.toFinset`.
+   - For `x in S`: map `x` to `P.getVert i`, where `i` is the rank of `x` in `S` via `Finset.orderIsoOfFin`.
+   - For `x not in S`: map `x` to `(getPath T x a).snd` (the first step on the unique path from `x` toward `a`).
+2. **Inverse map (`invFun`)**: Given `f : Fin n -> Fin n`, define the recurrent set `S_f = {x | exists k >= 1, f^[k] x = x}`.
+   - Finite pigeonhole on `Fin n` proves `S_f` is nonempty, every vertex eventually hits `S_f`, and `f` restricts to a bijection on `S_f`.
+   - Order `S_f` via `e := S_f.orderEmbOfFin`, set spine vertices `v_i = f (e i)`, endpoints `a = v_0`, `b = v_(|S_f|-1)`, and edges `(v_i, v_{i+1})` on the spine plus `(x, f x)` outside `S_f`.
+   - Prove `IsTree` cleanly via `SimpleGraph.isTree_iff_connected_and_card` + `SimpleGraph.Connected.card_vert_le_card_edgeSet_add_one` (at most `(|S_f|-1) + (n - |S_f|) = n - 1` edges).
+3. **Bijection & Cardinality**:
+   - `right_inv`: Spine walk is a path, recovering `S = S_f` and `f|_S`; outside `S_f`, induct on first hitting time `Nat.find` to build the unique path `x ~> a` with `.snd = f x`.
+   - `left_inv`: Distance `(getPath G hG x a).length` strictly decreases outside `S` while `S` is closed and `f|_S` is injective, yielding `S_f = S`; every edge of `mkGraph f` lies in `G`, so `SimpleGraph.isTree_iff_minimal_connected` gives `mkGraph f = G`.
+   - Conclude via `Nat.card_congr` (`card * n^2 = n^n`), closing both `n = 1` and `n >= 2` with only `[propext, Classical.choice, Quot.sound]` (zero `sorry`/`grind`/`native_decide`).
+
+### 6.2 Formal `PowerSeries` Lagrange Inversion Without Laurent Series
+
+When proving Lagrange inversion for powers over a commutative ring with `[HasUniqueDiv R]`:
+```lean
+theorem lagrange_inversion_coeff_pow {R : Type*} [CommRing R] [HasUniqueDiv R]
+    {P Y : PowerSeries R} (hY : Y = PowerSeries.X * P.subst Y) (n k : Nat) :
+    (n + k) • (Y ^ k).coeff (n + k) = k • (P ^ (n + k)).coeff n
+```
+work directly in `PowerSeries R` (`R[[X]]`) using `PowerSeries.derivative` and `PowerSeries.subst` -- **no formal Laurent series and no invertibility hypothesis on `P.constantCoeff` are needed**:
+
+1. From `hY : Y = X * P.subst Y`, derive `Y.constantCoeff = 0` (yielding `PowerSeries.HasSubst Y`) and differentiate: `Y' = P.subst Y + X * ((P.derivative.subst Y) * Y')`.
+2. Prove by induction on `m : Nat` that for every `F : PowerSeries R`:
+   ```
+   ((F.subst Y) * Y').coeff m = (F * P ^ (m + 1)).coeff m
+   ```
+   - **Base (`m = 0`)**: `constantCoeff (G.subst Y) = constantCoeff G` and `constantCoeff Y' = constantCoeff P`.
+   - **Step (`m -> m + 1`)**:
+     - First prove `Y'.coeff (m + 1) = (P ^ (m + 2)).coeff (m + 1)`: equate `Y'.coeff (m + 1) = (m + 2) • (P.subst Y).coeff (m + 1)` with `(P.subst Y).coeff (m + 1) + ((P'.subst Y) * Y').coeff m`, apply the IH to `P'`, multiply by `m + 2`, compare against `(derivative (P ^ (m + 2))).coeff m = (m + 1) • (P ^ (m + 2)).coeff (m + 1)`, and cancel `m + 1` via `[HasUniqueDiv R]` (`nsmul_right_injective`).
+     - For general `F`, split `F = X * G + C (F.constantCoeff)` (`eq_X_mul_shift_add_const`), substitute `Y = X * P.subst Y`, and combine the IH on `G * P` with the `F = 1` case.
+3. For `k = k' + 1`, differentiate `Y ^ (k' + 1)` to get `(n + k' + 1) • (Y ^ (k' + 1)).coeff (n + k' + 1) = (k' + 1) • (Y ^ k' * Y').coeff (n + k')`, then instantiate the induction lemma with `m = n + k'` and `F = X ^ k'`. Closes in ~96 lines with `[propext, Classical.choice, Quot.sound]`, zero `sorry`/`grind`/`native_decide`.
+
+---
+
 ## See also
 
 - [`../../../references/lean4-tactic-hierarchy.md`](../protocols/lean4-tactic-hierarchy.md) -- full tactic priority table.

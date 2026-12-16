@@ -4,7 +4,7 @@ description: Reference handbook for @lean-kernel-optimization.
 extracted_from: skills/lean-kernel-optimization/SKILL.md
 ---
 
-# Lean 4 Kernel WHNF, ZDD, SWAR, and Proof-Carrying Hardware Codegen Handbook (`KERNEL-LAW-01..31`)
+# Lean 4 Kernel WHNF, ZDD, SWAR, and Proof-Carrying Hardware Codegen Handbook (`KERNEL-LAW-01..33`)
 
 > **Scope**: Public reference manual for Lean 4 kernel reduction cost (`type_checker.cpp` WHNF, `m_st->m_whnf` caching, `@Nat.rec` / `@Bool.rec` dispatch, GMP `mpz` big-integer arithmetic, SWAR word packing, ZDD state compression), the `WAVE-13 G1` Abstraction-Concrete Duality Cost Law, `ADR-INV-0025` step-index vs fuel mechanics, and Proof-Carrying Hardware Lowering (`PolyBitOp` MLIR/PTX/AVX2/C++20, exact vs packed arithmetic boundaries, and 128B wait-free SPSC / `.leangrph` `mmap` / `io_uring` substrates).
 > **Encoding**: Scoped Unicode policy (`typographic-free` by default) per `INV-001`.
@@ -33,6 +33,9 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | Hardware codegen from verified Lean bit/word kernel | `PolyBitOp`, Exact-vs-Packed Lowering | `proof-carrying-codegen` | Emit MLIR (`ctpop`/`gpu.shuffle xor`), Ada `sm_89` PTX, AVX2/AVX-512 Rust, or freestanding C++20; enforce `exact` (`GMP`/`rug`) vs `checked-small -> NeedsWide` overflow traps (`N01..N12`) |
 | Dense Kronecker packing of wide polynomial/grid states | `KERNEL-LAW-29`, `KERNEL-LAW-29B`, `KERNEL-LAW-30` | `algorithm-class-substitution` | Avoid artificial contest cutoffs (`KERNEL-LAW-29`) and static lookup tables (`KERNEL-LAW-30`); refute multi-hundred-limb Kronecker huge-`Nat` blowup (`polydisc`) with bounded subresultant/modular limb regimes |
 | Discovery automation (`grind`/EqSat) targeting strict `no-grind` | `KERNEL-LAW-31` Discovery-vs-Submission Boundary | `constructive-decidable-reduction` | Discover rewrites via `grind`/`egg`/CP-SAT off-path; materialize explicit 3-axiom proofs (`kernel_decide`) with zero `grind` residue on submission paths |
+| `List.cons`/`List.rec` repacking across `@Nat.rec` continuations | `KERNEL-LAW-32` (W35-A) | `kernel-friendly-term-design` | Pass scalar/limb state directly as unpacked continuation arguments (`prsStepUnpacked`, unpacked base-4 Takahashi) instead of consing/destructuring lists per step |
+| `let`-binding inside 2-step unrolled `@Nat.rec` step body | `KERNEL-LAW-33` (W35-B) | `kernel-friendly-term-design` | Eliminate inner `let` bindings in 2-step unrolled `@Nat.rec` bodies via direct helper application (`polyLoop2NoLet`, `loopWin2`, `sieveLoop2`) |
+| Large finite-state / transfer-matrix `decide +kernel` (> 10^5 states/entries) | Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native Pattern | `algorithm-class-substitution` | Split `NatTree` data shards, use 100% GMP-native `Nat` `div`/`mod` (zero `Nat.bitwise`) with `O(1)` `r1`-block skip (`rowWTree`/`blockStartTree` + `checkAllBlocks_ok`), and dispatch `decide +kernel` over balanced binary shard trees under default heartbeats |
 
 ---
 
@@ -283,6 +286,32 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 45. **`KERNEL-LAW-31` (`KernelLaw31Section123Duality`) -- Section 1/2/3 Abstraction-Concrete Duality & Discovery `grind`/EqSat vs `no-grind` Submission Boundary**
     - **Kernel Mechanism**: Conflating abstract specs (`Prop`, typeclasses) with concrete hot `def`s creates `1,600x..3,345x` WHNF slowdown, while leaving discovery automation (`grind`, `egg`, CP-SAT search) on strict submission paths risks `Lean.ofReduceBool`, excess axioms, or elaboration timeouts.
     - **Rule**: Enforce strict Section 1 (`abbrev` cold specs) / Section 2 (monomorphic zero-`Prop` kernel `def`s) / Section 3 (`rfl` / `@[csimp]` proof bridge + `kernel_decide`) separation (`KERNEL-LAW-31`), and run `grind`/e-graph/CP-SAT strictly in offline discovery while materializing clean `no-grind` 3-axiom proofs (`[propext, Classical.choice, Quot.sound]`).
+
+46. **`KERNEL-LAW-32` (W35-A) -- Unpacked `@Nat.rec` Continuations (No `List.cons`/`List.rec` Repacking Across Steps)**
+    - **Kernel Mechanism**: Repacking loop state into `List.cons` and destructuring via `List.rec` across `@Nat.rec` continuations forces heap-style constructor allocation and pattern-match iota steps on every iteration. Passing unpacked scalar/register arguments directly into the continuation removes the intermediate container overhead.
+    - **Verified W35 Evidence (`real - twinlit` `instructions:u`)**:
+      - **`polydisc` (subresultant PRS)**: Unpacked PRS continuation (`normalResultantGoUnpacked` / `prsStepUnpacked`) achieved **`-1.408%`** `SUM6` vs W34 (`D5b -2.082%`).
+      - **`fib` (base-4 terminal Takahashi)**: Unpacked-continuation fused 2-bit base-4 schedule (`stepR4_even_m%` / `stepR4_odd_m%`, motive `R2`) achieved **`-0.78%`** `CANON6` / **`-1.03%`** `JITTER6` vs W34.
+    - **Rule**: Keep `@Nat.rec` loop state unpacked in continuation arguments (`<= 6` scalar registers) rather than consing/repacking `List` or `Prod` wrappers per step.
+
+47. **`KERNEL-LAW-33` (W35-B) -- Zero-`let` 2-Step `@Nat.rec` Unrolling & Unified Direct Dispatch**
+    - **Kernel Mechanism**: Unrolling `@Nat.rec` by 2 steps halves structural iota-reduction overhead, but retaining `let` bindings inside the unrolled step body reintroduces `Expr::Let` zeta-reduction and substitution overhead on every iteration. Combining zero-`let` 2-step `@Nat.rec` unrolling with hoisted invariant shifts and unified low-depth direct dispatch (e.g., Wheel-11/14 direct dispatch or 0-quotient packed limbs) eliminates both control-flow and zeta overhead.
+    - **Verified W35 Evidence (`real - twinlit` `instructions:u`)**:
+      - **`permanent`**: Zero-`let` 2-row unrolled `Nat.rec` (`polyLoop2NoLet` / `polyStep2NoLet`) achieved **`-1.29%`** `R3` (`d=16`) / **`-0.93%`** `SUM15` vs W34.
+      - **`primecount`**: Unified Wheel-11/14 direct dispatch (`W11_1024_dir` + outlined `W14_1024_hi_dir`) + unrolled `p=43` Mersenne sieve + zero-`let` 2-step `sieveLoop2` achieved **`-27.4%`** `PUB6` / **`-33.1%`** `N2048` / **`-18.2%`** `N3000` vs W34.
+      - **`mertens`**: Unified 16-limb 0-quotient `P21_128_dir` + hoisted shift `s = Nat.mul 8 (Nat.land 511 n)` + zero-`let` 2-step `loopWin2` SWAR achieved **`-8.26%`** `PUB6` / **`-1.98%`** `JITTER6` / **`-5.17%`** `N1024` vs W34 (15/15 inputs improved).
+    - **Rule**: When 2-step unrolling a hot `@Nat.rec` loop, pass intermediate step results via first-order helper arguments with **zero inner `let` bindings**, hoist invariant bit-shifts outside the loop, and flatten shallow dispatch trees.
+
+48. **Phase-27 `r1`-Block-Skip + 3-Layer Sharded GMP-Native `decide +kernel` Pattern (Large Finite-State Transfer Verifiers)**
+    - **Kernel Mechanism**: Monolithic `decide +kernel` checks over `>= 10^5` quotient states or `~10^6` table entries exhaust default heartbeats and elaboration RAM, while `Nat.bitwise` calls add avoidable kernel reduction overhead when state transitions are already indexed as contiguous `Nat` blocks.
+    - **Architecture (3 Layers + `O(1)` `r1`-Block Skip)**:
+      1. **Layer 1 (Parallel `NatTree` Data Shards)**: Partition large lookup tables (`canonIdxTree`, `validRow1/2Tree`, `swapRowIdxTree`, `revRowIdxTree`, `cwWeightTree`) into balanced `NatTree` shards (`Data0..k`) combined by a thin umbrella module so each shard elaborates in parallel within default memory/heartbeat limits.
+      2. **Layer 2 (100% GMP-Native `div`/`mod` + `O(1)` `r1`-Block-Skip Verifier)**: Replace `Nat.bitwise` transitions with pure GMP-native `Nat` `div`/`mod` arithmetic, and index contiguous `r1`-blocks via `rowWTree` + `blockStartTree` with a kernel-verified partition invariant (`checkAllBlocks_ok`) so incompatible row-prefix blocks skip in `O(1)`.
+      3. **Layer 3 (Balanced Binary `decide +kernel` Shard Dispatch)**: Split witness verification (`Check0..255`, ~245 states/shard) and symmetry verification (`Symm0..63`, ~15 rows/shard) into parallel default-heartbeat `decide +kernel` modules reassembled via depth-8 / depth-6 balanced binary dispatch.
+    - **Verified Phase-27 Evidence (`ChromaticEntropyPairStrip7` / `ChromaticEntropySandwichMaster`)**:
+      - `957` valid row-pairs (`915,849` table entries), `62,580` Klein-4 canonical states, `2,029,543` transitions, rational Collatz-Wielandt witness `lambda = 1191/100` (`log(11.91)/14 < 177/1000`).
+      - Tightened the unconditional square-grid chromatic entropy sandwich to `(333/2500, 177/1000) = (0.1332, 0.1770)` (gap `0.0438`, `-90.1%` below Phase 8's `0.443`), passing `lake build -KwarningAsError=true` (`2,712` / `3,280` jobs) with axioms strictly `[propext, Classical.choice, Quot.sound]`.
+    - **Rule**: For `>= 10^4`-state kernel-verified finite-state certificates, adopt the 3-layer sharded `NatTree` + `O(1)` block-skip + GMP-native `div`/`mod` + balanced binary `decide +kernel` architecture so every shard compiles in parallel under default heartbeats and 3-axiom discipline.
 
 ---
 

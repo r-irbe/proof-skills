@@ -35,6 +35,8 @@ loader_hint: Load when @lean-review-council routes here for council methodology 
 | :--- | :--- | :--- |
 | Council approves theorem with unguarded `Nat` truncation | Seat `Φ` skipped boundary witness check | Mandate `FIDELITY-01..08` deterministic precheck before council vote |
 | RALPH loop exceeds 3 iterations without convergence | Specification ambiguity rather than tactic defect | Escalate specification dispute to human / `specifier` ADR |
+| Proof approved from author self-report contains hidden axiom or replay mismatch | Seat `Σ` skipped independent `--trust=0` replay | Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any `✅`/`🟡` vote |
+| RALPH Handle phase clobbers concurrent dirty or untracked work | Missing pre-edit freeze / `git status` check | Require F0/freeze-status + `git status` precheck and isolated git worktree (`git worktree add -b ...`); never revert dirty/untracked files |
 
 ---
 
@@ -295,6 +297,8 @@ Agent collapse occurs when a RALPH loop degenerates into repetitive, non-progres
 4. **Fresh-eyes rotation:** After 3 iterations on the same artifact, rotate the primary reviewer role among members.
 5. **Hard exit:** After 7 iterations with no progress, produce a `BLOCKED` report and escalate to human review.
 6. **Staleness timeout:** If no RALPH phase completes within a configurable wall-clock limit, force a checkpoint and report partial results.
+7. **Independent Axiom & `--trust=0` Replay Gate (Pre-Vote Mandatory):** Before casting any `✅` or `🟡` vote in a RALPH Review phase, Seat `Σ` (or an independent verifier) MUST replay the exact target artifact under `lean --trust=0` (or `lean4checker --fresh`) and record a `#print axioms` receipt verifying `axioms ⊆ {propext, Classical.choice, Quot.sound}` and zero `sorry`/`admit`/`grind`/`native_decide`/`bv_decide` on submission paths. Author-reported test output is never a substitute for independent replay.
+8. **F0 / Dirty-Tree Preservation Gate (Pre-Handle Mandatory):** Before any RALPH Handle phase modifies files or integrates changes, verify active repository freeze/wave status and `git status` in every target repository. NEVER revert, discard, or overwrite existing dirty or untracked files (`git checkout --`, `git restore`, `git reset --hard` are prohibited without explicit operator approval). Perform edits in clean isolated git worktrees on dedicated feature branches so concurrent dirty working trees remain untouched.
 
 ---
 
