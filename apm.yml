@@ -115,3 +115,22 @@ profiles:
     packages:
       - packages/altproof
       - scripts/lean/altproof/pyproject.toml
+
+dependencies:
+  apm: []
+  mcp:
+    - name: lean-lsp
+      registry: false
+      transport: stdio
+      command: node
+      args:
+        - "${PROOF_SKILLS_ROOT}/tools/lean-lsp-mcp/bin/lean-lsp-mcp.js"
+      description: "Bundled Lean 4 LSP + .ilean + Kuzu knowledge-graph MCP server (21 consolidated tools across 6 prover families; requires stable Node >=22.6.0)"
+
+scripts:
+  setup: "bash scripts/setup-env.sh"
+  doctor: "bash scripts/setup-env.sh --doctor"
+  validate: "python3 scripts/lint/apm_validate.py --strict"
+  conformance: "python3 scripts/skill-audit/check_conformance.py --fail-on any"
+  structure: "python3 scripts/check-structure --strict"
+  zk-lint: "python3 scripts/lean/zettelkasten_lint.py --zk-dir zettelkasten --strict"
