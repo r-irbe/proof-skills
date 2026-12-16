@@ -1,0 +1,18 @@
+id: audit-source-artifact-provenance-smoke
+ensemble_rubric: applied-domain-quality
+title: "Reconcile a source receipt with the selected package"
+skill: audit-source-artifact-provenance
+difficulty: medium
+input:
+  prompt: >-
+    A stale green receipt names one artifact but the default consumer selects a differently hashed package.
+  expected_output_substring: >-
+    Record source and fixture identities, build output and packaged member. Check the default lookup separately from the injected control.
+expected:
+  contains:
+  - "default consumer lookup"
+  - "handbook_installed=true card_installed=true"
+grader: deterministic
+tags:
+- verification
+- evidence

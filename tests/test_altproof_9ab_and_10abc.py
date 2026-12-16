@@ -8,7 +8,7 @@ Covers:
   - `lean_serve_broker.py` telemetry (`read_proc_rss_mb`, `get_system_load`, `error_ring`)
   - `check_citations.py` and `check_canary_validation.py`
 
-Strict 7-bit ASCII only (INV-001).
+Scoped Unicode policy (INV-001; typographic-free by default).
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def test_ilean_trace_index_s2_spans_and_s3_detect_v4(tmp_path: Path):
     spans = idx.theorem_spans_for("Demo/Basic.lean")
     assert len(spans) == 1
     assert spans[0].name == "my_thm"
-    assert spans[0].start_line == 3 and spans[0].end_line == 10
+    assert spans[0].start_line == 4 and spans[0].end_line == 11
     assert find_enclosing_theorem(6, spans) == "my_thm"
 
     # Cross-module helper application is demoted by detect_v4 when in .ilean index,

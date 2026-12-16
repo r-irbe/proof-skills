@@ -5,6 +5,8 @@ These scripts are project-agnostic and portable across any Lean 4 repository. Ru
 ## Core Audit, Quality & Gate Scripts
 
 - `axiom_audit.py` - Generate and parse a Lean axiom contamination report (`--lean-dir`, `--project`, `--expected-axioms`).
+- `export_cone_gate.py` & `export_cone_probe.lean` - Pre-submission kernel `collectExportCone`, `collectActiveRuntimeCone`, axiom-closure, and vacuity/witness gate (`--source`, `--lean-dir`, `--olean-dir`, `--runtime-root`, `--proof-root`, `--require-witness`).
+- `twinlit_pmu.py` - Differential PMU (`real - twinlit` `perf stat -e instructions:u`) benchmark harness with rotated interleaving and identical-source A/A control (`--probe`, `--baseline`, `--variant`, `--slot`, `--dry-run`).
 - `bridge_validator.py` - Check that cross-module references are backed by explicit imports (`--lean-dir`, `--project`).
 - `proof_quality.py` - Static proof-quality heuristics over tactic-mode and term-mode proofs (`--lean-dir`, `--output`). Self-tests: `proof_quality_test.py`.
 - `tautology_scan.py` - Vacuous, tautological, and stubbed theorem scanner (`--lean-dir`, `--allowlist`).
@@ -51,6 +53,8 @@ These scripts are project-agnostic and portable across any Lean 4 repository. Ru
 
 ## AltProof Elegance & Kernel Optimization Suite (`scripts/lean/altproof/`)
 
+- `altproof/autoslim.py` (`altproof autoslim`) - Kernel-verified proof auto-slimmer wiring `lean-analyzer` `by ...` quickfixes to `lean4-lsp-mcp` (`bin/lean-autoslim.js`).
+- `altproof/tree_shake.py` (`altproof tree-shake`) - Declaration/module-level Lean 4 tree-shaker and double-blind anonymizer via `.ilean` reference graphs (`bin/lean-tree-shake.js`).
 - `altproof/cost_ranker.py` (`altproof_cost_ranker.py`) - Two-axis cost model (elegance + kernel cost).
 - `altproof/legibility.py` (`altproof_legibility.py`) - Verbose-lean4 discourse renderability scorer.
 - `altproof/tactic_dispatcher.py` (`altproof_tactic_advisor.py`) - Automated tactic selector and two-axis scorer (`--self-test`).
@@ -63,7 +67,7 @@ These scripts are project-agnostic and portable across any Lean 4 repository. Ru
 - `altproof/benchmark_runner.py` - Corpus-wide optimization benchmark runner.
 - `altproof/corpus_report.py` - Whole-corpus elegance report suite generator.
 - `altproof/have_cluster.py` - Cross-theorem `have`-type shape clustering across files.
-- `altproof/kernel_cost_harness.py` - Kernel elaboration heartbeat and wall-clock profiler via `lake env lean`.
+- `altproof/kernel_cost_harness.py` - Kernel elaboration heartbeat, wall-clock, and `twinlit` differential PMU profiler (`altproof twinlit`).
 - `altproof/report_renderer.py` - Non-judgmental verbose-sketch report renderer.
 - `altproof/route_definitions.py` & `altproof/gen_route_table.py` - Single source of truth and generator for `route-table.json`.
 - `altproof/teaching_priority.py` - Teaching-priority ranker (extraction value x low legibility).
@@ -72,5 +76,5 @@ These scripts are project-agnostic and portable across any Lean 4 repository. Ru
 ## Skill Catalog Token Budget & Plugin Deduplication
 
 - Every active v2 `skills/*/SKILL.md` frontmatter `description:` block is constrained to `<= 320` characters (`USE FOR: ...`, `DO NOT USE FOR: ...`, `TRIGGERS: ...`) and gated by `scripts/skill-audit/check_conformance.py --fail-on any` (`MAX_DESCRIPTION_CHARS = 320`).
-- When working in a workspace that embeds `proof-skills` (e.g., `docs/easci/lean/skills/skills`) while also having `~/.gemini/config/plugins/proof-skills/skills` installed globally, Antigravity discovers both trees and lists each skill twice in `<skills>`. Keeping all 65 v2 descriptions under 300 chars (~16.1 KB total per tree) ensures that even under dual workspace + global discovery, the skill catalog remains well within the `<skills>` context budget.
+- When working in a workspace that embeds `proof-skills` (e.g., `vendor/proof-skills/skills`) while also having `~/.gemini/config/plugins/proof-skills/skills` installed globally, Antigravity discovers both trees and lists each skill twice in `<skills>`. Keeping all 65 v2 descriptions under 300 chars (~16.1 KB total per tree) ensures that even under dual workspace + global discovery, the skill catalog remains well within the `<skills>` context budget.
 

@@ -12,10 +12,10 @@ Classification (per named, axiom-probeable declaration):
                           Classical.choice} (Lean's standard classical trio)
   - non-standard        : anything else (the failure class; must be 0)
 
-Usage: python3 tools/altproof/axiom_profiles.py [listing path]
-Default listing: docs/easci/lean/docs/tracking/axiom_output.txt
+Usage: python3 -m altproof.axiom_profiles [listing path]
+Default listing: docs/tracking/axiom_output.txt (or discovered via lean-project.toml)
 Regenerate the listing first with:
-  cd docs/easci/lean && python3 scripts/axiom_audit.py --generate-script \
+  python3 scripts/lean/axiom_audit.py --generate-script \
     && lake env lean scripts/_axiom_check.lean > docs/tracking/axiom_output.txt
 """
 import re
@@ -24,28 +24,48 @@ import sys
 STD = {'propext', 'Quot.sound', 'Classical.choice'}
 
 
+AXIOM_RESULT = re.compile(
+    r"^'(?P<name>[^\n]+?)'[ \t]+"
+    r"(?:depends on axioms:[ \t]*\[(?P<axioms>[^\[\]]*)\]"
+    r"|does not depend on any axioms)[ \t]*$",
+    re.M,
+)
+
+
 def parse_listing(path):
-    text = open(path, encoding='utf-8').read()
+    from pathlib import Path
+
     out = {}
-    for m in re.finditer(r"^'(.+?)'\s+depends on axioms:\s*\[([^\]]*)\]", text, re.M | re.S):
-        deps = [a.strip() for a in m.group(2).replace('\n', ' ').split(',') if a.strip()]
-        out[m.group(1)] = deps
-    for m in re.finditer(r"^'(.+?)'\s+does not depend on any axioms", text, re.M):
-        out[m.group(1)] = []
+    for match in AXIOM_RESULT.finditer(Path(path).read_text(encoding="utf-8")):
+        name = match["name"]
+        deps = [axiom.strip() for axiom in (match["axioms"] or "").split(",") if axiom.strip()]
+        if name in out and set(out[name]) != set(deps):
+            raise ValueError(f"Conflicting axiom results for {name}")
+        out[name] = deps
     return out
 
 
 def main(argv=None):
     import argparse
     import os
-    default_listing = (
-        'docs/tracking/axiom_output.txt'
-        if os.path.exists('docs/tracking/axiom_output.txt')
-        else 'docs/easci/lean/docs/tracking/axiom_output.txt'
-    )
+    default_listing = 'docs/tracking/axiom_output.txt'
+    if not os.path.exists(default_listing):
+        try:
+            from .project_config import load_project_config
+            cfg = load_project_config()
+            cand = cfg.root / cfg.raw.get('axioms', {}).get('axiom_output', 'docs/tracking/axiom_output.txt')
+            default_listing = str(cand)
+        except Exception:
+            pass
     parser = argparse.ArgumentParser(description="Axiom-profile tiers over a Lean corpus's declaration listing.")
     parser.add_argument("pos_listing", nargs="?", default=None, help="Optional positional path to axiom_output.txt")
     parser.add_argument("--listing", default=default_listing, help="Path to axiom_output.txt")
+    parser.add_argument(
+        "--require-declaration",
+        action="append",
+        default=[],
+        help="Exact declaration that must appear in the listing (repeatable)",
+    )
     parser.add_argument(
         "--allow-axioms",
         default=None,
@@ -66,7 +86,18 @@ def main(argv=None):
     if args.extra_axioms:
         allowed |= {a.strip() for a in args.extra_axioms.split(",") if a.strip()}
 
-    ax = parse_listing(listing)
+    try:
+        ax = parse_listing(listing)
+    except (OSError, ValueError) as error:
+        print(f"Axiom listing unavailable: {error}", file=sys.stderr)
+        return 2
+    if not ax:
+        print(f"No axiom results in {listing}", file=sys.stderr)
+        return 2
+    missing = sorted(set(args.require_declaration) - ax.keys())
+    if missing:
+        print(f"Missing axiom results for: {', '.join(missing)}", file=sys.stderr)
+        return 2
     tiers = {'constructive': 0, 'standard-classical': 0, 'non-standard': 0}
     bad = []
     for name, deps in ax.items():

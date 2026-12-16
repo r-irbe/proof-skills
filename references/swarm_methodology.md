@@ -2,7 +2,7 @@
 
 ## 1. Overview and Motivation
 
-To prevent context collapse, persona drift, and proof degradation in long-running Lean 4 sessions, the formalization lifecycle in this repository adopts a 5-role multi-agent swarm architecture (`agents/{specifier,prover,auditor,editor,gardener}.md`) composed with 23 specialist soul overlays (`agents/souls/*.md`).
+To prevent context collapse, persona drift, and proof degradation in long-running Lean 4 sessions, the formalization lifecycle in this repository adopts a 5-role multi-agent swarm architecture (`agents/{specifier,prover,auditor,editor,gardener}.md`) composed with 24 specialist soul overlays (`agents/souls/*.md`).
 
 Agents operating on mathematical formalization face severe context limits when mixing specification design, interactive tactic proving, read-only soundness auditing, pedagogical refactoring, and long-term knowledge curation. By separating concerns across 5 Role-Actor Containers, agents transition sequentially and never mix generative proving with read-only auditing or memory curation in the same context window.
 
@@ -25,7 +25,7 @@ Agents operating on mathematical formalization face severe context limits when m
 The lifecycle is divided into five sequential Role-Actor Containers defined in [`ROLES.md`](../ROLES.md) and [`agents/facets/registry.json`](../agents/facets/registry.json):
 
 - **Specifier (`agents/specifier.md` -- Role #1)**: Informal-to-formal 3-part specification, `@[blueprint]` scaffolding, and pre-proof counterexample screening.
-- **Prover (`agents/prover.md` -- Role #2)**: Interactive tactic synthesis, proof repair (`@lean-proof-repair`), cross-ITP porting (`@itp-cross-porting`), and SAIR kernel optimization.
+- **Prover (`agents/prover.md` -- Role #2)**: Interactive tactic synthesis, proof repair (`@lean-proof-repair`), cross-ITP porting (`@itp-cross-porting`), and kernel WHNF optimization.
 - **Auditor (`agents/auditor.md` -- Role #3)**: Strictly read-only 4-layer proof review, axiom-closure lockdown (`lean_axiom_closure`), vacuity/truncation auditing, and Review Council arbitration.
 - **Editor (`agents/editor.md` -- Role #4)**: Post-proof helper-lemma extraction (`@lean-proof-refactor`), textbook-grade mathematical exposition (`@lean-pedagogical-exposition`), and LaTeX paper sync (`@lean-report`).
 - **Gardener (`agents/gardener.md` -- Role #5)**: Zettelkasten curation (`@lean-zettelkasten`), RETRO retrospectives (`@lean-retro-methodology`), and Mathlib upstream porting (`@lean-upstream-porting`).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified `lean-skills` CLI: dispatches to scripts/lean and altproof tools. ASCII only."""
+"""Unified `lean-skills` CLI: dispatches to scripts/lean and altproof tools. Scoped Unicode policy."""
 import subprocess
 import sys
 from pathlib import Path
@@ -18,13 +18,9 @@ ALIASES = {
     "blueprint": "expand_blueprint",
     "blueprint-probe": "blueprint_probe",
     "blueprint-guard": "blueprint_tex_guard",
-    "sync": "workspace_sync",
-    "drift": "workspace_drift",
-    "receipts": "gen_receipts",
     "config": "project_config",
     "census": "census",
     "concat": "concat_corpus",
-    "profile": "profile_build",
     "tautology": "tautology_scan",
     "council": "council_stv",
     "repair-proof": "apollo_repair",

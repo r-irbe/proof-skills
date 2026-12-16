@@ -2,18 +2,19 @@
 
 Evaluates proof context, goal structure, and hypothesis types to recommend
 optimal automated tactic substitutions:
-  - Built-in core / Mathlib / SAIR tactics (`bv_decide`, `omega`, `linarith`,
-    `aesop`, `solve_by_elim`, `decide`, `ring`, plus SAIR SWAR/WHNF routes
+  - Built-in core / Mathlib / kernel tactics (`bv_decide`, `omega`, `linarith`,
+    `aesop`, `solve_by_elim`, `decide`, `ring`, plus kernel SWAR/WHNF routes
     `eval_nat%` and `preunfold%`)
   - Declarative project tactic plugins loaded from `lean-project.toml`
     (`[[altproof.tactics]]`) via `project_config.py` (with fallback defaults
     when `include_project_tactics=True` and no `lean-project.toml` is found).
 
-Strict 7-bit ASCII only (INV-001).
+Scoped Unicode policy (INV-001; typographic-free by default).
 """
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 from dataclasses import dataclass, field
@@ -33,7 +34,7 @@ class TacticRecommendation:
     parameters: dict = field(default_factory=dict)
 
 
-# Built-in core / Mathlib / SAIR goal and hypothesis classification patterns
+# Built-in core / Mathlib / kernel goal and hypothesis classification patterns
 NAT_TYPE_RE = re.compile(r"(?:\bNat\b|\bInt\b|\bdiv\b|\bmod\b|\u2115|\u2124)")
 ARITH_OP_RE = re.compile(r"(?:\+|-|\*|<=|<|>=|>|\u2264|\u2265)")
 PURE_NUM_ARITH_RE = re.compile(r"\b\d+\s*(?:\+|-|\*|<=|<|>=|>)\s*\d+\b")
@@ -46,18 +47,16 @@ BITVEC_RE = re.compile(
 SWAR_PACK_RE = re.compile(
     r"(?:\bpreunfold%\b|\bunroll_top%\b|\bshiftLeft\b.*?\bshiftRight\b|\bKronecker\b|\bSWAR\b)"
 )
-WHNF_CONST_RE = re.compile(
-    r"(?:\beval_nat%\b|\bnat_lit\s+\d{20,}\b|\brawNatLit\b)"
-)
+WHNF_CONST_RE = re.compile(r"(?:\beval_nat%\b|\bnat_lit\s+\d{20,}\b|\brawNatLit\b)")
 
 # Default declarative project tactic plugin specs (used when `lean-project.toml`
 # defines `[[altproof.tactics]]` or when `include_project_tactics=True` in
 # standalone fixture tests).
 DEFAULT_PROJECT_TACTIC_SPECS: list[dict[str, Any]] = [
     {
-        "tactic": "easci_omega",
+        "tactic": "scaled_omega",
         "target_pattern": "scaled-simplex-nat-arithmetic",
-        "match_regex": r"(?:\bScale100\b|\beasci_omega\b|\bEASCI\b)",
+        "match_regex": r"(?:\bScale100\b|\bscaled_omega\b|\bScaledInt\b)",
         "match_scope": "goal_or_proof",
         "requires_arith": True,
         "rationale": "Project-specific Scale100 wrapper unfolding scaled-integer definitions before omega.",
@@ -119,13 +118,13 @@ def load_declarative_tactic_specs(start_dir: Path | str | None = None) -> list[d
     _lean_scripts = Path(__file__).resolve().parent.parent
     if str(_lean_scripts) not in sys.path:
         sys.path.insert(0, str(_lean_scripts))
-    try:
+    if __package__:
+        from .project_config import load_project_config
+    else:
         from project_config import load_project_config
-        cfg = load_project_config(start_dir)
-        if cfg.altproof_tactics:
-            return cfg.altproof_tactics
-    except Exception:
-        pass
+    cfg = load_project_config(start_dir)
+    if cfg.altproof_tactics:
+        return cfg.altproof_tactics
     return DEFAULT_PROJECT_TACTIC_SPECS
 
 
@@ -157,24 +156,55 @@ def _evaluate_declarative_tactic_specs(
             hit = bool(rx.search(target) or rx.search(proof))
         if hit:
             tname = str(spec["tactic"])
+            heartbeat_value = spec.get("estimated_heartbeats", 200)
+            confidence_value = spec.get("confidence", 0.9)
+            try:
+                if isinstance(heartbeat_value, bool) or not isinstance(heartbeat_value, (int, str)):
+                    raise ValueError("heartbeats must be an integer")
+                if isinstance(confidence_value, bool):
+                    raise ValueError("confidence must be numeric")
+                heartbeats = int(heartbeat_value)
+                confidence = float(confidence_value)
+                if heartbeats < 0 or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+                    raise ValueError("score out of range")
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(f"invalid tactic score for {tname}: {exc}") from exc
             matched_names.add(tname)
             recs.append(
                 TacticRecommendation(
                     tactic=tname,
                     target_pattern=str(spec.get("target_pattern", tname)),
                     rationale=str(spec.get("rationale", "")),
-                    estimated_heartbeats=int(spec.get("estimated_heartbeats", 200)),
-                    confidence=float(spec.get("confidence", 0.9)),
+                    estimated_heartbeats=heartbeats,
+                    confidence=confidence,
                 )
             )
     return recs, matched_names
 
 
 def build_qf_bv_smt2_prescreen(goal_text: str, default_width: int = 64) -> str:
-    """Generate a lightweight QF_BV SMT-LIB2 pre-screening script for a BitVec goal."""
+    """Generate declaration-only SMT scaffolding, not an encoded proof obligation."""
     target = _extract_goal_target(goal_text)
-    width_m = re.search(r"\bBitVec\s+(\d+)\b", goal_text or "")
-    width = int(width_m.group(1)) if width_m else default_width
+    explicit_widths = []
+    for occurrence in re.finditer(r"\bBitVec\b", goal_text or ""):
+        remainder = (goal_text or "")[occurrence.end() :]
+        token = re.match(r"[ \t]+([^\s(),;:\[\]{}]+)", remainder)
+        if token is None or re.fullmatch(r"[0-9]+", token.group(1)) is None:
+            raise ValueError(
+                "unsupported explicit BitVec width: expected a positive integer literal"
+            )
+        continuation = remainder[token.end() :].lstrip(" \t")
+        if continuation.startswith(("+", "-", "*", "/", "%", "^", ".")):
+            raise ValueError("unsupported explicit BitVec width expression")
+        try:
+            explicit_widths.append(int(token.group(1)))
+        except ValueError as exc:
+            raise ValueError("unsupported explicit BitVec width integer") from exc
+    if len(set(explicit_widths)) > 1:
+        raise ValueError("mixed BitVec widths are unsupported by this scaffold")
+    width = explicit_widths[0] if explicit_widths else default_width
+    if isinstance(width, bool) or not isinstance(width, int) or width <= 0:
+        raise ValueError("SMT BitVec width must be a positive integer")
     raw_vars = sorted(
         {
             tok
@@ -203,8 +233,10 @@ def build_qf_bv_smt2_prescreen(goal_text: str, default_width: int = 64) -> str:
     lines = ["(set-logic QF_BV)"]
     for v in raw_vars[:12]:
         lines.append(f"(declare-const {v} (_ BitVec {width}))")
-    lines.append(f"; Goal target: {target}")
-    lines.append("; Negated verification condition for Z3/cvc5 pre-screening:")
+    lines.append("; Goal target (comment only):")
+    lines.extend("; " + line for line in target.splitlines())
+    lines.append("; Advisory declaration-only scaffold.")
+    lines.append("; No goal assertion is encoded; solver output cannot verify this goal.")
     lines.append("(check-sat)")
     return "\n".join(lines)
 
@@ -235,6 +267,16 @@ def recommend_tactics(
 
     # 0. Fixed-width BitVec / SWAR goals -> bv_decide (top-priority finisher)
     if BITVEC_RE.search(goal) or BITVEC_RE.search(proof) or "bv_decide" in proof:
+        try:
+            scaffold_parameters = {
+                "qf_bv_status": "declaration-only",
+                "qf_bv_smt2": build_qf_bv_smt2_prescreen(goal),
+            }
+        except ValueError as exc:
+            scaffold_parameters = {
+                "qf_bv_status": "unsupported",
+                "qf_bv_reason": str(exc),
+            }
         recommendations.append(
             TacticRecommendation(
                 tactic="bv_decide",
@@ -242,11 +284,11 @@ def recommend_tactics(
                 rationale="Bit-blasted CaDiCaL LRAT reflection finisher for fixed-width BitVec / SWAR goals; zero Classical.choice overhead.",
                 estimated_heartbeats=60,
                 confidence=0.97,
-                parameters={"qf_bv_smt2": build_qf_bv_smt2_prescreen(goal)},
+                parameters=scaffold_parameters,
             )
         )
 
-    # 0b. SAIR WHNF closed-constant & SWAR pre-unfolding routes
+    # 0b. Kernel WHNF closed-constant, SWAR pre-unfolding, & 3-axiom kernel_decide routes
     if WHNF_CONST_RE.search(goal) or WHNF_CONST_RE.search(proof):
         recommendations.append(
             TacticRecommendation(
@@ -264,6 +306,16 @@ def recommend_tactics(
                 target_pattern="gmp-swar-word-packing",
                 rationale="SWAR word-packing with elaboration-time pre-unfolding over binary-doubling combinators.",
                 estimated_heartbeats=50,
+                confidence=0.95,
+            )
+        )
+    if re.search(r"\b(?:kernel_decide|Lean\.ofReduceBool)\b", goal + " " + proof) or "decide +kernel" in proof:
+        recommendations.append(
+            TacticRecommendation(
+                tactic="kernel_decide",
+                target_pattern="kernel_decide",
+                rationale="Strict 3-axiom kernel-clean decision macro (rfl | decide +kernel | omega) with zero Lean.ofReduceBool.",
+                estimated_heartbeats=70,
                 confidence=0.95,
             )
         )
@@ -327,6 +379,166 @@ def recommend_tactics(
     # Add declarative project tactic recommendations
     recommendations.extend(plugin_recs)
 
+    # 2b. AltProof v0.5.0+ big-operator, monotonicity, congruence, redirect, & backchaining closers
+    has_double_sum_side = any(
+        len(re.findall(r"(?:\bFinset\.sum\b|\u2211)", side)) >= 2
+        for side in re.split(r"(?:<=|\u2264|=)", target)
+    )
+    if (
+        has_double_sum_side and not re.search(r"(?:<=|\u2264)", target_no_arrows)
+    ) or re.search(r"\b(?:Finset\.sum_comm|calc_ring_sum)\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="calc_ring_sum",
+                target_pattern="double-sum-commutation-and-separable-product",
+                rationale="Discharges swapped double sums (Finset.sum_comm) and separable double-sum factorizations in one step.",
+                estimated_heartbeats=255,
+                confidence=0.92,
+            )
+        )
+
+    if (
+        re.search(r"\bFinset\.sum_eq_single\b", proof)
+        and re.search(r"\b(?:if|ite)\b", proof)
+    ) or re.search(
+        r"(?:\bFinset\.sum\b|\u2211)[\s\S]*?\bif\b[\s\S]*?\bthen\b[\s\S]*?\belse\s+0\b",
+        target,
+    ):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="simp only [Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, \u2193reduceIte]",
+                target_pattern="kronecker-delta-finset-sum-collapse",
+                rationale="Collapses Kronecker-delta Finset.sum over if-then-else via Finset.sum_ite_eq without manual sum_eq_single case splits.",
+                estimated_heartbeats=175,
+                confidence=0.94,
+            )
+        )
+
+    if (
+        re.search(r"(?:<=|\u2264|<)", target_no_arrows)
+        and re.search(r"(?:\*|/)", target_no_arrows)
+        and not has_finset_sum
+        and not has_nat_context
+        and not has_wellformed_or_channel
+    ) or re.search(r"\bgcongr_pos\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="gcongr_pos",
+                target_pattern="ordered-ring-monotonicity-congruence",
+                rationale="Applies gcongr and automatically discharges positivity/arithmetic side-conditions.",
+                estimated_heartbeats=230,
+                confidence=0.89,
+            )
+        )
+
+    if (
+        re.search(r"\b(?:Matrix\.vecMul|Matrix\.mulVec|rowStochastic)\b", goal + " " + proof)
+        and has_finset_sum
+        and "=" in target_no_arrows
+        and not re.search(r"(?:<=|\u2264|<)", target_no_arrows)
+    ) or re.search(r"\bmarkov_row_sum\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="markov_row_sum",
+                target_pattern="sum_congr_ring",
+                rationale="Discharges row-stochastic mass-preservation (vecMul / Matrix.mul row sums) via sum_comm + mul_sum + row-sum instantiation.",
+                estimated_heartbeats=215,
+                confidence=0.93,
+            )
+        )
+
+    if (
+        re.search(r"\b1\s*-\s*[A-Za-z0-9_']+", goal + " " + proof)
+        and re.search(r"(?:<=|\u2264|=)", target_no_arrows)
+        and not BITVEC_RE.search(goal)
+    ) or re.search(r"\bconvex_comb\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="convex_comb",
+                target_pattern="finset_mono",
+                rationale="Discharges convex-combination simplex bounds and mass preservation via And-unpacking + bilinear nlinarith / sum_add_distrib.",
+                estimated_heartbeats=225,
+                confidence=0.91,
+            )
+        )
+
+    if (
+        re.search(r"\bMatrix\b", goal + " " + proof)
+        and re.search(r"0\s*(?:<=|\u2264|<)", target_no_arrows)
+    ) or re.search(r"\bmatrix_pos\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="matrix_pos",
+                target_pattern="finset_nonneg",
+                rationale="Discharges entrywise matrix/product non-negativity and finite Fin n matrix positivity.",
+                estimated_heartbeats=210,
+                confidence=0.90,
+            )
+        )
+
+    eq_sides = target_no_arrows.split("=", 1)
+    is_reflexive_eq = len(eq_sides) == 2 and eq_sides[0].strip() == eq_sides[1].strip()
+    is_trivial_rfl = bool(re.fullmatch(r"(?:by\s+)?rfl", proof.strip()))
+    has_eq_context = (
+        any(sep in goal for sep in ("|-", "\u22a2"))
+        and "=" in re.split(r"(?:\|-|\u22a2)", goal, maxsplit=1)[0]
+    ) or bool(re.search(r"\b(?:rw|simp|congr|calc)\b", proof))
+    has_pure_eq = bool(
+        "=" in target_no_arrows
+        and not is_reflexive_eq
+        and not is_trivial_rfl
+        and has_eq_context
+        and not re.search(r"(?:<=|>=|!=|\u2264|\u2265|\u2260)", target_no_arrows)
+    )
+    if (
+        has_pure_eq
+        and not has_finset_sum
+        and not has_nat_context
+        and not REAL_LIN_RE.search(goal)
+        and not BITVEC_RE.search(goal)
+        and not has_wellformed_or_channel
+    ) or re.search(r"\b(?:eqsat_rw|egg_rw)\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="eqsat_rw",
+                target_pattern="eqsat-congruence-closure",
+                rationale="Pure-Lean bidirectional congruence-closure rewrite saturation (Eq.trans / congrArg) with 0 external FFI.",
+                estimated_heartbeats=200,
+                confidence=0.87,
+            )
+        )
+
+    if (
+        (
+            re.search(r"(?:\bby_contra\b|\bFalse\b|\bNot\b|\u00ac)", goal + " " + proof)
+            or re.search(r"&&[\s\S]*?=\s*true\b", goal + " " + proof)
+        )
+        and not has_finset_sum
+        and not has_wellformed_or_channel
+    ) or re.search(r"\bcontra_direct\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="contra_direct",
+                target_pattern="redirect-by-contradiction",
+                rationale="Constructive contradiction redirect normalizing decidable/Bool goals without Classical.choice.",
+                estimated_heartbeats=165,
+                confidence=0.90,
+            )
+        )
+
+    if (
+        len(re.findall(r"\bapply\b", proof)) >= 2 and not INDUCTIVE_RE.search(proof)
+    ) or re.search(r"\bbackchain\b", proof):
+        recommendations.append(
+            TacticRecommendation(
+                tactic="backchain",
+                target_pattern="backchain-solve-by-elim",
+                rationale="Core-only bounded SolveByElim backchaining (maxDepth := 6) without aesop import overhead.",
+                estimated_heartbeats=210,
+                confidence=0.86,
+            )
+        )
+
     # 3. Inductive reasoning and constructor search -> aesop
     if INDUCTIVE_RE.search(proof) or "constructor" in proof:
         recommendations.append(
@@ -378,13 +590,21 @@ def dispatch_and_score(goal_text: str, current_proof_text: str = "") -> dict:
     _dir = str(Path(__file__).resolve().parent)
     if _dir not in sys.path:
         sys.path.insert(0, _dir)
-    from cost_ranker import cost
-    from legibility import RENDERABLE_PATTERNS, score_block
+    if __package__:
+        from .cost_ranker import cost
+    else:
+        from cost_ranker import cost
+    if __package__:
+        from .legibility import RENDERABLE_PATTERNS, score_block
+    else:
+        from legibility import RENDERABLE_PATTERNS, score_block
 
     recs = recommend_tactics(goal_text, current_proof_text)
     leg = score_block(current_proof_text or "", RENDERABLE_PATTERNS)
     lines = max(1, leg["steps"])
-    baseline_cost_x10 = round(cost(lines=lines, shared_lemmas=0, upstream=False, kernel_cost=0.0) * 10)
+    baseline_cost_x10 = round(
+        cost(lines=lines, shared_lemmas=0, upstream=False, kernel_cost=0.0) * 10
+    )
     best_tactic = recs[0].tactic if recs else None
     best_hb = recs[0].estimated_heartbeats if recs else 0
     return {
@@ -409,21 +629,44 @@ def dispatch_and_score(goal_text: str, current_proof_text: str = "") -> dict:
 def _cli_main(argv: list[str] | None = None) -> int:
     import argparse
     import json
+
     parser = argparse.ArgumentParser(description="AltProof Tactic Advisor & Two-Axis Scorer")
     parser.add_argument("--goal", default="", help="Lean 4 goal state string")
     parser.add_argument("--proof", default="", help="Current proof block string")
     parser.add_argument("--self-test", action="store_true", help="Run built-in self-test suite")
     args = parser.parse_args(argv)
     if args.self_test:
-        r1 = dispatch_and_score("|- Finset.sum s (fun i => f i) <= Finset.sum s (fun i => g i)", "apply Finset.sum_le_sum")
+        r1 = dispatch_and_score(
+            "|- Finset.sum s (fun i => f i) <= Finset.sum s (fun i => g i)",
+            "apply Finset.sum_le_sum",
+        )
         assert any(x["tactic"] == "finset_mono" for x in r1["recommendations"]), r1
-        r2 = dispatch_and_score("|- 0 <= Finset.sum s (fun i => (f i)^2)", "apply Finset.sum_nonneg")
+        r2 = dispatch_and_score(
+            "|- 0 <= Finset.sum s (fun i => (f i)^2)", "apply Finset.sum_nonneg"
+        )
         assert any(x["tactic"] == "finset_nonneg" for x in r2["recommendations"]), r2
-        r3 = dispatch_and_score("|- Finset.sum s (fun i => a * f i) = a * Finset.sum s (fun i => f i)", "rw [Finset.mul_sum]")
+        r3 = dispatch_and_score(
+            "|- Finset.sum s (fun i => a * f i) = a * Finset.sum s (fun i => f i)",
+            "rw [Finset.mul_sum]",
+        )
         assert any(x["tactic"] == "sum_congr_ring" for x in r3["recommendations"]), r3
         r4 = dispatch_and_score("x y : BitVec 64 |- (x ^^^ y) ^^^ y = x", "bv_decide")
         assert r4["best_tactic"] == "bv_decide", r4
-        print("altproof_tactic_advisor: self-test PASSED (4/4 checks)")
+        r5 = dispatch_and_score(
+            "|- Finset.sum s (fun i => Finset.sum t (fun j => f i * g j)) = (Finset.sum s f) * (Finset.sum t g)",
+            "rw [Finset.sum_comm]",
+        )
+        assert r5["best_tactic"] == "calc_ring_sum", r5
+        r6 = dispatch_and_score(
+            "|- Finset.sum s (fun i => if i = j then f i else 0) = f j",
+            "rw [Finset.sum_eq_single j]\nif h : j = j then simp else simp",
+        )
+        assert "Finset.sum_ite_eq" in (r6["best_tactic"] or ""), r6
+        r7 = dispatch_and_score("a b c : Alpha |- f (g a) = f b", "eqsat_rw [h1, h2]")
+        assert any(x["tactic"] == "eqsat_rw" for x in r7["recommendations"]), r7
+        r8 = dispatch_and_score("P Q R : Prop |- R", "apply h2\napply h1\nexact hp")
+        assert any(x["tactic"] == "backchain" for x in r8["recommendations"]), r8
+        print("altproof_tactic_advisor: self-test PASSED (8/8 checks)")
         return 0
     print(json.dumps(dispatch_and_score(args.goal, args.proof), indent=2))
     return 0

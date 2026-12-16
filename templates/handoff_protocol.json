@@ -43,7 +43,7 @@
     "lean-spec-architect",
     "counterexample-falsification-hunter",
     "abstract-interp-vacuity-auditor",
-    "sair-kernel-optimizer",
+    "kernel-optimizer",
     "premise-retrieval-specialist",
     "cross-itp-porter",
     "lean-retro-facilitator",
@@ -56,7 +56,8 @@
     "research-beta-dynamics",
     "research-gamma-epistemics",
     "research-delta-systems",
-    "research-epsilon-bridge"
+    "research-epsilon-bridge",
+    "abstraction-concrete-architect"
   ],
   "facet_packs": [
     "core",

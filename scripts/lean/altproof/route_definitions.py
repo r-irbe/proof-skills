@@ -58,23 +58,23 @@ ROUTES = [
         "cost_hint": "reserved: no corpus fixture yet - the tool's first hit becomes it",
         "provenance": "JAR16 redirect procedure; ballot B3",
     },
-    # --- algorithmic substitution family (SAIR calibration cases S1, S1b, S6) ---
+    # --- algorithmic substitution family (kernel calibration cases S1, S1b, S6) ---
     {
         "id": "algorithm-class-substitution",
         "family": "algorithm-class-substitution",
         "match": "exponential or unhoisted recursion with an equivalent closed-form or DP reduction",
         "rewrite": "substitute algorithm class (e.g. in-place DP or structural sieve) and prove equivalence to spec",
         "cost_hint": "highest kernel yield: 20-30x reduction in kernel steps / rfl time",
-        "provenance": "SAIR Lean Kernel Challenge lanes (partition in-place DP S1/S1b, primecount sieve S6)",
+        "provenance": "Kernel reduction lanes (partition in-place DP S1/S1b, primecount sieve S6)",
     },
-    # --- kernel-friendly term design family (SAIR calibration case S5 + constructive decidable reduction) ---
+    # --- kernel-friendly term design family (kernel calibration case S5 + constructive decidable reduction) ---
     {
         "id": "kernel-friendly-term-design",
         "family": "kernel-friendly-term-design",
         "match": "structural recursion or helper calls with heavy defeq unfolding overhead",
         "rewrite": "refactor to kernel-friendly primitives (structural Nat.rec, unrolled trial division, import-minimal path)",
         "cost_hint": "high kernel yield: reduces defeq heartbeats and avoids WellFounded.fix traps",
-        "provenance": "SAIR Lean Kernel Challenge lanes (primecount L1 structural trial division S5)",
+        "provenance": "Kernel reduction lanes (primecount L1 structural trial division S5)",
     },
     {
         "id": "constructive-decidable-reduction",
@@ -90,7 +90,7 @@ ROUTES = [
         "match": "giant decimal nat_lit constants (>64 bits) or repeated closed shift-add/mask expressions inside Nat.rec/List.rec step lambdas",
         "rewrite": "evaluate closed constant expressions to raw nat_lit at elaboration time via an elab 'eval_nat%' macro (import Lean has 0 exported Lean.* refs), or hoist into a closed top-level def C : Nat := <formula> with a := rfl spec bridge (cached in m_st->m_whnf after 1 evaluation per kernel invocation)",
         "cost_hint": "eval_nat% gives 0 runtime instruction overhead (vs +160K/invocation for closed def C) and eliminates multi-hundred-digit magic literals",
-        "provenance": "SAIR Lean Kernel Challenge C++ type_checker.cpp whnf/m_whnf audit (partition DerivedConstants eval_nat% vs partCplusSpec, sha256 shaPaddingSuffix)",
+        "provenance": "Lean Kernel type_checker.cpp whnf/m_whnf audit (partition DerivedConstants eval_nat% vs partCplusSpec, sha256 shaPaddingSuffix)",
     },
     {
         "id": "gmp-swar-word-packing",
@@ -98,7 +98,7 @@ ROUTES = [
         "match": "inner loops over fixed-width integer/boolean arrays or linear recurrences with bounded slot bit-width, or manually unrolled block trees",
         "rewrite": "pack k lanes into a single b-bit GMP Nat word (Kronecker substitution / bitboard ANF) and use elaboration-time pre-unfolding (elab 'preunfold%' / 'unroll_top%') over binary-doubling combinators (t0..t6) to eliminate multi-thousand-line source inlining with 0 runtime unfold overhead",
         "cost_hint": "15-30x kernel instruction reduction on convolution/bitboard loops; preunfold% matches manual inlining (12.72M vs 18.49M for runtime combinators) at 4.2x smaller source",
-        "provenance": "SAIR Lean Kernel Challenge (partition Kronecker SWAR convolution, ca-rule110 4-gate ANF + preunfold% t0..t6 block tree, fib unroll_top%, sha256 512-bit schedule window)",
+        "provenance": "Kernel reduction lanes (partition Kronecker SWAR convolution, ca-rule110 4-gate ANF + preunfold% t0..t6 block tree, fib unroll_top%, sha256 512-bit schedule window)",
     },
     # --- bitvector-decision family ---
     {
@@ -142,6 +142,38 @@ ROUTES = [
         "rewrite": "generalize fixed-arity parameters to Fin n / List or attach certified termination_by n - i decreasing_by omega",
         "cost_hint": "eliminates fixed-arity duplication and WellFounded fuel boilerplate",
         "provenance": "lean-analyzer SOUND-04 NatZoneDomain::check_nat_sub_decreasing + FIDELITY-08",
+    },
+    {
+        "id": "kernel_decide",
+        "family": "kernel-friendly-term-design",
+        "match": "decidable Nat/Bool/Int equality or inequality on a strict 3-axiom kernel lane where Lean.ofReduceBool is forbidden",
+        "rewrite": "close via kernel_decide (first | rfl | decide +kernel | omega) without invoking native_decide or bv_decide",
+        "cost_hint": "0 Lean.ofReduceBool axioms; direct WHNF or verified Presburger closure",
+        "provenance": "Template_KernelDecide.lean + 3-axiom kernel gate",
+    },
+    {
+        "id": "proof-carrying-codegen",
+        "family": "abstraction-concrete-duality",
+        "match": "verified BitVec/SWAR bitwise or width-guarded arithmetic kernel lowered to MLIR, CUDA sm_89 PTX, AVX2, or C++20",
+        "rewrite": "prove equivalence to clean spec in Lean (PolyBitOp / CheckedWord.needsWide) and verify native N01..N12 conformance",
+        "cost_hint": "zero-UB native execution with bit-exact Lean #eval conformance",
+        "provenance": "Template_ProofCarryingCodegen.lean + WAVE-13 G1 duality",
+    },
+    {
+        "id": "eqsat-congruence-closure",
+        "family": "equality-saturation",
+        "match": "bidirectional equational chains (commutativity/associativity/congruence) where directional simp loops or stalls",
+        "rewrite": "close via eqsat_rw [h1, h2, ...] (pure-Lean kernel Eq.trans/congrArg saturation) or grind_close",
+        "cost_hint": "0 external FFI binaries; reconstructs compact kernel Eq.trans / congrArg proof terms",
+        "provenance": "AltProof.Core.eqsat_rw + core Lean grind congruence closure",
+    },
+    {
+        "id": "backchain-solve-by-elim",
+        "family": "backchaining-search",
+        "match": "shallow Horn-clause / implication / monotonicity / membership obligations solvable from local context + curated lemmas",
+        "rewrite": "close via backchain or backchain [lem1, lem2] (core Lean SolveByElim bounded depth-first search)",
+        "cost_hint": "core-only (0 Mathlib required); deterministic bounded backchaining without aesop import weight",
+        "provenance": "Lean.Elab.Tactic.SolveByElim + AltProof.Core.backchain",
     },
 ]
 

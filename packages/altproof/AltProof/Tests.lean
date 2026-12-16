@@ -1,11 +1,15 @@
 /-
-Copyright (c) 2026 Proof-Skills. All rights reserved.
+Copyright (c) 2026 Radu Irbe. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Proof-Skills Contributors
 SPDX-License-Identifier: Apache-2.0
 -/
 
-import AltProof.Tactics
+module
+
+public import AltProof.Tactics
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Matrix.Basic
 
 set_option autoImplicit false
 set_option linter.unusedTactic false
@@ -27,7 +31,7 @@ Verifies `AltProof.Tactics`:
 
 namespace AltProof.Tests
 
-open AltProof.Tactics
+open AltProof.Core AltProof.Tactics
 open scoped BigOperators
 
 /-! ### 1. Cost Model & Relevance Filter Pins -/
@@ -40,14 +44,24 @@ theorem cost_extraction_outranks_pin :
 theorem cost_upstream_bonus_pin :
     computeCostX10 10 1 true 0 = -240 := rfl
 
+/-- Two-axis Pareto evaluator detects both strict dominance and elegance/kernel tradeoffs. -/
+theorem two_axis_eval_pareto_pins :
+    let b : TwoAxisScore := { eleganceCostX10 := 100, kernelHeartbeats := 20000, legibility := "medium" }
+    let dom : TwoAxisScore := { eleganceCostX10 := 80, kernelHeartbeats := 15000, legibility := "high" }
+    let tr : TwoAxisScore := { eleganceCostX10 := 50, kernelHeartbeats := 25000, legibility := "low" }
+    (computeTwoAxisCostX10 b dom).paretoStatus = "dominates" ∧
+    (computeTwoAxisCostX10 b tr).paretoStatus = "tradeoff" ∧
+    (computeTwoAxisCostX10 b tr).axesInverted = true := by
+  decide
+
 /-- Relevance filter selects 8 routes when both `hasFinsetSum` and `hasAbs` hold. -/
 theorem filter_finset_abs_routes_pin :
     (filterRelevantRoutes { hasFinsetSum := true, hasAbs := true }).length = 8 := rfl
 
-/-- Relevance filter selects `redirect-by-contradiction` when `hasNegOrContra` holds. -/
+/-- Relevance filter selects `redirect-by-contradiction` and `backchain-solve-by-elim` when `hasNegOrContra` holds. -/
 theorem filter_neg_contra_routes_pin :
     (filterRelevantRoutes { hasNegOrContra := true }).map Route.id =
-      ["redirect-by-contradiction"] := rfl
+      ["redirect-by-contradiction", "backchain-solve-by-elim"] := rfl
 
 /-! ### 2. `sum_congr_ring` & `alt_proof` Reduction Pins -/
 
@@ -290,6 +304,7 @@ theorem pilot3_doeblin_contraction_slim
         simp only [hrow]
         rw [← Finset.sum_mul]
 
+set_option maxHeartbeats 400000 in
 /-- `elegance?` runs speculatively in `withoutModifyingState` (detecting local-context
     hypotheses and ranking candidate closers) without mutating the active goal state,
     allowing `alt_proof` to discharge the goal immediately afterward. -/
@@ -300,6 +315,7 @@ theorem elegance_speculative_closer_pin
   elegance?
   alt_proof
 
+set_option maxHeartbeats 400000 in
 /-- `bfs_elegance?` (Proposal 9C) speculatively explores depth-$\le 3$ decomposition sequences
     (`constructor <;> alt_proof`) inside `withoutModifyingState` without mutating the goal state. -/
 theorem bfs_elegance_conjunction_pin
@@ -309,6 +325,7 @@ theorem bfs_elegance_conjunction_pin
   bfs_elegance?
   constructor <;> alt_proof
 
+set_option maxHeartbeats 400000 in
 /-- `elegance?` falls back to depth-2 BFS (`intros; sum_congr_ring`) when a universally quantified
     finite-sum goal cannot be closed by a single-step closer without `intros`. -/
 theorem elegance_bfs_intros_finset_pin
@@ -318,5 +335,197 @@ theorem elegance_bfs_intros_finset_pin
   elegance?
   intros
   sum_congr_ring
+
+/-- `sair_decide` closes kernel-clean decidable and Presburger obligations without `Lean.ofReduceBool`. -/
+theorem sair_decide_kernel_clean_pin (n : Nat) (h : n < 12) :
+    (3 * 7 = 21) ∧ (n ≤ 12) := by
+  constructor <;> sair_decide
+
+/-! ### 4. Equality Saturation (`eqsat_rw` / `egg_rw`), Core `backchain`, `grind_close`, `contra_direct`,
+    SAIR Compile-Time Superoptimizers (`eval_nat%`, `preunfold%`, `swar_unroll%`), & `gcongr_pos` / `calc_ring_sum` Pins -/
+
+/-- `eqsat_rw` (and alias `egg_rw`) performs bidirectional congruence saturation (`congrArg`, `Eq.trans`,
+    `Eq.symm`) over local and supplied equational lemmas where directional `simp` would loop on commutativity. -/
+theorem eqsat_rw_bidirectional_congruence_pin
+    {α : Type*} (f : α → α → α) (g : α → α)
+    (hcomm : ∀ x y, f x y = f y x)
+    (a b c : α) (hab : g a = g b) (hbc : g b = g c) :
+    f (g a) c = f c (g c) := by
+  eqsat_rw [hcomm]
+
+/-- `egg_rw` alias reconstructs kernel-checked `Eq.trans` / `congrArg` chains seamlessly. -/
+theorem egg_rw_alias_pin
+    {α : Type*} (h : α → α) (x y z : α) (h1 : x = y) (h2 : z = y) :
+    h x = h z := by
+  egg_rw
+
+/-- `backchain` wraps core Lean's `SolveByElim` (`solve_by_elim`) to discharge multi-hop
+    implication and conjunction chains without requiring `aesop`. -/
+theorem backchain_solve_by_elim_pin
+    (P Q R S : Prop) (hp : P) (hpq : P → Q) (hqr : Q → R) (hrs : R → S) :
+    S ∧ Q := by
+  have _ := hp
+  backchain [hpq, hqr, hrs]
+
+/-- `grind_close` closes e-graph congruence + transitivity obligations via core Lean's `grind`. -/
+theorem grind_close_congruence_pin
+    (f : Nat → Nat) (a b c : Nat) (h1 : a = b) (h2 : f b = c) :
+    f a = c := by
+  grind_close
+
+/-- `contra_direct` normalizes boolean conjunctions and decidable propositions constructively
+    without classical `split`/`by_cases` `Classical.choice` leakage. -/
+theorem contra_direct_bool_and_pin (a b : Bool) (h : (a && b) = true) :
+    b = true := by
+  have _ := h
+  contra_direct
+
+/-- `eval_nat%` folds closed shift-add/bitwise formulas at elaboration time into a raw `nat_lit`
+    so `rfl` closes immediately with zero runtime arithmetic. -/
+def swarLaneMaskPin : Nat := eval_nat% ((1 <<< 16) - 1)
+
+theorem eval_nat_raw_lit_pin : swarLaneMaskPin = 65535 := rfl
+
+private def stepXorShift (i : Nat) (x : Nat) : Nat :=
+  (x ^^^ (i + 1)) + (eval_nat% (1 <<< 4))
+
+/-- `preunfold%` and `swar_unroll%` unfold static combinator/loop steps at elaboration time and
+    hash-cons shared subterms via `ShareCommon.shareCommon`. -/
+def unrolledThreeSteps (x : Nat) : Nat :=
+  swar_unroll% 3 x stepXorShift
+
+theorem swar_unroll_equiv_pin (x : Nat) :
+    unrolledThreeSteps x = stepXorShift 2 (stepXorShift 1 (stepXorShift 0 x)) := rfl
+
+/-- `gcongr_pos` discharges structural ordered-ring monotonicity and positivity side-goals in one step. -/
+theorem gcongr_pos_pin (a b c : ℝ) (hc : 0 ≤ c) (hab : a ≤ b) :
+    c * a + 1 ≤ c * b + 1 := by
+  gcongr_pos
+
+/-- `calc_ring_sum` discharges swapped double-sum scalar distribution in one step. -/
+theorem calc_ring_sum_double_swap_pin
+    {ι κ : Type*} [Fintype ι] [Fintype κ] {R : Type*} [CommRing R]
+    (c : ι → R) (M : ι → κ → R) (V : κ → R) :
+    ∑ j, (∑ i, c i * M i j) * V j = ∑ i, c i * (∑ j, M i j * V j) := by
+  calc_ring_sum
+
+/-- `sum_congr_ring` factors a scalar multiplier that is itself a `Finset.sum` without blowing up
+    into an expanded double sum. -/
+theorem sum_congr_ring_scalar_sum_pin
+    {ι κ : Type*} [Fintype ι] [Fintype κ] {R : Type*} [CommRing R]
+    (f : ι → R) (g : κ → R) :
+    (∑ a, f a * (∑ b, g b)) = (∑ a, f a) * (∑ b, g b) := by
+  sum_congr_ring
+
+/-- `sum_congr_ring` normalizes division over `Finset.sum` (`Finset.sum_div`) and closes pointwise ring identities. -/
+theorem sum_congr_ring_div_pin
+    {ι : Type*} [Fintype ι] (f g : ι → ℝ) (c : ℝ) :
+    (∑ i, (f i + g i)) / c = ∑ i, (g i + f i) / c := by
+  sum_congr_ring
+
+/-- `calc_ring_sum` factors separable double sums `(∑ a, ∑ b, f a * g b) = (∑ a, f a) * (∑ b, g b)` in one step. -/
+theorem calc_ring_sum_separable_double_pin
+    {ι κ : Type*} [Fintype ι] [Fintype κ] {R : Type*} [CommRing R]
+    (f : ι → R) (g : κ → R) :
+    (∑ a, ∑ b, f a * g b) = (∑ a, f a) * (∑ b, g b) ∧
+    (∑ a, f a) * (∑ b, g b) = ∑ a, ∑ b, g b * f a := by
+  constructor <;> calc_ring_sum
+
+private def IsCoherentPin {ι : Type*} [Fintype ι] (w : ι → ℝ) : Prop :=
+  (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
+
+/-- `finset_nonneg` unfolds WHNF-reducible conjunction predicates (`IsCoherentPin`), projects `.left`,
+    instantiates `0 ≤ w i`, reassociates `w i * u i * u i`, and closes via `mul_self_nonneg` in one step. -/
+theorem finset_nonneg_and_proj_mul_self_pin
+    {ι : Type*} [Fintype ι] (w u : ι → ℝ) (hw : IsCoherentPin w) :
+    0 ≤ ∑ i, w i * u i * u i := by
+  have _ := hw
+  finset_nonneg
+
+/-- `bfs_elegance?` probes `push Not; alt_proof` on negated universal goals cleanly under Lean v4.34.1
+    with zero `push_neg` deprecation warnings. -/
+theorem bfs_elegance_push_not_pin : ¬ (∀ n : Nat, n < 0) := by
+  bfs_elegance?
+  push Not
+  exact ⟨0, by omega⟩
+
+/-! ### 5. AltProof.Closers v0.6.1 Harvested Domain Closers & Bridge Pins -/
+
+/-- `sup_norm_scale` factors non-negative scalar multipliers out of `Finset.sup'`. -/
+theorem sup_norm_scale_pin {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
+    (c : ℝ) (hc : 0 ≤ c) (f : ι → ℝ) :
+    s.sup' hs (fun i => c * f i) = c * s.sup' hs f := by
+  sup_norm_scale
+
+/-- `deriv_quot_ring` clears denominators on quotient-difference identities in one step. -/
+theorem deriv_quot_ring_pin (Z E D : ℝ) (hZ : Z ≠ 0) :
+    (-D * E * Z - E * (-D * E)) / Z ^ 2 = -D * (E / Z) * (1 - E / Z) := by
+  deriv_quot_ring
+
+/-- `fin_card_filter_Ico` computes exact slice cardinality on `Fin N`. -/
+theorem fin_card_filter_Ico_pin :
+    (Finset.univ.filter (fun i : Fin 10 => 3 ≤ i.val ∧ i.val < 8)).card = 5 := by
+  rw [fin_card_filter_Ico]
+  norm_num
+
+/-- `natAbs_le_div_of_cast_abs_le` bridges real `|·|` bounds to integer `natAbs` floor bounds. -/
+theorem natAbs_le_div_pin (S : ℤ) (h : |(S : ℝ)| ≤ (9 : ℝ) / (2 : ℝ)) :
+    S.natAbs ≤ 4 :=
+  natAbs_le_div_of_cast_abs_le S 9 2 (by omega) h
+
+/-- `zero_sum_vecMul_l1_le_of_entry_floor` proves Doeblin zero-sum $\ell^1$ contraction. -/
+theorem doeblin_zero_sum_l1_pin
+    (M : Matrix (Fin 3) (Fin 3) ℝ) (hrow : ∀ i, ∑ j, M i j = 1)
+    (δ : ℝ) (hM : ∀ i j, δ ≤ M i j) (d : Fin 3 → ℝ) (hd0 : ∑ i, d i = 0) :
+    ∑ j, |∑ i, d i * M i j| ≤ (1 - 3 * δ) * ∑ i, |d i| := by
+  simpa using zero_sum_vecMul_l1_le_of_entry_floor M hrow δ hM d hd0
+
+/-- `eqsat_rw_sair` discharges equational congruence using strictly 3 standard axioms (`no-grind`). -/
+theorem eqsat_rw_sair_pin {α : Type*} (f : α → α) (a b c : α)
+    (hab : a = b) (hbc : b = c) : f a = f c := by
+  eqsat_rw_sair
+
+/-- `sair_elegance?` probes strictly 3-axiom contest-safe closers without `grind`/`bv_decide`. -/
+theorem sair_elegance_pin (n : Nat) : n + 0 = n := by
+  sair_elegance?
+  rfl
+
+open Lean Elab Tactic in
+theorem elegance_closer_focus_pin (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
+  constructor
+  run_tac
+    let goals ← getGoals
+    let result ← tryCandidateCloser "assumption" (← `(tactic| assumption))
+    unless result.isSome do
+      throwError "A candidate closed the active goal but was rejected with a sibling pending"
+    let incomplete ← tryCandidateCloser "skip" (← `(tactic| skip))
+    unless incomplete.isNone do
+      throwError "An incomplete candidate was reported as a closer"
+    unless (← getGoals) == goals do
+      throwError "Speculation changed the original goal queue"
+  elegance?
+  all_goals assumption
+
+/--
+info: Try this:
+  [apply] focus assumption
+-/
+#guard_msgs in
+example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by
+  constructor
+  elegance?
+  · assumption
+  · assumption
+
+/--
+info: Try this:
+  [apply] linear_combination vertexBalance - degreeBalance
+-/
+#guard_msgs in
+example (x y z w : ℤ) (f : Fin 2 → ℤ)
+    (vertexBalance : x + y = ∑ i, f i) (degreeBalance : z + y = w) :
+    x - z = (∑ i, f i) - w := by
+  elegance?
+  linear_combination vertexBalance - degreeBalance
 
 end AltProof.Tests

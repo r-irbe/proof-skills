@@ -2,6 +2,8 @@
 """Unified CLI entrypoint for lean-altproof (`altproof <subcommand>`).
 
 Supports:
+  - altproof autoslim <file.lean> [--apply] [--mode auto|lsp|batch] [--allow-altproof-import]
+  - altproof tree-shake <EntryModule...> [--output-dir DIR] [--archive PATH] [--anonymize]
   - altproof detect-v4 <file.lean> [--trace-root DIR] [--source-rel REL]
   - altproof dispatch [--goal GOAL] [--proof PROOF] [--self-test]
   - altproof rank [--lines N] [--shared-lemmas K] [--upstream] [--kernel-cost S]
@@ -9,8 +11,10 @@ Supports:
   - altproof extract <file.lean> [--theorem NAME]
   - altproof report <sandbox_dir> <out_dir>
   - altproof routes [--json | --regen]
+  - altproof coupling-scan <root_dir>
+  - altproof twinlit [--probe | --baseline FILE --slot EXPR=VAL ...]
 
-Strict 7-bit ASCII only (INV-001).
+Scoped Unicode policy (INV-001; typographic-free by default).
 """
 
 from __future__ import annotations
@@ -27,6 +31,8 @@ if str(HERE) not in sys.path:
 
 
 SUBCOMMANDS = (
+    "autoslim",
+    "tree-shake",
     "detect-v4",
     "dispatch",
     "rank",
@@ -36,11 +42,16 @@ SUBCOMMANDS = (
     "routes",
     "legibility",
     "axiom-profiles",
+    "coupling-scan",
+    "twinlit",
 )
 
 
 def _cmd_rank(argv: list[str]) -> int:
-    from cost_ranker import Weights, cost, leanprogress_scorer
+    if __package__:
+        from .cost_ranker import Weights, cost, leanprogress_scorer
+    else:
+        from cost_ranker import Weights, cost, leanprogress_scorer
 
     parser = argparse.ArgumentParser(
         prog="altproof rank",
@@ -76,7 +87,10 @@ def _cmd_rank(argv: list[str]) -> int:
 
 
 def _cmd_extract(argv: list[str]) -> int:
-    from extraction_detector import detect_v3, module_symbols
+    if __package__:
+        from .extraction_detector import detect_v3, module_symbols
+    else:
+        from extraction_detector import detect_v3, module_symbols
 
     parser = argparse.ArgumentParser(
         prog="altproof extract",
@@ -105,12 +119,18 @@ def _cmd_extract(argv: list[str]) -> int:
 
 
 def _cmd_routes(argv: list[str]) -> int:
-    import gen_route_table
-    from route_definitions import ROUTES
+    if __package__:
+        from . import gen_route_table
+    else:
+        import gen_route_table
+    if __package__:
+        from .route_definitions import ROUTES
+    else:
+        from route_definitions import ROUTES
 
     parser = argparse.ArgumentParser(
         prog="altproof routes",
-        description="Inspect or regenerate the canonical AltProof 16-route table",
+        description="Inspect or regenerate the packaged AltProof 20-route catalog",
     )
     parser.add_argument("--regen", action="store_true", help="Regenerate route-table.json")
     parser.add_argument("--json", action="store_true", help="Emit JSON route table payload")
@@ -130,30 +150,56 @@ def main(argv: list[str] | None = None) -> int:
     if not args or args[0] in ("-h", "--help", "help"):
         print("usage: altproof <subcommand> [args]\n")
         print("subcommands:")
+        print("  autoslim        Run kernel-verified proof auto-slimmer (lean-analyzer + lean-lsp)")
+        print("  tree-shake      Slice minimal reachable declarations/modules from .ilean graph")
         print("  detect-v4       Run .ilean / TraceIndex S2+S3 extraction detector on a Lean file")
         print("  dispatch        Run AltProof tactic advisor and two-axis legibility scorer")
-        print("  rank            Compute two-axis B1 extraction-outranks + SAIR kernel cost")
+        print("  rank            Compute two-axis B1 extraction-outranks + kernel cost")
         print("  cluster         Run cross-theorem have-clustering (S5) over a Lean directory")
         print("  extract         Run v3 extraction detector on a Lean file")
         print("  report          Render whole-corpus elegance Markdown report suite")
-        print("  routes          Inspect or regenerate the 16-route AltProof table")
+        print("  routes          Inspect or regenerate the packaged AltProof 20-route catalog")
         print("  legibility      Score proof block legibility and structural golf opportunities")
         print("  axiom-profiles  Audit declaration axiom profiles")
+        print("  coupling-scan   Scan module/declaration coupling metrics across a Lean directory")
+        print("  twinlit         Run differential PMU (real - twinlit instructions:u) benchmark")
         return 0
 
     cmd = args[0]
     rest = args[1:]
 
+    if cmd in ("autoslim", "auto-slim", "auto_slim", "slim"):
+        if __package__:
+            from . import autoslim
+        else:
+            import autoslim
+        return autoslim.main(rest)
+    if cmd in ("tree-shake", "tree_shake", "treeshake"):
+        if __package__:
+            from . import tree_shake
+        else:
+            import tree_shake
+        return tree_shake.main(rest)
+
     if cmd in ("detect-v4", "detect_v4"):
-        import detect_v4
+        if __package__:
+            from . import detect_v4
+        else:
+            import detect_v4
         return detect_v4.main(rest)
     if cmd in ("dispatch", "tactic-dispatcher", "tactic_dispatcher"):
-        import tactic_dispatcher
+        if __package__:
+            from . import tactic_dispatcher
+        else:
+            import tactic_dispatcher
         return tactic_dispatcher._cli_main(rest)
     if cmd in ("rank", "cost-ranker", "cost_ranker"):
         return _cmd_rank(rest)
     if cmd in ("cluster", "have-cluster", "have_cluster"):
-        import have_cluster
+        if __package__:
+            from . import have_cluster
+        else:
+            import have_cluster
         if not rest or rest[0] in ("-h", "--help"):
             print("usage: altproof cluster <root_dir> [out_report.md]")
             return 0
@@ -168,14 +214,32 @@ def main(argv: list[str] | None = None) -> int:
     if cmd in ("routes", "route-table", "route_table"):
         return _cmd_routes(rest)
     if cmd == "legibility":
-        import legibility
+        if __package__:
+            from . import legibility
+        else:
+            import legibility
         if not rest or rest[0] in ("-h", "--help"):
-            print("usage: altproof legibility <file.lean>")
+            print("usage: altproof legibility --file <file.lean> [--trace-root DIR] | <route-table.json|-> <block-file>")
             return 0
         return legibility.main(["legibility.py"] + rest)
     if cmd in ("axiom-profiles", "axiom_profiles"):
-        import axiom_profiles
+        if __package__:
+            from . import axiom_profiles
+        else:
+            import axiom_profiles
         return axiom_profiles.main(rest)
+    if cmd in ("coupling-scan", "coupling_scan", "coupling_scanner"):
+        if __package__:
+            from . import coupling_scanner
+        else:
+            import coupling_scanner
+        return coupling_scanner.main(rest)
+    if cmd in ("twinlit", "twinlit-pmu", "twinlit_pmu"):
+        lean_scripts_dir = str(HERE.parent)
+        if lean_scripts_dir not in sys.path:
+            sys.path.insert(0, lean_scripts_dir)
+        import twinlit_pmu
+        return twinlit_pmu.main(rest)
 
     mod_path = HERE / (cmd.replace("-", "_") + ".py")
     if mod_path.exists():

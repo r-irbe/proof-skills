@@ -4,7 +4,7 @@
 Supports single-module generation, `--batch [target-decls]`, and
 `--auto-discover` (auto-discovers un-blueprinted modules from `lean-project.toml`
 or `lakefile.lean`).
-Strict 7-bit ASCII only (INV-001).
+Scoped Unicode policy (INV-001; typographic-free by default).
 """
 
 from __future__ import annotations
@@ -26,8 +26,8 @@ try:
     DEFAULT_PROJECT = _CFG.lean_dir if _CFG.lean_dir not in ("", ".") else _CFG.name
 except Exception:
     ROOT = Path(__file__).resolve().parent.parent
-    LEAN_ROOT = ROOT / "docs" / "easci" / "lean"
-    DEFAULT_PROJECT = "EASCI"
+    LEAN_ROOT = ROOT / "docs" / "project" / "lean"
+    DEFAULT_PROJECT = "Project"
 
 BLUEPRINT_SRC = LEAN_ROOT / "blueprint" / "src"
 SECTIONS_DIR = BLUEPRINT_SRC / "sections"
@@ -35,7 +35,7 @@ CONTENT_TEX = BLUEPRINT_SRC / "content.tex"
 
 
 def sanitize_tex(text: str) -> str:
-    """Ensure strict ASCII, no html entities, no double backslashes before letters."""
+    """Apply legacy ASCII folding and LaTeX hygiene, not repository Unicode policy."""
     text = text.encode("ascii", "ignore").decode("ascii")
     text = text.replace("&nbsp;", " ").replace("&amp;", "\\&")
     text = text.replace("&lt;", "<").replace("&gt;", ">")

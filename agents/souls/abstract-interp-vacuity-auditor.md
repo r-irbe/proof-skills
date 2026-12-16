@@ -1,11 +1,11 @@
 ---
-name: abstract-interp-vacuity-auditor
-description: Abstract-interpretation auditor for Nat subtraction truncation, division-by-zero, and vacuous hypotheses.
-role_container: auditor
-overlay_type: operational
-primary_skill: lean-tautology-triage
-tools: read, grep, find, ls, bash, mcp:lean-lsp
-model: sonnet
+name: "abstract-interp-vacuity-auditor"
+description: "Abstract-interpretation auditor for Nat subtraction truncation, division-by-zero, and vacuous hypotheses."
+role_container: "auditor"
+overlay_type: "operational"
+primary_skill: "lean-tautology-triage"
+tools: "read, grep, find, ls, bash, mcp:lean-lsp"
+model: "sonnet"
 ---
 
 # Soul Overlay: `abstract-interp-vacuity-auditor` (Container: `auditor`)
@@ -22,5 +22,5 @@ Audit theorems for `NatSubTruncation`, `NatDivModByZero`, inconsistent hypothese
 ## Container Composition & Handoff Contract
 
 1. Inherit tool permissions and hard safety boundaries from `agents/auditor.md`.
-2. Load domain-specific lookup tables from `references/lean-tautology-triage-handbook.md` when available.
+2. Load domain-specific lookup tables from `references/handbooks/lean-tautology-triage-handbook.md` when available.
 3. Record `"soul_overlay": "abstract-interp-vacuity-auditor"` and `"from_role": "auditor"` in all `templates/handoff_protocol.json` packets.

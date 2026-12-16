@@ -19,6 +19,17 @@ python3 scripts/lint/apm_validate.py --json
 python3 scripts/skill-audit/check_conformance.py --fail-on hard
 ```
 
+`rule_citations.py` resolves every `rule-lean-*` id cited in tracked files
+(outside the engine submodule) against the pinned engine's
+`tools/lean-lsp-mcp/rules/rule-catalog.v1.json`. A dangling id fails; citing a
+`deprecated` rule warns (fails under `--strict`). It needs an engine pin that
+ships the catalog, so bump the pin first when the engine renames or removes a
+rule.
+
+```bash
+python3 scripts/lint/rule_citations.py --strict
+```
+
 `apm_validate.py` is intentionally narrow: it verifies that this repository is
 installable as an APM skill collection and that each packaged
 `skills/<name>/SKILL.md` has valid frontmatter. It does not inspect override

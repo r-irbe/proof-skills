@@ -8,26 +8,26 @@ Usage:
 Runs five audits over the corpus rooted at the repo's `skills/`
 directory:
 
-  1. **v2 conformance** — for every SKILL.md (first-party + overrides),
+  1. **v2 conformance** - for every SKILL.md (first-party + overrides),
      check the 6 v2 markers (USE FOR:, DO NOT USE FOR, TRIGGERS:,
      ## Workflow, ## Recovery, ## Handoffs) and the `tier:` /
      `handoffs:` YAML fields. REDIRECT stubs (small SKILLs whose body
      loudly says REDIRECT) are counted separately as intentional.
 
-  2. **Handoff DAG** — parse every handoffs.{predecessors,successors}
+  2. **Handoff DAG** - parse every handoffs.{predecessors,successors}
      and validate referential integrity, detect mutual peer pairs,
      report true cycles ≥ length 3, list orphans (no upstream) and
      dead-ends (no downstream).
 
-  3. **Handbook cross-link** — for every SKILL.md that references
+  3. **Handbook cross-link** - for every SKILL.md that references
      `references/<X>-handbook.md`, verify the target file exists and
      its YAML preamble has `extracted_from: skill:<X>` (or a similar
      back-reference). Report any dangling or unmatched links.
 
-  4. **Inline skill references** — verify active SKILL.md files only point
+  4. **Inline skill references** - verify active SKILL.md files only point
      `@skill-name` handoffs at existing non-REDIRECT skills.
 
-  5. **Markdown link integrity** — verify ordinary relative Markdown
+  5. **Markdown link integrity** - verify ordinary relative Markdown
      links in SKILL.md files resolve on disk, including override skills
      whose relative depth differs from first-party skills.
 
@@ -251,7 +251,7 @@ def audit_dag(skills):
 
 # ------------------------------ 3. Handbook cross-links ------------------------------
 
-HANDBOOK_RE = re.compile(r"references/([\w-]+)-handbook\.md")
+HANDBOOK_RE = re.compile(r"references/(?:handbooks/)?([\w-]+)-handbook\.md")
 
 
 def audit_handbook_links(skills, repo_root):
@@ -262,7 +262,9 @@ def audit_handbook_links(skills, repo_root):
     for name, info in skills.items():
         for m in HANDBOOK_RE.finditer(info["body"]):
             target_stem = m.group(1)
-            target_path = refs_dir / f"{target_stem}-handbook.md"
+            target_path = refs_dir / "handbooks" / f"{target_stem}-handbook.md"
+            if not target_path.exists():
+                target_path = refs_dir / f"{target_stem}-handbook.md"
             if not target_path.exists():
                 results["broken_links"].append({
                     "from_skill": name,
@@ -296,7 +298,35 @@ def audit_handbook_links(skills, repo_root):
 
 # ------------------------------ 4. Inline skill references ------------------------------
 
-AT_SKILL_RE = re.compile(r"(?<![\w./-])@([A-Za-z0-9][A-Za-z0-9_-]+)")
+AT_SKILL_RE = re.compile(r"(?<![\w./-])@([a-z][a-z0-9_-]+)(?![A-Za-z0-9_-]|\.[A-Za-z0-9_])")
+
+
+def _strip_fenced_code_preserve_lines(text: str) -> str:
+    """Blank lines inside fenced code blocks while preserving line numbers."""
+    out_lines: list[str] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines(keepends=True):
+        stripped = line.lstrip()
+        newline = "\n" if line.endswith("\n") else ""
+        if not in_fence:
+            m_open = re.match(r"^(`{3,})[^`]*$", stripped) or re.match(r"^(~{3,})", stripped)
+            if m_open:
+                in_fence = True
+                fence_char = m_open.group(1)[0]
+                fence_len = len(m_open.group(1))
+                out_lines.append(newline)
+            else:
+                out_lines.append(line)
+        else:
+            out_lines.append(newline)
+            m_close = re.match(rf"^({re.escape(fence_char)}{{{fence_len},}})\s*$", stripped)
+            if m_close:
+                in_fence = False
+                fence_char = ""
+                fence_len = 0
+    return "".join(out_lines)
 
 
 def audit_inline_skill_refs(skills, repo_root):
@@ -308,7 +338,7 @@ def audit_inline_skill_refs(skills, repo_root):
         if info["is_redirect"]:
             continue
         path = repo_root / info["path"]
-        text = path.read_text()
+        text = _strip_fenced_code_preserve_lines(path.read_text())
         for m in AT_SKILL_RE.finditer(text):
             target = m.group(1)
             line = text[:m.start()].count("\n") + 1
@@ -392,13 +422,13 @@ def render_md(report):
     lines = []
     a = lines.append
     a("---")
-    a(f"title: \"Proof-skills corpus audit — {skills['scan_date']}\"")
+    a(f"title: \"Proof-skills corpus audit - {skills['scan_date']}\"")
     a(f"audit_date: \"{skills['scan_date']}\"")
     a("auditor: \"scripts/skill-audit/check_conformance.py\"")
     a(f"skills_scanned: {skills['total_skills']}")
     a("---")
     a("")
-    a(f"# Skill corpus audit — {skills['scan_date']}")
+    a(f"# Skill corpus audit - {skills['scan_date']}")
     a("")
     a("## 0. Headline")
     a("")
@@ -418,16 +448,16 @@ def render_md(report):
     a(f"| True cycles (length ≥ 3) | {dag['true_cycles_count']} |")
     a(f"| Orphans (no upstream) | {len(dag['orphans'])} |")
     a(f"| Dead-ends (no downstream) | {len(dag['deadends'])} |")
-    a(f"| Handbook cross-links — valid | {len(cl['valid_pairs'])} |")
-    a(f"| Handbook cross-links — broken | {len(cl['broken_links'])} |")
-    a(f"| Handbook cross-links — missing backref | {len(cl['missing_backref'])} |")
-    a(f"| Inline @skill refs — valid | {ir['valid_refs']} |")
-    a(f"| Inline @skill refs — unresolved | {len(ir['unresolved_refs'])} |")
-    a(f"| Inline @skill refs — redirect stubs | {len(ir['redirect_refs'])} |")
-    a(f"| Markdown links — valid | {ml['valid_links']} |")
-    a(f"| Markdown links — broken | {len(ml['broken_links'])} |")
+    a(f"| Handbook cross-links - valid | {len(cl['valid_pairs'])} |")
+    a(f"| Handbook cross-links - broken | {len(cl['broken_links'])} |")
+    a(f"| Handbook cross-links - missing backref | {len(cl['missing_backref'])} |")
+    a(f"| Inline @skill refs - valid | {ir['valid_refs']} |")
+    a(f"| Inline @skill refs - unresolved | {len(ir['unresolved_refs'])} |")
+    a(f"| Inline @skill refs - redirect stubs | {len(ir['redirect_refs'])} |")
+    a(f"| Markdown links - valid | {ml['valid_links']} |")
+    a(f"| Markdown links - broken | {len(ml['broken_links'])} |")
     a("")
-    a("## 1. v2 conformance — non-conformant SKILLs")
+    a("## 1. v2 conformance - non-conformant SKILLs")
     a("")
     if not v2["non_v2"]:
         a("None. ✓ all non-REDIRECT skills are v2-conformant.")
@@ -459,7 +489,7 @@ def render_md(report):
     for p in dag["mutual_peer_pairs"]:
         a(f"- {p[0]} ↔ {p[1]}")
     a("")
-    a(f"### {dag['true_cycles_count']} true cycles (length ≥ 3) — typically editorial-loop feedback")
+    a(f"### {dag['true_cycles_count']} true cycles (length ≥ 3) - typically editorial-loop feedback")
     a("")
     a("### Orphans (no upstream, not a REDIRECT)")
     for o in dag["orphans"]:

@@ -9,8 +9,7 @@ Two layers:
     global-id rewrite round trip, notification broadcast, shutdown/exit
     interception, and pending-map cleanup on client drop
 
-Stdlib only (mirrors the broker's own constraint). ASCII-only per
-INV-001. Run: python3 test_lean_serve_broker.py -v
+Stdlib only (mirrors the broker's own constraint). Scoped Unicode policy (INV-001; typographic-free by default). Run: python3 test_lean_serve_broker.py -v
 """
 
 import contextlib
@@ -537,6 +536,24 @@ class SubprocessE2ETests(unittest.TestCase):
             finally:
                 a.close()
                 b.close()
+        finally:
+            env.stop()
+
+    def test_attach_survives_idle_connection_timeout(self):
+        env = BrokerEnv(os.path.join(self.tmp_dir, "root"))
+        env.start()
+        try:
+            cli = env.attach()
+            try:
+                rid = cli.request("initialize", {})
+                cli.wait_response(rid)
+                # The connect deadline must not become a persistent read deadline.
+                time.sleep(1.5)
+                rid = cli.request("work/echo", {"after_idle": True})
+                response = cli.wait_response(rid)
+                self.assertEqual(response["result"]["echo"], {"after_idle": True})
+            finally:
+                cli.close()
         finally:
             env.stop()
 
