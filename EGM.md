@@ -1,6 +1,6 @@
 # proof-skills Blueprint
 
-## System Overview
+## Interface
 
 `proof-skills` is the distribution hub for 46 Lean 4 and Mathlib4 proof skills, templates, Zettelkasten knowledge graph (`zettelkasten/`, `kuzu/prover_knowledge.kz`), and zero-dependency verification gates packaged for APM (`apm.yml`), Claude Code (`plugin.json`), and Gemini CLI (`gemini-extension.json`).
 
@@ -10,29 +10,32 @@ Core governance, documentation, and entry points:
 - [apm.yml](./apm.yml), [plugin.json](./plugin.json), & [gemini-extension.json](./gemini-extension.json): Cross-harness package manifests.
 - [.github/workflows/skill-lint.yml](./.github/workflows/skill-lint.yml) & [.github/workflows/eval-smoke.yml](./.github/workflows/eval-smoke.yml): CI verification gates.
 
-## Subdirectories & System Boundaries
+Code Subtree Peanuts (`EGM.md`):
+- [bin/EGM.md](./bin/EGM.md): CLI wrapper (`bin/lean-skills`).
+- [graph/EGM.md](./graph/EGM.md): Knowledge-graph harvesters, procedural graph queries, and Kuzu export.
+- [packages/EGM.md](./packages/EGM.md): `altproof` and `lean-kernel-kit` Lean 4 packages.
+- [scripts/EGM.md](./scripts/EGM.md): Structural, APM, citation, privacy, conformance, Elo, eval, and Lean verification scripts.
+- [tools/EGM.md](./tools/EGM.md): `lean-lsp-mcp` pin, `lean-serve-broker`, and Lean DAG visualizer.
+- [tests/EGM.md](./tests/EGM.md): Pytest suite including Lean `v4.34.1` compilation gates.
 
+Non-code subtrees:
 - `skills/`: 46 Lean 4 / Mathlib4 `SKILL.md` definitions (`hot` and `warm` tiers) with validated predecessor/successor DAG links.
-- `packages/altproof/`: AltProof Lean 4 package and exemplars.
 - `templates/`: Core and domain Lean 4 templates and exemplars (`templates/core/examples`).
-- `tools/`: Embedded `tools/lean-lsp-mcp` submodule (WASM `lean-rules` engine), `tools/lean-serve-broker/`, and `tools/visualizer/`.
-- `scripts/`: Structural, APM, rule-citation, privacy, conformance, handbook-table, Zettelkasten, and evaluation gates (`scripts/check-structure`, `scripts/lint/`, `scripts/skill-audit/`, `scripts/lean/`, `scripts/eval/`).
-- `zettelkasten/` & `graph/` & `kuzu/`: Zettelkasten notes and deterministic Kuzu public knowledge archive (`kuzu/prover_knowledge.kz`).
-- `tests/`: Pytest suite including Core Lean `v4.34.1` compilation (`PROOF_SKILLS_REQUIRE_LEAN=1`).
+- `zettelkasten/` & `kuzu/`: Zettelkasten notes and deterministic Kuzu public knowledge archive (`kuzu/prover_knowledge.kz`).
 
-## Global Invariants
+## Invariants
 
 - **Skill & APM Integrity**: All 46 skills must pass `scripts/check-structure --strict`, `scripts/lint/apm_validate.py --strict`, `scripts/lint/rule_citations.py --strict`, and `scripts/skill-audit/check_conformance.py --fail-on any` with zero broken `@skill` or relative Markdown links.
 - **Engine & Knowledge Sync**: `tools/lean-lsp-mcp` submodule pin must pass `scripts/check-engine-pin`; `vendor/itp-ontology/handbook-tables.v1.json` must match `scripts/lean/compile_handbook_tables.py --check`; `zettelkasten/` must pass `zettelkasten_lint.py --strict`; and `kuzu/prover_knowledge.kz` must match `graph/export_kuzu.py --check-public`.
 - **Privacy & Confidentiality**: `scripts/lint/privacy_audit.py` must report 0 violations across all text, archive, and binary files.
 - **Core Lean Profile**: `packages/altproof` and `templates/core/examples` must pass `node tools/lean-lsp-mcp/bin/lean-rules.js --profile=core`.
 
-## Global Side Effects
+## Side Effects
 
 - `scripts/lean/compile_handbook_tables.py` (without `--check`) regenerates `vendor/itp-ontology/handbook-tables.v1.json`.
 - `pytest` with `PROOF_SKILLS_REQUIRE_LEAN=1` invokes `lean` / `lake` to compile Lean `v4.34.1` verification fixtures.
 
-## System Verification
+## Verification
 
 - Structure, APM, citations, conformance, privacy: `python3 scripts/check-structure --strict && python3 scripts/lint/apm_validate.py --strict && python3 scripts/lint/rule_citations.py --strict && python3 scripts/skill-audit/check_conformance.py --fail-on any && python3 scripts/lint/privacy_audit.py`
 - Handbook, Zettelkasten, Kuzu, Eval: `python3 scripts/lean/compile_handbook_tables.py --check && python3 scripts/lean/zettelkasten_lint.py --zk-dir zettelkasten --strict && python3 graph/export_kuzu.py --check-public kuzu/prover_knowledge.kz && python3 scripts/eval/run_eval.py`
