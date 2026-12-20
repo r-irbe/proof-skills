@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {
     ".git",
     ".lake",
+    ".worktrees",
     "node_modules",
     "__pycache__",
     ".pytest_cache",

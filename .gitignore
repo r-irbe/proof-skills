@@ -26,3 +26,4 @@ loom_proving_state.db*
 
 .cache/
 kuzu/*.kuzu
+.worktrees/
