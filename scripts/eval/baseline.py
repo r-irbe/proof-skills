@@ -164,7 +164,7 @@ def _print_diff(d: Diff, *, baseline_path: Path) -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else "")
-    p.add_argument("--run-dir", default=Path("/tmp/eval-smoke-test"), type=Path,
+    p.add_argument("--run-dir", default=Path(".cache/eval-smoke-test"), type=Path,
                    help="Directory containing <case>.json from run_eval.py")
     p.add_argument("--baseline", type=Path, default=None,
                    help="Path to baseline.json (default: <run-dir>/baseline.json or scripts/eval/baseline.json)")

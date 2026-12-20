@@ -5,7 +5,7 @@
 #   bash scripts/lean/lake_timer.sh SLICE [lake-target ...]
 #
 # Environment overrides:
-#   LAKE_TIMER_OUTDIR  (or W14B2_TIMER_OUTDIR)             default: /tmp
+#   LAKE_TIMER_OUTDIR  (or W14B2_TIMER_OUTDIR)             default: <repo_root>/.lake/timer-out
 #   LAKE_TIMER_PREFIX                                      default: w14b2-slice
 #   LAKE_TIMER_SLOW_SEC (or W14B2_TIMER_SLOW_SEC)          default: 120
 #   LAKE_TIMER_BELLMAN_BUDGET_SEC (or W14B2_TIMER_BELLMAN_BUDGET_SEC) default: 180
@@ -45,7 +45,7 @@ else
 fi
 cd "$repo_root"
 
-out_dir="${LAKE_TIMER_OUTDIR:-${W14B2_TIMER_OUTDIR:-/tmp}}"
+out_dir="${LAKE_TIMER_OUTDIR:-${W14B2_TIMER_OUTDIR:-${repo_root}/.lake/timer-out}}"
 prefix="${LAKE_TIMER_PREFIX:-w14b2-slice}"
 slow_threshold="${LAKE_TIMER_SLOW_SEC:-${W14B2_TIMER_SLOW_SEC:-120}}"
 bellman_budget="${LAKE_TIMER_BELLMAN_BUDGET_SEC:-${W14B2_TIMER_BELLMAN_BUDGET_SEC:-180}}"
