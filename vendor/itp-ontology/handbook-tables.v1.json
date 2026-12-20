@@ -233,11 +233,11 @@
     },
     {
       "handbook": "itp-cross-porting-handbook",
-      "goal_shape": "Agda `[ x in A ] P x` (propositional `P`)",
+      "goal_shape": "Agda `Sigma[ x in A ] P x` (propositional `P`)",
       "route_or_concordance": "`CONC-10-SUBTYPES-SIGMA`",
       "template": "`{x : A // P x}` with `@[ext]` via `Subtype.ext`",
       "columns": {
-        "Source Prover & Construct": "Agda `[ x in A ] P x` (propositional `P`)",
+        "Source Prover & Construct": "Agda `Sigma[ x in A ] P x` (propositional `P`)",
         "Concordance ID": "`CONC-10-SUBTYPES-SIGMA`",
         "Lean 4 Target Template": "`{x : A // P x}` with `@[ext]` via `Subtype.ext`"
       }
@@ -1705,23 +1705,23 @@
     {
       "handbook": "lean-review-council-handbook",
       "goal_shape": "High-stakes formalization batch or milestone merge",
-      "route_or_concordance": "5-Member Council (`, , , , `) + RALPH loop",
-      "template": "Independent blind reviews aggregated by Chair ``",
+      "route_or_concordance": "5-Member Council (`Sigma, Phi, Nu, Tau, Omega`) + RALPH loop",
+      "template": "Independent blind reviews aggregated by Chair `Omega`",
       "columns": {
         "Goal / Term Shape": "High-stakes formalization batch or milestone merge",
-        "Primary Tactic / Pattern": "5-Member Council (`, , , , `) + RALPH loop",
-        "Canonical Recipe / Notes": "Independent blind reviews aggregated by Chair ``"
+        "Primary Tactic / Pattern": "5-Member Council (`Sigma, Phi, Nu, Tau, Omega`) + RALPH loop",
+        "Canonical Recipe / Notes": "Independent blind reviews aggregated by Chair `Omega`"
       }
     },
     {
       "handbook": "lean-review-council-handbook",
-      "goal_shape": "Disagreement between `` (Faithfulness) and `` (Tactics)",
+      "goal_shape": "Disagreement between `Phi` (Faithfulness) and `Tau` (Tactics)",
       "route_or_concordance": "Structured Divergence Resolution (SDR)",
-      "template": "`` (Soundness) & `` (Faithfulness) hold hard veto power over style",
+      "template": "`Sigma` (Soundness) & `Phi` (Faithfulness) hold hard veto power over style",
       "columns": {
-        "Goal / Term Shape": "Disagreement between `` (Faithfulness) and `` (Tactics)",
+        "Goal / Term Shape": "Disagreement between `Phi` (Faithfulness) and `Tau` (Tactics)",
         "Primary Tactic / Pattern": "Structured Divergence Resolution (SDR)",
-        "Canonical Recipe / Notes": "`` (Soundness) & `` (Faithfulness) hold hard veto power over style"
+        "Canonical Recipe / Notes": "`Sigma` (Soundness) & `Phi` (Faithfulness) hold hard veto power over style"
       }
     },
     {
@@ -3621,11 +3621,11 @@
     {
       "handbook": "lean-review-council-handbook",
       "intent": "Verify novelty vs existing Mathlib lemmas",
-      "tactic_or_idiom": "Seat `` (`council-nu-novelty`) `lean_search` audit",
+      "tactic_or_idiom": "Seat `Nu` (`council-nu-novelty`) `lean_search` audit",
       "notes": "Flag re-proved standard lemmas for replacement",
       "columns": {
         "User / Engineer Intent": "Verify novelty vs existing Mathlib lemmas",
-        "Recommended Tool / Idiom": "Seat `` (`council-nu-novelty`) `lean_search` audit",
+        "Recommended Tool / Idiom": "Seat `Nu` (`council-nu-novelty`) `lean_search` audit",
         "Actionable Recipe": "Flag re-proved standard lemmas for replacement"
       }
     },
@@ -5284,11 +5284,11 @@
     {
       "handbook": "lean-review-council-handbook",
       "error_pattern": "Council approves theorem with unguarded `Nat` truncation",
-      "cause": "Seat `` skipped boundary witness check",
+      "cause": "Seat `Phi` skipped boundary witness check",
       "fix": "Mandate `FIDELITY-01..08` deterministic precheck before council vote",
       "columns": {
         "Symptom / Error / Bottleneck": "Council approves theorem with unguarded `Nat` truncation",
-        "Root Cause": "Seat `` skipped boundary witness check",
+        "Root Cause": "Seat `Phi` skipped boundary witness check",
         "Remediating Fix": "Mandate `FIDELITY-01..08` deterministic precheck before council vote"
       }
     },
@@ -5306,12 +5306,12 @@
     {
       "handbook": "lean-review-council-handbook",
       "error_pattern": "Proof approved from author self-report contains hidden axiom or replay mismatch",
-      "cause": "Seat `` skipped independent `--trust=0` replay",
-      "fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote",
+      "cause": "Seat `Sigma` skipped independent `--trust=0` replay",
+      "fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any `PASS`/`WARN` vote",
       "columns": {
         "Symptom / Error / Bottleneck": "Proof approved from author self-report contains hidden axiom or replay mismatch",
-        "Root Cause": "Seat `` skipped independent `--trust=0` replay",
-        "Remediating Fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote"
+        "Root Cause": "Seat `Sigma` skipped independent `--trust=0` replay",
+        "Remediating Fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any `PASS`/`WARN` vote"
       }
     },
     {
@@ -6389,11 +6389,11 @@
         },
         {
           "handbook": "itp-cross-porting-handbook",
-          "goal_shape": "Agda `[ x in A ] P x` (propositional `P`)",
+          "goal_shape": "Agda `Sigma[ x in A ] P x` (propositional `P`)",
           "route_or_concordance": "`CONC-10-SUBTYPES-SIGMA`",
           "template": "`{x : A // P x}` with `@[ext]` via `Subtype.ext`",
           "columns": {
-            "Source Prover & Construct": "Agda `[ x in A ] P x` (propositional `P`)",
+            "Source Prover & Construct": "Agda `Sigma[ x in A ] P x` (propositional `P`)",
             "Concordance ID": "`CONC-10-SUBTYPES-SIGMA`",
             "Lean 4 Target Template": "`{x : A // P x}` with `@[ext]` via `Subtype.ext`"
           }
@@ -10526,23 +10526,23 @@
         {
           "handbook": "lean-review-council-handbook",
           "goal_shape": "High-stakes formalization batch or milestone merge",
-          "route_or_concordance": "5-Member Council (`, , , , `) + RALPH loop",
-          "template": "Independent blind reviews aggregated by Chair ``",
+          "route_or_concordance": "5-Member Council (`Sigma, Phi, Nu, Tau, Omega`) + RALPH loop",
+          "template": "Independent blind reviews aggregated by Chair `Omega`",
           "columns": {
             "Goal / Term Shape": "High-stakes formalization batch or milestone merge",
-            "Primary Tactic / Pattern": "5-Member Council (`, , , , `) + RALPH loop",
-            "Canonical Recipe / Notes": "Independent blind reviews aggregated by Chair ``"
+            "Primary Tactic / Pattern": "5-Member Council (`Sigma, Phi, Nu, Tau, Omega`) + RALPH loop",
+            "Canonical Recipe / Notes": "Independent blind reviews aggregated by Chair `Omega`"
           }
         },
         {
           "handbook": "lean-review-council-handbook",
-          "goal_shape": "Disagreement between `` (Faithfulness) and `` (Tactics)",
+          "goal_shape": "Disagreement between `Phi` (Faithfulness) and `Tau` (Tactics)",
           "route_or_concordance": "Structured Divergence Resolution (SDR)",
-          "template": "`` (Soundness) & `` (Faithfulness) hold hard veto power over style",
+          "template": "`Sigma` (Soundness) & `Phi` (Faithfulness) hold hard veto power over style",
           "columns": {
-            "Goal / Term Shape": "Disagreement between `` (Faithfulness) and `` (Tactics)",
+            "Goal / Term Shape": "Disagreement between `Phi` (Faithfulness) and `Tau` (Tactics)",
             "Primary Tactic / Pattern": "Structured Divergence Resolution (SDR)",
-            "Canonical Recipe / Notes": "`` (Soundness) & `` (Faithfulness) hold hard veto power over style"
+            "Canonical Recipe / Notes": "`Sigma` (Soundness) & `Phi` (Faithfulness) hold hard veto power over style"
           }
         }
       ],
@@ -10561,11 +10561,11 @@
         {
           "handbook": "lean-review-council-handbook",
           "intent": "Verify novelty vs existing Mathlib lemmas",
-          "tactic_or_idiom": "Seat `` (`council-nu-novelty`) `lean_search` audit",
+          "tactic_or_idiom": "Seat `Nu` (`council-nu-novelty`) `lean_search` audit",
           "notes": "Flag re-proved standard lemmas for replacement",
           "columns": {
             "User / Engineer Intent": "Verify novelty vs existing Mathlib lemmas",
-            "Recommended Tool / Idiom": "Seat `` (`council-nu-novelty`) `lean_search` audit",
+            "Recommended Tool / Idiom": "Seat `Nu` (`council-nu-novelty`) `lean_search` audit",
             "Actionable Recipe": "Flag re-proved standard lemmas for replacement"
           }
         }
@@ -10574,11 +10574,11 @@
         {
           "handbook": "lean-review-council-handbook",
           "error_pattern": "Council approves theorem with unguarded `Nat` truncation",
-          "cause": "Seat `` skipped boundary witness check",
+          "cause": "Seat `Phi` skipped boundary witness check",
           "fix": "Mandate `FIDELITY-01..08` deterministic precheck before council vote",
           "columns": {
             "Symptom / Error / Bottleneck": "Council approves theorem with unguarded `Nat` truncation",
-            "Root Cause": "Seat `` skipped boundary witness check",
+            "Root Cause": "Seat `Phi` skipped boundary witness check",
             "Remediating Fix": "Mandate `FIDELITY-01..08` deterministic precheck before council vote"
           }
         },
@@ -10596,12 +10596,12 @@
         {
           "handbook": "lean-review-council-handbook",
           "error_pattern": "Proof approved from author self-report contains hidden axiom or replay mismatch",
-          "cause": "Seat `` skipped independent `--trust=0` replay",
-          "fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote",
+          "cause": "Seat `Sigma` skipped independent `--trust=0` replay",
+          "fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any `PASS`/`WARN` vote",
           "columns": {
             "Symptom / Error / Bottleneck": "Proof approved from author self-report contains hidden axiom or replay mismatch",
-            "Root Cause": "Seat `` skipped independent `--trust=0` replay",
-            "Remediating Fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any ``/`` vote"
+            "Root Cause": "Seat `Sigma` skipped independent `--trust=0` replay",
+            "Remediating Fix": "Mandate independent `lean --trust=0` (or `lean4checker --fresh`) + `#print axioms` receipt before any `PASS`/`WARN` vote"
           }
         },
         {
@@ -12186,16 +12186,16 @@
           "canonical_name": "Subtype Extraction & Sigma Types",
           "category": "type_construct",
           "dialect_tactics": [
-            "",
+            "Sigma",
             "exists",
             "proj",
             "proj",
             "_,_"
           ],
-          "dialect_syntax_pattern": "[ x in A ] P x | (x , px) | proj s | proj s",
-          "dialect_idiom": "Map `[ x in A ] P x` where `P x : Prop` to `{x : A // P x}` (`Subtype`) in Lean 4, and where `P x : Type` to `(x : A)  P x` (`Sigma`).",
+          "dialect_syntax_pattern": "Sigma[ x in A ] P x | (x , px) | proj s | proj s",
+          "dialect_idiom": "Map `Sigma[ x in A ] P x` where `P x : Prop` to `{x : A // P x}` (`Subtype`) in Lean 4, and where `P x : Type` to `(x : A)  P x` (`Sigma`).",
           "dialect_pitfalls": [
-            "In standard Agda without `Prop`, `proj` is proof-relevant (`Set`), so equality of ` A P` requires proving equality of the second component unless `P` is in `Prop` or `Irrelevant`"
+            "In standard Agda without `Prop`, `proj` is proof-relevant (`Set`), so equality of `Sigma A P` requires proving equality of the second component unless `P` is in `Prop` or `Irrelevant`"
           ],
           "lean4_target_tactics": [
             "Subtype",
@@ -12422,7 +12422,7 @@
             "IsContinuous",
             "Tendsto--"
           ],
-          "dialect_syntax_pattern": "forall   -> 0 <  -> [  in  ] (0 <   forall  x -> dist x a <  -> dist (f x) l < )",
+          "dialect_syntax_pattern": "forall   -> 0 <  -> Sigma[  in  ] (0 <   forall  x -> dist x a <  -> dist (f x) l < )",
           "dialect_idiom": "Refactor explicit `(, )` proofs into `Filter.Tendsto` and `fun_prop` when porting to Lean 4.",
           "dialect_pitfalls": [
             "Translating `(, )` proofs literally into Mathlib misses 95% of `Filter.Tendsto` and `fun_prop` automation"

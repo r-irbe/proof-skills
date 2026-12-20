@@ -58,6 +58,20 @@ def _ascii_clean(text: str) -> str:
         "\u2211": "sum",
         "\u222b": "int",
         "\u2297": "otimes",
+        "\u03a3": "Sigma",
+        "\u03a6": "Phi",
+        "\u039d": "Nu",
+        "\u03a4": "Tau",
+        "\u03a9": "Omega",
+        "\u039b": "Lambda",
+        "\u2705": "PASS",
+        "\U0001f7e1": "WARN",
+        "\U0001f7e0": "CHANGES",
+        "\U0001f534": "BLOCK",
+        "\U0001f7e2": "OK",
+        "\u274c": "FAIL",
+        "\u26a0\ufe0f": "WARN",
+        "\u26a0": "WARN",
     }
     for src, dst in replacements.items():
         text = text.replace(src, dst)

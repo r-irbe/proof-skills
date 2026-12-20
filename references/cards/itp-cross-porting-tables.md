@@ -15,7 +15,7 @@ skill_ref: "skills/itp-cross-porting/SKILL.md"
 | Goal / Term Shape | Primary Tactic / Law | Template / Notes |
 | :--- | :--- | :--- |
 | Agda `begin a  h1  b <= h2  c ` | `CONC-06-CALCULATION-BLOCKS` | `calc a = b := h1 _ <= c := h2` |
-| Agda `[ x in A ] P x` (propositional `P`) | `CONC-10-SUBTYPES-SIGMA` | `{x : A // P x}` with `@[ext]` via `Subtype.ext` |
+| Agda `Sigma[ x in A ] P x` (propositional `P`) | `CONC-10-SUBTYPES-SIGMA` | `{x : A // P x}` with `@[ext]` via `Subtype.ext` |
 | Agda `solve n (\ x y -> lhs := rhs) refl` | `CONC-13-LINEAR-NONLINEAR-ARITHMETIC` | `by ring` (or `by omega` for linear `Nat`/`Int`) |
 | Agda Cubical `data _/_ (A : Type) R` | `CONC-07-QUOTIENTS-SETOIDS` | `Quotient s` + `Quotient.lift` / `Quotient.inductionOn` |
 | Foreign `at x` punctured limit (`Isabelle` / `HOL Light`) | `CONC-20-FILTERS-TOPOLOGICAL-LIMITS` | `Tendsto f ([!=] x) ( l)` (NOT unpunctured ` x`) |
