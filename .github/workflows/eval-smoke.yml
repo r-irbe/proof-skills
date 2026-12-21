@@ -18,7 +18,7 @@ permissions:
 jobs:
   skill-conformance:
     name: Skill corpus conformance + DAG + cross-link audit
-    runs-on: ubuntu-latest
+    runs-on: ["self-hosted", "Linux", "X64", "local-ci"]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
@@ -52,7 +52,7 @@ jobs:
 
   smoke:
     name: Deterministic skill contract eval suite (baseline gate)
-    runs-on: ubuntu-latest
+    runs-on: ["self-hosted", "Linux", "X64", "local-ci"]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
@@ -91,7 +91,7 @@ jobs:
 
   glicko2:
     name: Glicko-2 sanity tests (Glickman 2012 section 5)
-    runs-on: ubuntu-latest
+    runs-on: ["self-hosted", "Linux", "X64", "local-ci"]
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
