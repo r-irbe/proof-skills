@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install PyYAML
-        run: python -m pip install --upgrade pip pyyaml
+        run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --break-system-packages --upgrade pip pyyaml
 
       - name: Run skill-audit/check_conformance.py (fail-on any)
         run: |
@@ -67,7 +67,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install PyYAML
-        run: python -m pip install --upgrade pip pyyaml
+        run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --break-system-packages --upgrade pip pyyaml
 
       - name: Run deterministic contract eval suite
         run: |
@@ -107,7 +107,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install PyYAML
-        run: python -m pip install --upgrade pip pyyaml
+        run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --break-system-packages --upgrade pip pyyaml
 
       - name: Run Glicko-2 sanity tests
         run: python3 scripts/elo/glicko2_test.py
