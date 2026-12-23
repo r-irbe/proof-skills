@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {
     ".git",
     ".lake",
+    ".cache",
     ".worktrees",
     "node_modules",
     "__pycache__",
@@ -38,6 +39,12 @@ SKIP_DIRS = {
     "target",
     ".remediation-831",  # historical submodule audit log directory in tools/lean-lsp-mcp
     ".repair-evidence",   # historical submodule repair evidence directory in tools/lean-lsp-mcp
+}
+
+# Historical pinned submodule docs to be scrubbed upstream in r-irbe/lean-lsp-mcp.
+SKIP_RELATIVE_FILES = {
+    "tools/lean-lsp-mcp/REVIEW.md",
+    "tools/lean-lsp-mcp/SPEC.md",
 }
 
 ARCHIVE_SUFFIXES = {".kz", ".zip"}
@@ -87,6 +94,8 @@ class Finding:
 def _should_skip(path: Path, root: Path) -> bool:
     rel = path.relative_to(root)
     if path.name == ".git" or ".git" in rel.parts:
+        return True
+    if rel.as_posix() in SKIP_RELATIVE_FILES:
         return True
     parts = rel.parts if path.is_dir() else rel.parts[:-1]
     return any(part in SKIP_DIRS for part in parts)
