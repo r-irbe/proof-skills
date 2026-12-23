@@ -151,3 +151,13 @@ end DualCertifiedRewrite
 | Cycle detected in extracted e-graph expression | E-graph rewrite cycles permitted circular dependency | Add topological level constraints `l_c >= l_child + 1` in CP-SAT model |
 | `Nat` subtraction underflow in rewrite proof | Truncated subtraction hazard on `Nat` | Guard rewrite with hypothesis `b <= a` or use bitwise XOR masking |
 | Solver timeout on massive e-graphs | Excessive e-class count without pruning | Apply e-graph class compaction and greedy domain tightening before CP-SAT |
+
+## Anytime Heuristic Search, Proxy Calibration & Multi-Basin Discipline
+
+Cross-pollinated patterns validated under strict wall-clock budgets (ICPC V1–V24, `+2.89` combined score over baseline; zero-warning, differential-checked):
+
+1. **Adaptive anytime width (`cbw`) over fixed-width hard aborts.** A fixed-width beam/search that aborts at 85% completion discards 100% of its work. Periodically measure per-step cost and dynamically shrink width (`cbw = max(min_bw, cbw * safety * remaining / projected)`) so every bounded call returns a complete, valid solution inside its deadline.
+2. **Proxy-weight calibration (`g_est`).** Never linearize a nonlinear gain/risk/cost objective around a cold initial solution — a weak seed distorts relative weights by 1.5–2.5×. Anchor the proxy scale to an instant upper bound (e.g., `0.80 * sum_u max_v G[u][v]`) before building candidate lists or running construction.
+3. **Per-trajectory basin acceptance (`w_b`) vs global threshold (`bL`).** Comparing candidate moves from alternative restarts/elite seeds against `bL - rtl` silently freezes every non-global basin after a strong constructive start. Track `w_b` per trajectory so independent basins can climb; restart only after stagnation relative to `w_b`.
+4. **Bidirectional construction + exact `O(N)` common-prefix partition crossover (`gpx_co`) + structural edge distance (`s_d`).** Forward and reverse beams yield largely edge-disjoint global basins; exact 2-state DP over common prefix cuts recombines them in linear time while preserving permutation, precedence, and position-interval constraints. Measure elite-pool diversity with directed edge/transition distance (`s_d`), not positional Hamming (which lets 1-node shifts flood the pool with near-clones).
+5. **Differential shadow invariant checking (`LOCAL_CHECK`) + phase-trajectory profiling.** Gate incremental delta updates behind a compile-time shadow check that periodically recomputes exact state from scratch and aborts on drift. Profile per-phase completion rates and abort causes before adding heavier local polishers (which routinely measure `+0.000` on already-converged basins).
