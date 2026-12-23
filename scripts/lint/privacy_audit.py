@@ -36,6 +36,7 @@ SKIP_DIRS = {
     ".ruff_cache",
     ".mypy_cache",
     "target",
+    ".remediation-831",  # historical submodule audit log directory in tools/lean-lsp-mcp
 }
 
 ARCHIVE_SUFFIXES = {".kz", ".zip"}

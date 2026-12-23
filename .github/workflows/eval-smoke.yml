@@ -42,7 +42,7 @@ jobs:
             --fail-on any
 
       - name: Upload skill-audit report
-        if: always()
+        if: always() && runner.environment != 'self-hosted'
         uses: actions/upload-artifact@v4
         with:
           name: skill-audit-report
@@ -84,7 +84,7 @@ jobs:
             --mode diff
 
       - name: Upload eval report
-        if: always()
+        if: always() && runner.environment != 'self-hosted'
         uses: actions/upload-artifact@v4
         with:
           name: eval-smoke-report
@@ -176,7 +176,7 @@ jobs:
         shell: bash
 
       - name: Upload Glicko-2 report
-        if: always()
+        if: always() && runner.environment != 'self-hosted'
         uses: actions/upload-artifact@v4
         with:
           name: glicko2-report
