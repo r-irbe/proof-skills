@@ -352,6 +352,16 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
      ```
    - Compute `delta_i = median_{r in 1..3}(real_{i,r}) - median_{r in 1..3}(twinlit_{i,r})`, and rank candidates by **`S = sum_{i=1}^K delta_i`**. Taking per-slot medians of 3 eliminates OS page-fault outliers while summing across scale slots weights asymptotic scaling faithfully.
 
+### 4.4 Stage 2 (`v4.37.0`) Computation & Proof-Size Laws (`KERNEL-LAW-34..38`)
+
+| Law | Mechanism | Verified Stage 2 Evidence (`perf_instructions`, `reps=3`) | Actionable Rule |
+|---|---|---|---|
+| `KERNEL-LAW-34` | **Doubled-Lane SWAR Packing** | `keccak256`: `123.27B -> 9.72B` (`12.670x` / `-92.11%`) | Pack 64-bit lanes into `5 x 320`-bit (or doubled-lane) GMP-aligned `Nat` words with constant-left masks (`-23`) and zero-`let` 2-step `@Nat.rec` unrolling (`-33`). |
+| `KERNEL-LAW-35` | **Jacobi Kronecker Half-Squaring** | `tau`: `54.56B -> 18.09B` (`3.016x` / `-66.84%`) | Replace dense `O(n^2)` recurrences with Kronecker-packed `Nat` polynomial half-squaring using sparse identities (`Delta = q * J_3^8`). |
+| `KERNEL-LAW-36` | **8x Block-CDQ & Empirical Crossover** | `bell` v4b: `23.97B -> 11.39B` (`2.104x` / `-52.47%`); `divisorsum` v4-sb vs v3: `n* ≈ 8.49e14` (`191x` above D3 max) | Use 8x unrolled Block-CDQ for dense convolutions; always verify empirical Lean-kernel crossover before promoting lower-exponent algorithms (`O(n^(1/3))` Stern-Brocot loses to flat `blk512` `O(n^(1/2))` v3 at `n <= 4.45e12`). |
+| `KERNEL-LAW-37` | **Spec-Floor Closure Stripping (`proof-total-v1`)** | `shannon`: `2.08B -> 275.9M` (`7.53x`); `bft`: `7.74B -> 2.36B` (`3.28x`) | On `lean4export` replay-scored proofs, eliminate `omega`/`lia`/`grind`, equation-compiler `_f`/`match_1_*` helpers, and heavy `Finset` combinators in favor of direct `Nat.rec`/`Or.elim`/`Eq.ndrec` and domain-specialized `countFin`. |
+| `KERNEL-LAW-38` | **Unique-Contribution Closure Profiling** | `ggm` v4: `-1.274B` / `-672` consts (`304/312` `Lean.Grind` shared via `Spec`); `shamir-bgw`: `94%` `Spec` floor | Diff `sub.ndjson` vs `spec.ndjson` first to separate Spec-locked shared closures from truly unique removable constants before slimming Mathlib/Cslib proofs. |
+
 ---
 
 ## 5. Proof-Carrying Hardware Codegen & Systems Substrates
