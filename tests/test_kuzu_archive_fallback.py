@@ -1,7 +1,23 @@
 import json
+from pathlib import Path
 import zipfile
 
+from graph.export_kuzu import check_public_archive
 from graph.kuzu_federation import ArchiveFallbackConnection, FederatedKuzuEngine
+
+
+def test_bundled_archive_exposes_only_the_release_ontology():
+    root = Path(__file__).resolve().parents[1]
+    archive = root / "kuzu/prover_knowledge.kz"
+    check_public_archive(archive)
+    connection = ArchiveFallbackConnection(archive)
+    try:
+        for table in ("Concept", "Concordance"):
+            assert connection.execute(f"MATCH (n:{table}) RETURN count(n)").get_next()[0] > 0
+        for table in ("Book", "Anchor", "Zettel", "StitchedText"):
+            assert connection.execute(f"MATCH (n:{table}) RETURN count(n)").get_next() == [0]
+    finally:
+        connection.conn.close()
 
 
 def test_stitched_text_archive_rows_are_loaded(tmp_path):
