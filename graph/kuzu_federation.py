@@ -49,8 +49,12 @@ class ArchiveFallbackConnection:
         self.kz_path = kz_path if (kz_path and kz_path.is_file()) else None
         self.ontology_dir = ontology_dir or (REPO_ROOT / "vendor" / "itp-ontology")
         self.conn = sqlite3.connect(":memory:", check_same_thread=False)
-        self._init_tables()
-        self._load_archive()
+        try:
+            self._init_tables()
+            self._load_archive()
+        except Exception:
+            self.conn.close()
+            raise
 
     def execute(self, cypher: str) -> _FallbackQueryResult:
         q = cypher.strip()
@@ -207,8 +211,10 @@ class ArchiveFallbackConnection:
             );
             CREATE TABLE StitchedText (
                 id TEXT PRIMARY KEY,
+                book_id TEXT,
                 title TEXT,
-                file_path TEXT
+                file_path TEXT,
+                byte_size INTEGER
             );
             CREATE TABLE ElaboratedSymbol (
                 id TEXT PRIMARY KEY,
@@ -342,8 +348,8 @@ class ArchiveFallbackConnection:
                                             bsize,
                                         ),
                                     )
-            except Exception:
-                pass
+            except Exception as exc:
+                raise ValueError(f"Could not load prover archive {self.kz_path.name}: {exc}") from exc
 
         cur.execute(
             """
