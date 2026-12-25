@@ -31,15 +31,15 @@ metadata:
 Keep `Prop` specs abstract (`<= 1%` cost via `rfl`), while keeping hot `def`s and hardware targets (`PolyBitOp`
 MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
 
-- **Routing:** `whnf`/`is_def_eq`, `@Nat.rec`/`Bool.rec`/`cond`, `@[csimp]` twins, SWAR/ZDDs, `twinlit` PMU,
-  `proof-total-v1` Spec-floor slimming, `checked-small -> NeedsWide`. Skip general proving (`@lean-proof`),
-  `Prop` refactoring (`@lean-proof-refactor`), or lookup tables (`-29`, `-30`).
+## Routing
+- **USE FOR:** `whnf`/`is_def_eq`, `@Nat.rec`/`Bool.rec`/`cond`, `@[csimp]` twins, SWAR/ZDDs, `twinlit` PMU,
+  `proof-total-v1` Spec-floor slimming, `checked-small -> NeedsWide`.
+- **DO NOT USE FOR:** general proving (`@lean-proof`), `Prop` refactoring (`@lean-proof-refactor`), lookup tables (`-29`/`-30`).
 
 ## Workflow
-1. **Static Audit** -- Run `lean_diagnostics` / `lean_metrics` (`altproof`) for `brecOn` (`-06`), `ite` (`-08`),
-   pow2 `/`/`%` (`-14`), typeclasses (`-23`), lookup tables (`-30`), and Sec. 1/2/3 splits (`-31`).
-2. **Section-1/2/3 Split** -- `abbrev` specs in Sec. 1, zero-`Prop` `def`s + raw `nat_lit`s in Sec. 2 (`-25B`), and
-   `rfl`/`@[csimp]` bridges in Sec. 3 (`WAVE-13 G1`).
+1. **Static Audit** -- `lean_diagnostics`/`lean_metrics` for `brecOn` (`-06`), `ite` (`-08`), pow2 `/`/`%` (`-14`),
+   typeclasses (`-23`), lookup tables (`-30`), Sec. 1/2/3 splits (`-31`).
+2. **Sec. 1/2/3 Split** -- `abbrev` specs (Sec. 1), zero-`Prop` `def`s + `nat_lit`s (Sec. 2, `-25B`), `rfl`/`@[csimp]` (Sec. 3).
 3. **WHNF & GMP Scaling** -- Pair `Nat.succ`/`Nat.add 1` (`ADR-INV-0025`), `Nat.mul x x` vs wide `Nat.pow x 2`
    (`0.58x`, >=30 limbs), doubled-lane SWAR (`-34`), param `iterLoop2` (`-39`), adaptive GMP SWAR (`-40`), Jacobi
    half-sqr (`-35`), `swar_nocarry_cert` (`-41`), even/odd FFT-cliff split (`-42`), 8x Block-CDQ + crossover

@@ -364,7 +364,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | `KERNEL-LAW-39` | **Parameterized Loop-Unrolling `C`-Reduction** | `keccak256` v5: `C` `118.85B -> 39.58B` (`-66.70%`), holding `T = 8.44B` (`14.605x`) | Parameterize unrolled loop-step lemmas over `(f : Nat -> Nat)` (e.g., `iterLoop2`) so `rfl` checks against a free function rather than unfolding concrete step bodies at elaboration/replay time. |
 | `KERNEL-LAW-40` | **Adaptive Cubic/Quartic GMP SWAR Polynomials** | `divisorsum` v4->v6: `35.18B -> 6.87B` (`5.676x` / `-82.38%` vs `39.01B`, `C = 17.59B`) | Evaluate multi-term arithmetic sums over `B = 256..4096` blocks via 4-tier adaptive cubic/quartic SWAR-packed GMP `Nat` polynomials with `Bool.casesOn` guards and runtime binary-doubling `buildPolys`. |
 | `KERNEL-LAW-41` | **Carry-Free Certified Narrow-Slot Kronecker** | `tau` v7: `12.18B -> 9.85B` (`5.537x` vs `54.56B`, `C = 41.39B`) | Certify zero inter-slot carries via one `Nat.land a4s highMask = 0` check + strong induction (`swar_nocarry_cert`), shrinking Kronecker slot width (`s = 90 -> 74`) across all GMP multiplies. |
-| `KERNEL-LAW-42` | **Even/Odd 2-Mul Parity Split Across GMP FFT Cliffs** | `tau` v8: `9.85B -> 7.37B` (`7.426x` / `-86.53%`, `C = 46.71B`) | Split Kronecker dot-products into even/odd parity (`finishDotEvenOdd`) with 2-step SWAR (`s = 64`), crossing GMP FFT limb cliffs while keeping compile cost `C < 50B`. |
+| `KERNEL-LAW-42` | **Even/Odd 2-Mul Parity Split Across GMP FFT Cliffs** | `tau` v8: `9.85B -> 7.37B` (`1.337x` / `-25.22%` vs v7; `7.404x` / `-86.49%` vs `54.56B`, `C = 46.71B`) | Split Kronecker dot-products into even/odd parity (`finishDotEvenOdd`) with 2-step SWAR (`s = 64`), crossing GMP FFT limb cliffs while keeping compile cost `C < 50B`. |
 
 ---
 
