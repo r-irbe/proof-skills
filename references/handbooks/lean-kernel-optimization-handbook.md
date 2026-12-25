@@ -352,7 +352,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
      ```
    - Compute `delta_i = median_{r in 1..3}(real_{i,r}) - median_{r in 1..3}(twinlit_{i,r})`, and rank candidates by **`S = sum_{i=1}^K delta_i`**. Taking per-slot medians of 3 eliminates OS page-fault outliers while summing across scale slots weights asymptotic scaling faithfully.
 
-### 4.4 Stage 2 (`v4.37.0`) Computation & Proof-Size Laws (`KERNEL-LAW-34..38`)
+### 4.4 Stage 2 (`v4.37.0`) Computation & Proof-Size Laws (`KERNEL-LAW-34..42`)
 
 | Law | Mechanism | Verified Stage 2 Evidence (`perf_instructions`, `reps=3`) | Actionable Rule |
 |---|---|---|---|
@@ -361,6 +361,10 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | `KERNEL-LAW-36` | **8x Block-CDQ & Empirical Crossover** | `bell` v4b: `23.97B -> 11.39B` (`2.104x` / `-52.47%`); `divisorsum` v4-sb vs v3: `n* ≈ 8.49e14` (`191x` above D3 max) | Use 8x unrolled Block-CDQ for dense convolutions; always verify empirical Lean-kernel crossover before promoting lower-exponent algorithms (`O(n^(1/3))` Stern-Brocot loses to flat `blk512` `O(n^(1/2))` v3 at `n <= 4.45e12`). |
 | `KERNEL-LAW-37` | **Spec-Floor Closure Stripping (`proof-total-v1`)** | `shannon`: `2.08B -> 275.9M` (`7.53x`); `bft`: `7.74B -> 2.36B` (`3.28x`) | On `lean4export` replay-scored proofs, eliminate `omega`/`lia`/`grind`, equation-compiler `_f`/`match_1_*` helpers, and heavy `Finset` combinators in favor of direct `Nat.rec`/`Or.elim`/`Eq.ndrec` and domain-specialized `countFin`. |
 | `KERNEL-LAW-38` | **Unique-Contribution Closure Profiling** | `ggm` v4: `-1.274B` / `-672` consts (`304/312` `Lean.Grind` shared via `Spec`); `shamir-bgw`: `94%` `Spec` floor | Diff `sub.ndjson` vs `spec.ndjson` first to separate Spec-locked shared closures from truly unique removable constants before slimming Mathlib/Cslib proofs. |
+| `KERNEL-LAW-39` | **Parameterized Loop-Unrolling `C`-Reduction** | `keccak256` v5: `C` `118.85B -> 39.58B` (`-66.70%`), holding `T = 8.44B` (`14.605x`) | Parameterize unrolled loop-step lemmas over `(f : Nat -> Nat)` (e.g., `iterLoop2`) so `rfl` checks against a free function rather than unfolding concrete step bodies at elaboration/replay time. |
+| `KERNEL-LAW-40` | **Adaptive Cubic/Quartic GMP SWAR Polynomials** | `divisorsum` v4->v6: `35.18B -> 6.87B` (`5.676x` / `-82.38%` vs `39.01B`, `C = 17.59B`) | Evaluate multi-term arithmetic sums over `B = 256..4096` blocks via 4-tier adaptive cubic/quartic SWAR-packed GMP `Nat` polynomials with `Bool.casesOn` guards and runtime binary-doubling `buildPolys`. |
+| `KERNEL-LAW-41` | **Carry-Free Certified Narrow-Slot Kronecker** | `tau` v7: `12.18B -> 9.85B` (`5.537x` vs `54.56B`, `C = 41.39B`) | Certify zero inter-slot carries via one `Nat.land a4s highMask = 0` check + strong induction (`swar_nocarry_cert`), shrinking Kronecker slot width (`s = 90 -> 74`) across all GMP multiplies. |
+| `KERNEL-LAW-42` | **Even/Odd 2-Mul Parity Split Across GMP FFT Cliffs** | `tau` v8: `9.85B -> 7.37B` (`1.337x` / `-25.22%` vs v7; `7.404x` / `-86.49%` vs `54.56B`, `C = 46.71B`) | Split Kronecker dot-products into even/odd parity (`finishDotEvenOdd`) with 2-step SWAR (`s = 64`), crossing GMP FFT limb cliffs while keeping compile cost `C < 50B`. |
 
 ---
 
