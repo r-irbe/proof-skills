@@ -38,7 +38,8 @@ Turn long or duplicated proofs into short callers backed by reusable abstract le
 ## Workflow
 1. **Scan & Classify** -- Run `scripts/lean/proof_quality.py --lean-dir <dir>` and `python3 -m altproof.coupling_scanner`
    (`abstraction-safe`, `nat-mixed`, `real-specific`).
-2. **Auto-Slim & Harvest** -- Run `lean_autoslim` or
+2. **Auto-Slim & Harvest** -- Run `lean_autoslim`
+   (`{"filePath": "<file.lean>", "apply": true, "allowAltProofImport": true}`) or
    `python3 scripts/lean/altproof/cli.py autoslim <file.lean> --apply --allow-altproof-import` for strictly shorter
    0-error/0-`sorry` `ALTPROOF-ROUTE` quickfixes; harvest recurring patterns into `packages/altproof/` (`GT-68`).
 3. **Adjudicate & Rename** -- Extract (`CUT`) only when reused (`>= 2` sites); log `CONSIDERED-NEGATIVE` on single-use glue.
@@ -52,7 +53,7 @@ Turn long or duplicated proofs into short callers backed by reusable abstract le
    and run `altproof tree-shake` for supplements.
 
 ## Recovery & STOP
-- Revert immediately and log `CONSIDERED-NEGATIVE` if extraction fails to compile, needs >8 context args, or adds net complexity.
+- Revert immediately and log `CONSIDERED-NEGATIVE` if extraction fails to compile, needs >8 context args, or adds net complexity without reuse.
 - On stale-`.olean` errors, retry targeted `lake build` once before diagnosing a regression.
 
 ## Handoffs
