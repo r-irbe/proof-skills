@@ -73,4 +73,5 @@ Issues = "https://github.com/r-irbe/proof-skills/issues"
 packages = []
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests", "scripts"]
