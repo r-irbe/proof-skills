@@ -352,7 +352,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
      ```
    - Compute `delta_i = median_{r in 1..3}(real_{i,r}) - median_{r in 1..3}(twinlit_{i,r})`, and rank candidates by **`S = sum_{i=1}^K delta_i`**. Taking per-slot medians of 3 eliminates OS page-fault outliers while summing across scale slots weights asymptotic scaling faithfully.
 
-### 4.4 Stage 2 (`v4.37.0`) Computation & Proof-Size Laws (`KERNEL-LAW-34..42`)
+### 4.4 Stage 2 (`v4.37.0`) Computation & Proof-Size Laws (`KERNEL-LAW-34..43`)
 
 | Law | Mechanism | Verified Stage 2 Evidence (`perf_instructions`, `reps=3`) | Actionable Rule |
 |---|---|---|---|
@@ -365,6 +365,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | `KERNEL-LAW-40` | **Adaptive Cubic/Quartic GMP SWAR Polynomials** | `divisorsum` v4->v6: `35.18B -> 6.87B` (`5.676x` / `-82.38%` vs `39.01B`, `C = 17.59B`) | Evaluate multi-term arithmetic sums over `B = 256..4096` blocks via 4-tier adaptive cubic/quartic SWAR-packed GMP `Nat` polynomials with `Bool.casesOn` guards and runtime binary-doubling `buildPolys`. |
 | `KERNEL-LAW-41` | **Carry-Free Certified Narrow-Slot Kronecker** | `tau` v7: `12.18B -> 9.85B` (`5.537x` vs `54.56B`, `C = 41.39B`) | Certify zero inter-slot carries via one `Nat.land a4s highMask = 0` check + strong induction (`swar_nocarry_cert`), shrinking Kronecker slot width (`s = 90 -> 74`) across all GMP multiplies. |
 | `KERNEL-LAW-42` | **Even/Odd 2-Mul Parity Split Across GMP FFT Cliffs** | `tau` v8: `9.85B -> 7.37B` (`1.337x` / `-25.22%` vs v7; `7.404x` / `-86.49%` vs `54.56B`, `C = 46.71B`) | Split Kronecker dot-products into even/odd parity (`finishDotEvenOdd`) with 2-step SWAR (`s = 64`), crossing GMP FFT limb cliffs while keeping compile cost `C < 50B`. |
+| `KERNEL-LAW-43` | **Joint Minimal-Cut Multi-File Topology Elimination** | MPC/OT proof-replay benchmarks: `42.90B -> 41.41B` (`1.036x` / `-3.47%` / `-1.489B`, `-3.15 MB`, `736` consts); `113.75B -> 112.38B` (`1.012x` / `-1.20%` / `-1.363B`, `-2.98 MB`) | Cut shared topology/measure closures (`uniformOfFintype_map_const_fiber`, `IsClosedEmbedding`) simultaneously across all consuming proof modules (e.g., synthetic `ModuleA` + `ModuleB`) so the shared DAG node drops from `lean4export`. |
 
 ---
 
