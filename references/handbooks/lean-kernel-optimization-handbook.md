@@ -367,6 +367,8 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | `KERNEL-LAW-42` | **Even/Odd 2-Mul Parity Split Across GMP FFT Cliffs** | `tau` v8: `9.85B -> 7.37B` (`1.337x` / `-25.22%` vs v7; `7.404x` / `-86.49%` vs `54.56B`, `C = 46.71B`) | Split Kronecker dot-products into even/odd parity (`finishDotEvenOdd`) with 2-step SWAR (`s = 64`), crossing GMP FFT limb cliffs while keeping compile cost `C < 50B`. |
 | `KERNEL-LAW-43` | **Joint Minimal-Cut Multi-File Topology Elimination** | MPC/OT proof-replay benchmarks: `42.90B -> 41.41B` (`1.036x` / `-3.47%` / `-1.489B`, `-3.15 MB`, `736` consts); `113.75B -> 112.38B` (`1.012x` / `-1.20%` / `-1.363B`, `-2.98 MB`) | Cut shared topology/measure closures (`uniformOfFintype_map_const_fiber`, `IsClosedEmbedding`) simultaneously across all consuming proof modules (e.g., synthetic `ModuleA` + `ModuleB`) so the shared DAG node drops from `lean4export`. |
 
+> **Negative Law -- Scalar `Nat.div` vs 2-Op Barrett Reciprocal (`paired_min_net` `+1.0365%`)**: Lean kernel WHNF evaluates scalar `Nat.div` by a small constant in 1 C primitive (`nat_div`). Replacing scalar `Nat.div` with a 2-op Barrett reciprocal (`Nat.mul` + `Nat.shiftRight`) regresses scored kernel reduction (`+1.0365%` on `paired_min_net`) unless `Nat.div` operates on large multi-limb divisors where GMP division outcosts multiplication plus shift.
+
 ---
 
 ## 5. Proof-Carrying Hardware Codegen & Systems Substrates
