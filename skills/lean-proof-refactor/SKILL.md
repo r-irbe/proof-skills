@@ -50,7 +50,12 @@ concrete (`WAVE-13 G1`).
    on single-use glue. Delete `@[deprecated]` shims from `.lean` files and log renames in a Markdown ledger (`GT-66`).
 4. **Apply `WAVE-13 G1` Duality** -- Abstract in `Prop` (`[CommRing R] [LinearOrder R] [IsOrderedRing R]`) and stay
    concrete in hot `def`s (avoiding `1,600x..3,345x` parametric WHNF penalties; `rfl` bridges add `<= 1%` cost).
-5. **Apply `PROOF-LAW-1..4` (Export-Closure Slimming for `proof-total-v1`)** -- When minimizing `lean4export` replay instructions (`P`): (1) strip `omega`, `lia`, and non-literal `decide` (`Lean.Omega`/`Int.Internal`/`Lean.Grind` bloat); (2) replace equation-compiler recursion (`_f`, `match_1_*`) in `Prop` helpers with direct `Nat.rec` + `Or.elim` + `Eq.ndrec`; (3) specialize to the target domain (`Fin n` + `countFin`) instead of `Finset.erase`/`compl`/`sdiff`/`List.toFinset`/`Fintype.equivFin`; (4) profile `sub.ndjson` vs `spec.ndjson` `ie` watermarks to pinpoint single-lemma closure explosions.
+5. **Apply `PROOF-LAW-1..4` (Export-Closure Slimming for `proof-total-v1`)** -- When minimizing `lean4export` replay
+   instructions (`P`): (1) strip `omega`, `lia`, and non-literal `decide` (`Lean.Omega`/`Int.Internal`/`Lean.Grind`
+   bloat); (2) replace equation-compiler recursion (`_f`, `match_1_*`) in `Prop` helpers with direct `Nat.rec` +
+   `Or.elim` + `Eq.ndrec`; (3) specialize to the target domain (`Fin n` + `countFin`) instead of
+   `Finset.erase`/`compl`/`sdiff`/`List.toFinset`/`Fintype.equivFin`; (4) profile `sub.ndjson` vs `spec.ndjson`
+   `ie` watermarks to pinpoint single-lemma closure explosions.
 6. **Gate & Slice** -- Verify `0` errors/warnings under `lake build`, regenerate `#print axioms` manifests after
    renames, and use `altproof tree-shake` for standalone supplements.
 
