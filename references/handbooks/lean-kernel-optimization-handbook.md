@@ -367,6 +367,8 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | `KERNEL-LAW-42` | **Even/Odd 2-Mul Parity Split Across GMP FFT Cliffs** | `tau` v8: `9.85B -> 7.37B` (`1.337x` / `-25.22%` vs v7; `7.404x` / `-86.49%` vs `54.56B`, `C = 46.71B`) | Split Kronecker dot-products into even/odd parity (`finishDotEvenOdd`) with 2-step SWAR (`s = 64`), crossing GMP FFT limb cliffs while keeping compile cost `C < 50B`. |
 | `KERNEL-LAW-43` | **Joint Minimal-Cut Multi-File Topology Elimination** | MPC/OT proof-replay benchmarks: `42.90B -> 41.41B` (`1.036x` / `-3.47%` / `-1.489B`, `-3.15 MB`, `736` consts); `113.75B -> 112.38B` (`1.012x` / `-1.20%` / `-1.363B`, `-2.98 MB`) | Cut shared topology/measure closures (`uniformOfFintype_map_const_fiber`, `IsClosedEmbedding`) simultaneously across all consuming proof modules (e.g., synthetic `ModuleA` + `ModuleB`) so the shared DAG node drops from `lean4export`. |
 
+> **Fused-CPS Intermediate Chunk Elimination (`-25.92%` WHNF Reduction)**: When a recursive divide-and-conquer or block-accumulation kernel materializes intermediate chunk structures (e.g., `Prod`, `Array`, or wrapper records) only to consume them immediately in the parent step, fuse the producer into continuation-passing style (`k : A -> B -> ... -> R`) so intermediate chunk constructors are never allocated or projected during kernel WHNF reduction (`-25.92%` scored instruction reduction on recursive polynomial/convolution benchmarks).
+
 ---
 
 ## 5. Proof-Carrying Hardware Codegen & Systems Substrates
