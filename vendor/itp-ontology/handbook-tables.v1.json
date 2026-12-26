@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 225,
-    "intent_phrasebook": 205,
-    "error_to_fix": 189,
-    "total_rows": 619
+    "goal_shape_templates": 228,
+    "intent_phrasebook": 208,
+    "error_to_fix": 192,
+    "total_rows": 628
   },
   "goal_shape_templates": [
     {
@@ -482,6 +482,17 @@
         "Goal / Term Shape": "CI Mathlib cache step after `lake exe cache get`",
         "Primary Tactic / Pattern": "Cache-floor gate (`check_no_mathlib_rebuild.sh`)",
         "Canonical Recipe / Notes": "Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000`"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "goal_shape": "Publish-out mirror manifest & `precompileModules` audit",
+      "route_or_concordance": "Manifest integrity gate (`check_released_manifest.py`)",
+      "template": "Reject retired dev-instrument keys and `keep_paths` in `UNPUBLISHED_TREES`; derive `precompile_modules` from `lakefile.lean`; require `@[extern]` or `reports/` measurement + SPEC citation",
+      "columns": {
+        "Goal / Term Shape": "Publish-out mirror manifest & `precompileModules` audit",
+        "Primary Tactic / Pattern": "Manifest integrity gate (`check_released_manifest.py`)",
+        "Canonical Recipe / Notes": "Reject retired dev-instrument keys and `keep_paths` in `UNPUBLISHED_TREES`; derive `precompile_modules` from `lakefile.lean`; require `@[extern]` or `reports/` measurement + SPEC citation"
       }
     },
     {
@@ -1151,6 +1162,30 @@
         "Primary Kernel Law(s)": "`by decide` defaults + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
         "Recommended AltProof Route": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
         "Canonical Kernel Pattern / Tactic": "Default proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); scatter candidate inverse and verify both inverse identities in `O(n)` via `@[csimp]`, proving exact match on both accept and reject (no `% n` coercion)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Operation-scoped allocation profiling of Lean 4 `mimalloc` / GMP fast paths",
+      "route_or_concordance": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)",
+      "template": "`proof-carrying-codegen`",
+      "columns": {
+        "Goal / Term Shape": "Operation-scoped allocation profiling of Lean 4 `mimalloc` / GMP fast paths",
+        "Primary Kernel Law(s)": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)",
+        "Recommended AltProof Route": "`proof-carrying-codegen`",
+        "Canonical Kernel Pattern / Tactic": "Run `valgrind --tool=dhat --mode=ad-hoc` with `LD_PRELOAD` wrapping Lean/mimalloc/GMP allocators (`lean_alloc_small_object_core`), thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Reproducible timed-region `perf` capture on a Lean benchmark",
+      "route_or_concordance": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+      "template": "`kernel-friendly-term-design`",
+      "columns": {
+        "Goal / Term Shape": "Reproducible timed-region `perf` capture on a Lean benchmark",
+        "Primary Kernel Law(s)": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+        "Recommended AltProof Route": "`kernel-friendly-term-design`",
+        "Canonical Kernel Pattern / Tactic": "Require clean `git status --porcelain`, acquire CPU lease, record `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, pair `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, commit only summaries + SHA-256 provenance manifest"
       }
     },
     {
@@ -3015,6 +3050,17 @@
       }
     },
     {
+      "handbook": "lean-build-handbook",
+      "intent": "Prevent unpublished leaks or unjustified `precompileModules` in release mirrors",
+      "tactic_or_idiom": "`check_released_manifest.py` against `lakefile.lean`",
+      "notes": "Reject retired dev-instrument keys and `keep_paths` widening into `UNPUBLISHED_TREES`, derive `precompile_modules` instead of duplicating in YAML, and demand `@[extern]` or `reports/` + SPEC citation",
+      "columns": {
+        "User / Engineer Intent": "Prevent unpublished leaks or unjustified `precompileModules` in release mirrors",
+        "Recommended Tool / Idiom": "`check_released_manifest.py` against `lakefile.lean`",
+        "Actionable Recipe": "Reject retired dev-instrument keys and `keep_paths` widening into `UNPUBLISHED_TREES`, derive `precompile_modules` instead of duplicating in YAML, and demand `@[extern]` or `reports/` + SPEC citation"
+      }
+    },
+    {
       "handbook": "lean-computational-reflection-handbook",
       "intent": "Compress 3,000-line tactical proof into reflection",
       "tactic_or_idiom": "`rw [<- norm_sound]; rfl`",
@@ -3474,6 +3520,28 @@
         "User / Engineer Intent": "\"Construct literal `Perm` values cleanly and validate raw arrays in `O(n)`\"",
         "Target Kernel Law(s)": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
         "Actionable Transformation Recipe": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Count exact allocations inside one Lean 4 operation (including `mimalloc` & GMP)\"",
+      "tactic_or_idiom": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`sign_det_allocations.c`, `graphiso_dhat.c`)",
+      "notes": "Intercept Lean/mimalloc/GMP alloc entry points via `LD_PRELOAD` under `valgrind --tool=dhat --mode=ad-hoc` using a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test fixture",
+      "columns": {
+        "User / Engineer Intent": "\"Count exact allocations inside one Lean 4 operation (including `mimalloc` & GMP)\"",
+        "Target Kernel Law(s)": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`sign_det_allocations.c`, `graphiso_dhat.c`)",
+        "Actionable Transformation Recipe": "Intercept Lean/mimalloc/GMP alloc entry points via `LD_PRELOAD` under `valgrind --tool=dhat --mode=ad-hoc` using a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test fixture"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Correlate `perf record` samples cleanly with benchmark timed regions and preserve provenance\"",
+      "tactic_or_idiom": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+      "notes": "Enforce clean `git status --porcelain`, acquire CPU lease, store `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, pair `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries plus SHA-256 manifest",
+      "columns": {
+        "User / Engineer Intent": "\"Correlate `perf record` samples cleanly with benchmark timed regions and preserve provenance\"",
+        "Target Kernel Law(s)": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+        "Actionable Transformation Recipe": "Enforce clean `git status --porcelain`, acquire CPU lease, store `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, pair `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries plus SHA-256 manifest"
       }
     },
     {
@@ -5184,6 +5252,17 @@
       }
     },
     {
+      "handbook": "lean-build-handbook",
+      "error_pattern": "Release mirror leaks unpublished files, drifts on YAML `precompile_modules`, or ships unjustified `precompileModules`",
+      "cause": "Retired dev-instrument keys, widened `keep_paths`, duplicated YAML list, or undocumented `precompileModules`",
+      "fix": "Run `hex-dev-full/scripts/release/check_released_manifest.py`: block retired keys and `UNPUBLISHED_TREES`, derive `precompile_modules` from `lakefile.lean`, and require `@[extern]` or `reports/` measurement + SPEC citation",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Release mirror leaks unpublished files, drifts on YAML `precompile_modules`, or ships unjustified `precompileModules`",
+        "Root Cause": "Retired dev-instrument keys, widened `keep_paths`, duplicated YAML list, or undocumented `precompileModules`",
+        "Remediating Fix": "Run `hex-dev-full/scripts/release/check_released_manifest.py`: block retired keys and `UNPUBLISHED_TREES`, derive `precompile_modules` from `lakefile.lean`, and require `@[extern]` or `reports/` measurement + SPEC citation"
+      }
+    },
+    {
       "handbook": "lean-computational-reflection-handbook",
       "error_pattern": "`maximum recursion depth exceeded during rfl`",
       "cause": "Reified AST contains unreduced non-constructor redexes",
@@ -5643,6 +5722,28 @@
         "Symptom / Elaborator Error / Bottleneck": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
         "Root Cause in `type_checker.cpp` / Lowering": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
         "Remediating Kernel Law(s) & Fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "Valgrind DHAT heap mode reports zero or severely undercounts Lean 4 allocations (or recurses in wrapper)",
+      "cause": "Statically linked `mimalloc` and `lean_alloc_small_object_core` bypass `malloc`/`free` interception; unguarded nested allocator calls double-count or infinite-recurse",
+      "fix": "Use `LD_PRELOAD` + `valgrind --tool=dhat --mode=ad-hoc` wrapping Lean/mimalloc/GMP alloc entry points with a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "Valgrind DHAT heap mode reports zero or severely undercounts Lean 4 allocations (or recurses in wrapper)",
+        "Root Cause in `type_checker.cpp` / Lowering": "Statically linked `mimalloc` and `lean_alloc_small_object_core` bypass `malloc`/`free` interception; unguarded nested allocator calls double-count or infinite-recurse",
+        "Remediating Kernel Law(s) & Fix": "Use `LD_PRELOAD` + `valgrind --tool=dhat --mode=ad-hoc` wrapping Lean/mimalloc/GMP alloc entry points with a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "`perf record` samples drift from benchmark region timestamps, capture dirty/contended runs, or bloat repo with raw `perf.data`",
+      "cause": "Wall-clock vs monotonic clock mismatch, missing clean-tree/CPU-lease checks, or committing raw binary traces",
+      "fix": "Use `hex-dev-full/scripts/profile/readiness_capture.py`: enforce clean `git status --porcelain`, acquire CPU lease, record `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, run `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries + SHA-256 provenance manifest",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "`perf record` samples drift from benchmark region timestamps, capture dirty/contended runs, or bloat repo with raw `perf.data`",
+        "Root Cause in `type_checker.cpp` / Lowering": "Wall-clock vs monotonic clock mismatch, missing clean-tree/CPU-lease checks, or committing raw binary traces",
+        "Remediating Kernel Law(s) & Fix": "Use `hex-dev-full/scripts/profile/readiness_capture.py`: enforce clean `git status --porcelain`, acquire CPU lease, record `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, run `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries + SHA-256 provenance manifest"
       }
     },
     {
@@ -8187,9 +8288,9 @@
     "lean-build-handbook": {
       "file": "references/handbooks/lean-build-handbook.md",
       "skill_ref": "skills/lean-build/SKILL.md",
-      "goal_shape_count": 5,
-      "intent_count": 5,
-      "error_count": 5,
+      "goal_shape_count": 6,
+      "intent_count": 6,
+      "error_count": 6,
       "goal_shape_templates": [
         {
           "handbook": "lean-build-handbook",
@@ -8244,6 +8345,17 @@
             "Goal / Term Shape": "CI Mathlib cache step after `lake exe cache get`",
             "Primary Tactic / Pattern": "Cache-floor gate (`check_no_mathlib_rebuild.sh`)",
             "Canonical Recipe / Notes": "Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000`"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "goal_shape": "Publish-out mirror manifest & `precompileModules` audit",
+          "route_or_concordance": "Manifest integrity gate (`check_released_manifest.py`)",
+          "template": "Reject retired dev-instrument keys and `keep_paths` in `UNPUBLISHED_TREES`; derive `precompile_modules` from `lakefile.lean`; require `@[extern]` or `reports/` measurement + SPEC citation",
+          "columns": {
+            "Goal / Term Shape": "Publish-out mirror manifest & `precompileModules` audit",
+            "Primary Tactic / Pattern": "Manifest integrity gate (`check_released_manifest.py`)",
+            "Canonical Recipe / Notes": "Reject retired dev-instrument keys and `keep_paths` in `UNPUBLISHED_TREES`; derive `precompile_modules` from `lakefile.lean`; require `@[extern]` or `reports/` measurement + SPEC citation"
           }
         }
       ],
@@ -8302,6 +8414,17 @@
             "Recommended Tool / Idiom": "`check_no_mathlib_rebuild.sh` after `lake exe cache get`",
             "Actionable Recipe": "Exit `1` if `*/Mathlib/*.olean` count `< 4000` (vs ~6000 at v4.30); dump sample paths & `.lake` `build` dirs"
           }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "intent": "Prevent unpublished leaks or unjustified `precompileModules` in release mirrors",
+          "tactic_or_idiom": "`check_released_manifest.py` against `lakefile.lean`",
+          "notes": "Reject retired dev-instrument keys and `keep_paths` widening into `UNPUBLISHED_TREES`, derive `precompile_modules` instead of duplicating in YAML, and demand `@[extern]` or `reports/` + SPEC citation",
+          "columns": {
+            "User / Engineer Intent": "Prevent unpublished leaks or unjustified `precompileModules` in release mirrors",
+            "Recommended Tool / Idiom": "`check_released_manifest.py` against `lakefile.lean`",
+            "Actionable Recipe": "Reject retired dev-instrument keys and `keep_paths` widening into `UNPUBLISHED_TREES`, derive `precompile_modules` instead of duplicating in YAML, and demand `@[extern]` or `reports/` + SPEC citation"
+          }
         }
       ],
       "error_to_fix": [
@@ -8358,6 +8481,17 @@
             "Symptom / Error / Bottleneck": "CI silently rebuilds Mathlib from source (24-hour queue)",
             "Root Cause": "`lake exe cache get` left `.lake/` empty or partially populated",
             "Remediating Fix": "Gate with `check_no_mathlib_rebuild.sh`: fail closed when `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` count `< 4000`"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "error_pattern": "Release mirror leaks unpublished files, drifts on YAML `precompile_modules`, or ships unjustified `precompileModules`",
+          "cause": "Retired dev-instrument keys, widened `keep_paths`, duplicated YAML list, or undocumented `precompileModules`",
+          "fix": "Run `hex-dev-full/scripts/release/check_released_manifest.py`: block retired keys and `UNPUBLISHED_TREES`, derive `precompile_modules` from `lakefile.lean`, and require `@[extern]` or `reports/` measurement + SPEC citation",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Release mirror leaks unpublished files, drifts on YAML `precompile_modules`, or ships unjustified `precompileModules`",
+            "Root Cause": "Retired dev-instrument keys, widened `keep_paths`, duplicated YAML list, or undocumented `precompileModules`",
+            "Remediating Fix": "Run `hex-dev-full/scripts/release/check_released_manifest.py`: block retired keys and `UNPUBLISHED_TREES`, derive `precompile_modules` from `lakefile.lean`, and require `@[extern]` or `reports/` measurement + SPEC citation"
           }
         }
       ]
@@ -9226,9 +9360,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 31,
-      "intent_count": 21,
-      "error_count": 20,
+      "goal_shape_count": 33,
+      "intent_count": 23,
+      "error_count": 22,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -9601,6 +9735,30 @@
             "Recommended AltProof Route": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
             "Canonical Kernel Pattern / Tactic": "Default proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); scatter candidate inverse and verify both inverse identities in `O(n)` via `@[csimp]`, proving exact match on both accept and reject (no `% n` coercion)"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Operation-scoped allocation profiling of Lean 4 `mimalloc` / GMP fast paths",
+          "route_or_concordance": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)",
+          "template": "`proof-carrying-codegen`",
+          "columns": {
+            "Goal / Term Shape": "Operation-scoped allocation profiling of Lean 4 `mimalloc` / GMP fast paths",
+            "Primary Kernel Law(s)": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)",
+            "Recommended AltProof Route": "`proof-carrying-codegen`",
+            "Canonical Kernel Pattern / Tactic": "Run `valgrind --tool=dhat --mode=ad-hoc` with `LD_PRELOAD` wrapping Lean/mimalloc/GMP allocators (`lean_alloc_small_object_core`), thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Reproducible timed-region `perf` capture on a Lean benchmark",
+          "route_or_concordance": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+          "template": "`kernel-friendly-term-design`",
+          "columns": {
+            "Goal / Term Shape": "Reproducible timed-region `perf` capture on a Lean benchmark",
+            "Primary Kernel Law(s)": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+            "Recommended AltProof Route": "`kernel-friendly-term-design`",
+            "Canonical Kernel Pattern / Tactic": "Require clean `git status --porcelain`, acquire CPU lease, record `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, pair `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, commit only summaries + SHA-256 provenance manifest"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -9834,6 +9992,28 @@
             "Target Kernel Law(s)": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
             "Actionable Transformation Recipe": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Count exact allocations inside one Lean 4 operation (including `mimalloc` & GMP)\"",
+          "tactic_or_idiom": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`sign_det_allocations.c`, `graphiso_dhat.c`)",
+          "notes": "Intercept Lean/mimalloc/GMP alloc entry points via `LD_PRELOAD` under `valgrind --tool=dhat --mode=ad-hoc` using a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test fixture",
+          "columns": {
+            "User / Engineer Intent": "\"Count exact allocations inside one Lean 4 operation (including `mimalloc` & GMP)\"",
+            "Target Kernel Law(s)": "Valgrind DHAT ad-hoc `LD_PRELOAD` interception (`sign_det_allocations.c`, `graphiso_dhat.c`)",
+            "Actionable Transformation Recipe": "Intercept Lean/mimalloc/GMP alloc entry points via `LD_PRELOAD` under `valgrind --tool=dhat --mode=ad-hoc` using a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test fixture"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Correlate `perf record` samples cleanly with benchmark timed regions and preserve provenance\"",
+          "tactic_or_idiom": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+          "notes": "Enforce clean `git status --porcelain`, acquire CPU lease, store `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, pair `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries plus SHA-256 manifest",
+          "columns": {
+            "User / Engineer Intent": "\"Correlate `perf record` samples cleanly with benchmark timed regions and preserve provenance\"",
+            "Target Kernel Law(s)": "Clean-checkout timed-region capture (`hex-dev-full/scripts/profile/readiness_capture.py`)",
+            "Actionable Transformation Recipe": "Enforce clean `git status --porcelain`, acquire CPU lease, store `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, pair `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries plus SHA-256 manifest"
+          }
         }
       ],
       "error_to_fix": [
@@ -10055,6 +10235,28 @@
             "Symptom / Elaborator Error / Bottleneck": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
             "Root Cause in `type_checker.cpp` / Lowering": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
             "Remediating Kernel Law(s) & Fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "Valgrind DHAT heap mode reports zero or severely undercounts Lean 4 allocations (or recurses in wrapper)",
+          "cause": "Statically linked `mimalloc` and `lean_alloc_small_object_core` bypass `malloc`/`free` interception; unguarded nested allocator calls double-count or infinite-recurse",
+          "fix": "Use `LD_PRELOAD` + `valgrind --tool=dhat --mode=ad-hoc` wrapping Lean/mimalloc/GMP alloc entry points with a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "Valgrind DHAT heap mode reports zero or severely undercounts Lean 4 allocations (or recurses in wrapper)",
+            "Root Cause in `type_checker.cpp` / Lowering": "Statically linked `mimalloc` and `lean_alloc_small_object_core` bypass `malloc`/`free` interception; unguarded nested allocator calls double-count or infinite-recurse",
+            "Remediating Kernel Law(s) & Fix": "Use `LD_PRELOAD` + `valgrind --tool=dhat --mode=ad-hoc` wrapping Lean/mimalloc/GMP alloc entry points with a thread-local `depth` guard, entry/exit `active` callback scoping, and `-DSIGN_DET_CHECK` self-test (`hex-dev-full/scripts/bench/sign_det_allocations.c`, `graphiso_dhat.c`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "`perf record` samples drift from benchmark region timestamps, capture dirty/contended runs, or bloat repo with raw `perf.data`",
+          "cause": "Wall-clock vs monotonic clock mismatch, missing clean-tree/CPU-lease checks, or committing raw binary traces",
+          "fix": "Use `hex-dev-full/scripts/profile/readiness_capture.py`: enforce clean `git status --porcelain`, acquire CPU lease, record `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, run `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries + SHA-256 provenance manifest",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "`perf record` samples drift from benchmark region timestamps, capture dirty/contended runs, or bloat repo with raw `perf.data`",
+            "Root Cause in `type_checker.cpp` / Lowering": "Wall-clock vs monotonic clock mismatch, missing clean-tree/CPU-lease checks, or committing raw binary traces",
+            "Remediating Kernel Law(s) & Fix": "Use `hex-dev-full/scripts/profile/readiness_capture.py`: enforce clean `git status --porcelain`, acquire CPU lease, record `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor, run `perf record --clockid mono` with `LEAN_BENCH_TIMED_REGIONS_SIDECAR`, and commit only summaries + SHA-256 provenance manifest"
           }
         }
       ]

@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-upstream-pr
   - skill:lean-proof
 metadata:
-  version: 0.5.2
+  version: 0.5.3
   source_spec: skills/lean-build/SKILL.md
   last_reviewed: '2026-12-26'
 ---
@@ -58,6 +58,10 @@ metadata:
 - **Mathlib `.olean` cache-floor gate (`check_no_mathlib_rebuild.sh`)**: immediately after `lake exe cache get`,
   count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` (capped at `10000`) and fail closed if `< 4000`
   (vs ~6000 at Mathlib v4.30) to prevent silent 24-hour Mathlib rebuilds in CI. See handbook for diagnostic dumps.
+- **Publish-out mirror manifest integrity & `precompileModules` justification gate (`hex-dev-full/scripts/release/check_released_manifest.py`)**:
+  reject retired dev-instrument keys and `keep_paths` widening into `UNPUBLISHED_TREES`, derive `precompile_modules` from
+  `lakefile.lean` (never duplicate in YAML), and require `@[extern]` or a `reports/` measurement + SPEC citation for
+  every published `precompileModules`. See handbook for details.
 
 ## Handoffs
 - **Predecessors / successors**: inbound from `@lean-setup` or `@lean-proof`; outbound to `@lean-proof`, `@lean-mwe`, `@lean-bisect`, or `@lean-upstream-pr`.
