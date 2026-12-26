@@ -21,7 +21,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.13.8
+  version: 0.13.9
   source_spec: KERNEL-LAW-01..48, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02, Hex
   last_reviewed: '2026-12-26'
 ---
@@ -72,6 +72,14 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
 4. **Proof-Size & 3-Axiom Gate** -- Strip `omega`/`grind`/`match_1_*` to `Spec` floor (`-37`); diff `sub.ndjson` vs
    `spec.ndjson` (`-38`), and cut shared topology closures across all proof files (`-43`). Close via `kernel_decide`
    (`rfl | decide +kernel | omega`), set `profile = "kernel"`, verify `real - twinlit` (`instructions:u`).
+5. **Allocation & Profile Capture** -- Ordinary DHAT heap mode misses Lean 4's statically linked `mimalloc` and
+   small-object fast path (`lean_alloc_small_object_core`); use `LD_PRELOAD` + `valgrind --tool=dhat --mode=ad-hoc`
+   wrapping Lean/mimalloc/GMP allocation entry points with a thread-local `depth` guard, entry/exit `active` callback
+   scoping, and a `-DSIGN_DET_CHECK` self-test fixture (`hex-dev-full/scripts/bench/sign_det_allocations.c`,
+   `graphiso_dhat.c`). For clean-checkout timed-region profiling (`hex-dev-full/scripts/profile/readiness_capture.py`),
+   enforce clean `git status --porcelain`, acquire a CPU lease, record a `(wall_ns_at_spawn, mono_ns_at_spawn)` anchor,
+   pair `perf record --clockid mono` with a timed-region sidecar (`LEAN_BENCH_TIMED_REGIONS_SIDECAR`), and commit only
+   summaries + a SHA-256 provenance manifest.
 
 ## Recovery & STOP
 - Revert `let`-sharing (`-01B`), Kronecker blowup, or unrolling regressing full-pipeline `real - twinlit`.
