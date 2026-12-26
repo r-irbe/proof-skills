@@ -23,9 +23,9 @@ handoffs:
   - skill:lean-verification-gate
   - skill:lean-mwe
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   source_spec: skills/lean-core-only/SKILL.md (this file)
-  last_reviewed: '2026-10-16'
+  last_reviewed: '2026-12-26'
 ---
 
 # lean-core-only
@@ -50,6 +50,12 @@ metadata:
 3. **Execute** [execute] -- one tactic at a time, checking the goal out of band
    (G-5) instead of editing probes into the artifact.
 4. **Validate** [validate] -- `lake build` at DEFAULT limits (no local
+## Import-graph isolation gate
+- **Transitive Import-Graph Isolation Gate (`hex-dev-full/scripts/ci/check_benches_mathlib_free.py`)** -- Parse
+  `lakefile.lean` `lean_exe *_bench` roots (`srcDir`, escaped `«...»` identifiers, `public`/`private`/`meta`
+  imports) and forbid transitive `Mathlib.*` reachability, printing the exact import chain on failure; allow
+  narrow build-only `proof_probes` under `mathlib: true` libraries while forbidding `LeanBench`, benchmark
+  registration, `main`, and `lean_exe` roots.
 ## Recovery & STOP
 - **Environment** -- `unknown module prefix` while the build is green: STOP,
   re-run through `lake env lean` from the project root (G-1) before diagnosing

@@ -24,6 +24,8 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Lean source with `s!"...{...}..."`, `r#"..."#`, or `'\"'` | Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`) | Scan `!"..."` spans before masking; catch `admitGoal`, `constant\b(?!\s*:)`, `(?<!\.)\bstop\b(?!\s*:=)` |
 | Compiled Lean verification / bench executables in CI | `check_bench_verify_budget.sh` (subshell panic guard + direct binary) | `LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1` |
 | `@[csimp]`-accelerated entry points after `lake build` | Post-build C-IR audit (`check_rank_compiler.py`) | Scan `.lake/build/ir/*.c` `LEAN_EXPORT` caller bodies; assert `ref_calls == 0` and `impl_calls >= min_impl_calls` |
+| Added/changed `setup_benchmark` since `merge-base` | Diff-scoped cost-model lint (`check_phase4.py`) | Require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree); skip `-` lines after `+++ b/` |
+| `setup_fixed_benchmark` wrapping persistent comparator calls | Transitive warmup lint (`check_persistent_flint_warmup.py`) | Trace `def`/`abbrev` callers of `Flint.runOp`, `requestNtlLineWithRetry`, `carrierLine`, `rankRequest`; enforce `warmupFirstIter := true` |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -38,6 +40,8 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Prevent admission bypass in interpolated strings or lexer drift | `code_only` + `ADMISSION` (`check_named_admissions.py`) | Track `{...}`/nested strings in `!"..."` before masking (`(?i)sorry|admit|\bstop\b|\baxiom\b`); mask `r#"..."#` & `'\"'`; scan `admitGoal`, `constant`, `stop` |
 | Fail on runtime `panic!` fallback & bound CI smoke wallclock | `check_bench_verify_budget.sh` | Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout) |
 | Audit that `@[csimp]` replacements survive into compiled C IR | `check_rank_compiler.py` (`hex-dev-full/scripts/ci/check_rank_compiler.py`) | After `lake build`, slice `.lake/build/ir/*.c` `LEAN_EXPORT` caller bodies to next `\nLEAN_EXPORT `; assert `ref_calls == 0`, `impl_calls >= min_impl_calls`, and fail if caller missing |
+| Enforce complexity derivations on changed benchmarks | `hex-dev-full/scripts/check_phase4.py` | Diff against `merge-base` (`--all` for full scan); skip all `-` lines after `+++ b/` so deleted `--- ...` comments never shift line counts |
+| Prevent wrapper adapters from skewing persistent comparator timings | `hex-dev-full/scripts/check_persistent_flint_warmup.py` | Walk transitive `def`/`abbrev` edges to `setup_fixed_benchmark` and require `warmupFirstIter := true` |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -53,3 +57,5 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Admission hidden in `s!"...{sorry}..."` or scanner misses `admitGoal`/`constant`/`stop` | Naive quote masking erased interpolated terms or desynced on `r#"..."#`/`'\"'` | Scan `!"..."` spans with `interpolation_end` before masking; handle `r#"..."#` & `'\"'`; extend `ADMISSION` (`check_named_admissions.py`) |
 | `verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout | Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks | Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout) |
 | Compiled entry point calls slow reference reducer despite umbrella import of `Impl` | Silent `@[csimp]` visibility drop leaves reference call in `.lake/build/ir/*.c`; source import checks miss it | Run post-build C-IR audit (`check_rank_compiler.py`) asserting `ref_calls == 0` and `impl_calls >= min_impl_calls` inside `LEAN_EXPORT` caller bodies; fail on missing caller def |
+| `check_phase4.py` flags wrong line or misses undocumented `setup_benchmark` | Deleted Lean comment (`--- ...`) in `git diff --unified=0` parsed as header, shifting line numbers | Skip all `-` lines unconditionally after `+++ b/` and require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree) |
+| Timed batch absorbs persistent FLINT/NTL startup latency | Adapter wrapper hid comparator call from direct-site lint; `warmupFirstIter := true` omitted | Run transitive `def`/`abbrev` warmup lint (`check_persistent_flint_warmup.py`) from driver calls to `setup_fixed_benchmark` |
