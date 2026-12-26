@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 201,
-    "intent_phrasebook": 179,
-    "error_to_fix": 162,
-    "total_rows": 542
+    "goal_shape_templates": 203,
+    "intent_phrasebook": 182,
+    "error_to_fix": 165,
+    "total_rows": 550
   },
   "goal_shape_templates": [
     {
@@ -1554,6 +1554,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "goal_shape": "Extensible multi-handler tactic (`kw`)",
+      "route_or_concordance": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+      "template": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`",
+      "columns": {
+        "Goal Shape": "Extensible multi-handler tactic (`kw`)",
+        "First-Choice Tactic": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+        "Fallback Tactic": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "goal_shape": "Proof `> 50 LOC` with repeated sub-block",
       "route_or_concordance": "`CUT` -> private/module helper lemma",
@@ -1881,6 +1892,17 @@
         "Goal / Term Shape": "Computable algorithm + algebraic theory",
         "Primary Tactic / Pattern": "Abstraction-Concrete Duality spec",
         "Canonical Recipe / Notes": "State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]`"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Total wrapper over partial `helperOpt?`",
+      "route_or_concordance": "Hex Fallback Discipline",
+      "template": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`",
+      "columns": {
+        "Goal / Term Shape": "Total wrapper over partial `helperOpt?`",
+        "Primary Tactic / Pattern": "Hex Fallback Discipline",
+        "Canonical Recipe / Notes": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`"
       }
     },
     {
@@ -3580,6 +3602,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "intent": "Register extensible tactic handler safely",
+      "tactic_or_idiom": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+      "notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse",
+      "columns": {
+        "Proving Intent": "Register extensible tactic handler safely",
+        "Canonical Action (`lean-lsp` + Lean 4)": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+        "Notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "intent": "Slim a long proof corpus without regressions",
       "tactic_or_idiom": "`scripts/lean/proof_quality.py` + `CUT / CONSIDERED-NEGATIVE / DEFER`",
@@ -3874,6 +3907,28 @@
         "User / Engineer Intent": "Avoid over-concrete fixed-arity signatures",
         "Recommended Tool / Idiom": "Collection/index abstraction (`List `, `Fin n -> `)",
         "Actionable Recipe": "Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern)"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Eliminate silent `Option` fallbacks in specs/defs",
+      "tactic_or_idiom": "Hex Fallback Discipline",
+      "notes": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites",
+      "columns": {
+        "User / Engineer Intent": "Eliminate silent `Option` fallbacks in specs/defs",
+        "Recommended Tool / Idiom": "Hex Fallback Discipline",
+        "Actionable Recipe": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Scaffold unfinished work without corrupting benchmarks",
+      "tactic_or_idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+      "notes": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s",
+      "columns": {
+        "User / Engineer Intent": "Scaffold unfinished work without corrupting benchmarks",
+        "Recommended Tool / Idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+        "Actionable Recipe": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s"
       }
     },
     {
@@ -4938,11 +4993,11 @@
       "handbook": "lean-kernel-optimization-handbook",
       "error_pattern": "`Matrix.modifyEntries` copies whole matrix on every row addition",
       "cause": "Source row borrow keeps backing buffer refcount `> 1`",
-      "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)",
+      "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)",
       "columns": {
         "Symptom / Elaborator Error / Bottleneck": "`Matrix.modifyEntries` copies whole matrix on every row addition",
         "Root Cause in `type_checker.cpp` / Lowering": "Source row borrow keeps backing buffer refcount `> 1`",
-        "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)"
+        "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)"
       }
     },
     {
@@ -5375,6 +5430,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+      "cause": "P2",
+      "fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)",
+      "columns": {
+        "Compiler / LSP Error": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+        "Priority": "P2",
+        "Deterministic Fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "error_pattern": "Extracted helper requires 9+ awkward context variables",
       "cause": "Cut boundary sliced mid-tactic state",
@@ -5680,6 +5746,28 @@
         "Symptom / Error / Bottleneck": "Downstream callers cannot compose concrete bit-packed signature",
         "Root Cause": "Representation leaked into `Prop` spec",
         "Remediating Fix": "Factor abstract algebraic interface and push bit-packing behind `@[csimp]`"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Unclassified `none => fallback` masks invariant violations",
+      "cause": "Silent total wrapper over `Option`",
+      "fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Unclassified `none => fallback` masks invariant violations",
+        "Root Cause": "Silent total wrapper over `Option`",
+        "Remediating Fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Benchmark regression or weakened gate during incremental phase",
+      "cause": "Wrong-complexity placeholder `def` committed",
+      "fix": "Roll back phase per Principle 7 instead of weakening benchmarks",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Benchmark regression or weakened gate during incremental phase",
+        "Root Cause": "Wrong-complexity placeholder `def` committed",
+        "Remediating Fix": "Roll back phase per Principle 7 instead of weakening benchmarks"
       }
     },
     {
@@ -8804,11 +8892,11 @@
           "handbook": "lean-kernel-optimization-handbook",
           "error_pattern": "`Matrix.modifyEntries` copies whole matrix on every row addition",
           "cause": "Source row borrow keeps backing buffer refcount `> 1`",
-          "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)",
+          "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)",
           "columns": {
             "Symptom / Elaborator Error / Bottleneck": "`Matrix.modifyEntries` copies whole matrix on every row addition",
             "Root Cause in `type_checker.cpp` / Lowering": "Source row borrow keeps backing buffer refcount `> 1`",
-            "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)"
+            "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)"
           }
         },
         {
@@ -10132,9 +10220,9 @@
     "lean-proof-handbook": {
       "file": "references/handbooks/lean-proof-handbook.md",
       "skill_ref": "skills/lean-proof/SKILL.md",
-      "goal_shape_count": 7,
-      "intent_count": 7,
-      "error_count": 9,
+      "goal_shape_count": 8,
+      "intent_count": 8,
+      "error_count": 10,
       "goal_shape_templates": [
         {
           "handbook": "lean-proof-handbook",
@@ -10211,6 +10299,17 @@
             "Goal Shape": "Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`)",
             "First-Choice Tactic": "`apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`",
             "Fallback Tactic": "`omega` (after `toNat_*` reduction)"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "goal_shape": "Extensible multi-handler tactic (`kw`)",
+          "route_or_concordance": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+          "template": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`",
+          "columns": {
+            "Goal Shape": "Extensible multi-handler tactic (`kw`)",
+            "First-Choice Tactic": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+            "Fallback Tactic": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`"
           }
         }
       ],
@@ -10290,6 +10389,17 @@
             "Proving Intent": "Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path",
             "Canonical Action (`lean-lsp` + Lean 4)": "General explicit-zero-hyp lemma or `have h := ...` with goal instances",
             "Notes": "`*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "intent": "Register extensible tactic handler safely",
+          "tactic_or_idiom": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+          "notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse",
+          "columns": {
+            "Proving Intent": "Register extensible tactic handler safely",
+            "Canonical Action (`lean-lsp` + Lean 4)": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+            "Notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse"
           }
         }
       ],
@@ -10391,6 +10501,17 @@
             "Compiler / LSP Error": "`grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused",
             "Priority": "P3",
             "Deterministic Fix": "Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have`"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+          "cause": "P2",
+          "fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)",
+          "columns": {
+            "Compiler / LSP Error": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+            "Priority": "P2",
+            "Deterministic Fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)"
           }
         }
       ]
@@ -11349,9 +11470,9 @@
     "lean-specification-handbook": {
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
-      "goal_shape_count": 3,
-      "intent_count": 3,
-      "error_count": 2,
+      "goal_shape_count": 4,
+      "intent_count": 5,
+      "error_count": 4,
       "goal_shape_templates": [
         {
           "handbook": "lean-specification-handbook",
@@ -11384,6 +11505,17 @@
             "Goal / Term Shape": "Computable algorithm + algebraic theory",
             "Primary Tactic / Pattern": "Abstraction-Concrete Duality spec",
             "Canonical Recipe / Notes": "State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Total wrapper over partial `helperOpt?`",
+          "route_or_concordance": "Hex Fallback Discipline",
+          "template": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`",
+          "columns": {
+            "Goal / Term Shape": "Total wrapper over partial `helperOpt?`",
+            "Primary Tactic / Pattern": "Hex Fallback Discipline",
+            "Canonical Recipe / Notes": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`"
           }
         }
       ],
@@ -11420,6 +11552,28 @@
             "Recommended Tool / Idiom": "Collection/index abstraction (`List `, `Fin n -> `)",
             "Actionable Recipe": "Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern)"
           }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Eliminate silent `Option` fallbacks in specs/defs",
+          "tactic_or_idiom": "Hex Fallback Discipline",
+          "notes": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites",
+          "columns": {
+            "User / Engineer Intent": "Eliminate silent `Option` fallbacks in specs/defs",
+            "Recommended Tool / Idiom": "Hex Fallback Discipline",
+            "Actionable Recipe": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Scaffold unfinished work without corrupting benchmarks",
+          "tactic_or_idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+          "notes": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s",
+          "columns": {
+            "User / Engineer Intent": "Scaffold unfinished work without corrupting benchmarks",
+            "Recommended Tool / Idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+            "Actionable Recipe": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s"
+          }
         }
       ],
       "error_to_fix": [
@@ -11443,6 +11597,28 @@
             "Symptom / Error / Bottleneck": "Downstream callers cannot compose concrete bit-packed signature",
             "Root Cause": "Representation leaked into `Prop` spec",
             "Remediating Fix": "Factor abstract algebraic interface and push bit-packing behind `@[csimp]`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Unclassified `none => fallback` masks invariant violations",
+          "cause": "Silent total wrapper over `Option`",
+          "fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Unclassified `none => fallback` masks invariant violations",
+            "Root Cause": "Silent total wrapper over `Option`",
+            "Remediating Fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Benchmark regression or weakened gate during incremental phase",
+          "cause": "Wrong-complexity placeholder `def` committed",
+          "fix": "Roll back phase per Principle 7 instead of weakening benchmarks",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Benchmark regression or weakened gate during incremental phase",
+            "Root Cause": "Wrong-complexity placeholder `def` committed",
+            "Remediating Fix": "Roll back phase per Principle 7 instead of weakening benchmarks"
           }
         }
       ]

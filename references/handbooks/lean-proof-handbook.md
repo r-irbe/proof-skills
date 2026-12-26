@@ -134,6 +134,19 @@ Empirical rules from `hex-dev-full/.claude/skills/hex-lean-mathlib-boundary/SKIL
   to match canonical `NatCast`/`Mul` goal terms ("unused" / "did not find pattern"). Use the general lemma with an explicit zero hypothesis (e.g.,
   `coeff_derivative f n (Lean.Grind.Semiring.mul_zero _)`) or bind a defeq `have` stated with the goal's instances before rewriting.
 
+## Hex Extensible Tactic Dispatch
+
+When authoring extensible, multi-backend tactics (where domain packages register specialized closers under a shared tactic keyword):
+
+1. **Non-reserved keyword atom.** Declare tactic syntax using `syntax &"kw" : tactic` rather than a bare reserved string token so identifiers named `kw` remain usable in user code and downstream modules.
+2. **`@[no_fallback]` handler trap + reverse-registration catch-all.** Mark internal/trap handlers with `@[no_fallback]` so dispatch errors surface cleanly instead of silently looping or shadowing. Resolve registered handlers in reverse registration order (most recently registered handler runs first) with a single explicit catch-all at the base of the dispatch stack.
+3. **4-way outcome protocol.** Distinguish handler outcomes explicitly rather than collapsing them to `Bool` or untyped exceptions:
+   - `notApplicable` -- goal shape is outside this handler's domain; continue dispatch to the next handler.
+   - `declined` -- goal is in domain, but heuristic/budget/precondition declined to handle it; continue dispatch (preserving decline reason).
+   - `success` -- handler produced a verified proof closing the goal; stop dispatch.
+   - `failure` -- handler committed to the goal and hit a genuine proof/verification error; surface the diagnostic instead of swallowing it silently.
+4. **Per-call `optConfig`.** Accept an optional configuration block per invocation (`optConfig`) so callers can override timeouts, budgets, or backend flags locally without mutating global options.
+5. **Synchronous `addClosedProof` via `mkAuxLemma`.** Materialize emitted proofs synchronously through `addClosedProof` using `mkAuxLemma` with async elaboration disabled (`Elab.async` off) and lemma reuse disabled (no cache/reuse across distinct proof obligations) so kernel checking runs deterministically before the tactic returns `success`.
 
 ## See also
 
@@ -161,6 +174,7 @@ Empirical rules from `hex-dev-full/.claude/skills/hex-lean-mathlib-boundary/SKIL
 | Strict / weak sign bound `0 ≤ e` or `0 < e` | `positivity` | `linarith` |
 | Quantified / inductive data structure goal | `induction x with ...` | `fun_induction f x` |
 | Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`) | `apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide` | `omega` (after `toNat_*` reduction) |
+| Extensible multi-handler tactic (`kw`) | `syntax &"kw" : tactic` + 4-way outcome dispatch | Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig` |
 
 ## Intent-to-Tactic Phrasebook (phrasebook)
 
@@ -173,6 +187,7 @@ Empirical rules from `hex-dev-full/.claude/skills/hex-lean-mathlib-boundary/SKIL
 | Discharge routine propositional + simp subgoal | `aesop` or `grind` | Prefer explicit `simp only` when fast |
 | Promote `@[simp]` lemma to `@[simp, grind =]` safely | Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params | Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only |
 | Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path | General explicit-zero-hyp lemma or `have h := ...` with goal instances | `*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms |
+| Register extensible tactic handler safely | `@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof` | Emit via `mkAuxLemma` synchronously with async off and no reuse |
 
 ## Error-to-Fix Table (errors)
 
@@ -187,3 +202,4 @@ Empirical rules from `hex-dev-full/.claude/skills/hex-lean-mathlib-boundary/SKIL
 | `invalid E-matching equality theorem, conclusion must be an equality` | P2 | Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed) |
 | `invalid pattern(s) ... theorem parameters cannot be instantiated` | P2 | Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only |
 | `grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused | P3 | Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have` |
+| Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously | P2 | Use non-reserved `syntax &"kw" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse) |
