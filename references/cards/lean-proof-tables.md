@@ -20,6 +20,7 @@ skill_ref: "skills/lean-proof/SKILL.md"
 | Real / rational linear inequality | `linarith` | `nlinarith [sq_nonneg ...]` |
 | Strict / weak sign bound `0 <= e` or `0 < e` | `positivity` | `linarith` |
 | Quantified / inductive data structure goal | `induction x with ...` | `fun_induction f x` |
+| Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`) | `apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide` | `omega` (after `toNat_*` reduction) |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -30,6 +31,8 @@ skill_ref: "skills/lean-proof/SKILL.md"
 | Unpack nested existential & conjunctive hypothesis `h` | `rcases h with x, hx1, hx2` | Or `obtain x, hx := h` |
 | Chain multi-step equality and inequality calculation | `calc a = b := by ... _ <= c := by ...` | Isolates each step's heartbeat budget |
 | Discharge routine propositional + simp subgoal | `aesop` or `grind` | Prefer explicit `simp only` when fast |
+| Promote `@[simp]` lemma to `@[simp, grind =]` safely | Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params | Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only |
+| Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path | General explicit-zero-hyp lemma or `have h := ...` with goal instances | `*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -40,3 +43,7 @@ skill_ref: "skills/lean-proof/SKILL.md"
 | `failed to synthesize instance` | P3 | Check missing `[Fintype]` / `[DecidableEq]` binder or `open Classical in` |
 | `motive is not type correct` | P4 | Generalize index expression `generalize hx : e = x` before `cases`/`induction` |
 | `unsolved goals` | P5 | Inspect remaining subgoals via `lean_goal` and close each branch explicitly |
+| `invalid pattern, (non-forbidden) application expected` + WHNF panic under `@[grind =]` | P2 | LHS head unfolds to `dite` (e.g., `Array.getD`); revert to plain `@[simp]`-only |
+| `invalid E-matching equality theorem, conclusion must be an equality` | P2 | Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed) |
+| `invalid pattern(s) ... theorem parameters cannot be instantiated` | P2 | Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only |
+| `grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused | P3 | Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have` |

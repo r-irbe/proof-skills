@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 193,
-    "intent_phrasebook": 170,
-    "error_to_fix": 151,
-    "total_rows": 514
+    "goal_shape_templates": 201,
+    "intent_phrasebook": 179,
+    "error_to_fix": 162,
+    "total_rows": 542
   },
   "goal_shape_templates": [
     {
@@ -966,6 +966,66 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Kernel dot product of bounded `Nat`/`Int` row & column lists",
+      "route_or_concordance": "`KERNEL-LAW-44` (Kronecker-packed GMP dot)",
+      "template": "`gmp-swar-word-packing` (`HexMatrix.Packed`)",
+      "columns": {
+        "Goal / Term Shape": "Kernel dot product of bounded `Nat`/`Int` row & column lists",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-44` (Kronecker-packed GMP dot)",
+        "Recommended AltProof Route": "`gmp-swar-word-packing` (`HexMatrix.Packed`)",
+        "Canonical Kernel Pattern / Tactic": "Pack length-`r` row as `sum a_k * 2^(W*k)` (`packRow`), reverse-pack column (`packCol`), extract slot `r - 1` via 1 `Nat.mul` + `Nat.shiftRight` + `Nat.land` (4 products for signed `(pos, neg)` split), guarded by `r * k^2 < 2^W` (`allAbsLt`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "`List.brecOn` / `Nat.brecOn` / `List.range` in kernel loop",
+      "route_or_concordance": "`KERNEL-LAW-45` (direct `Nat.rec`/`List.rec` + twins)",
+      "template": "`kernel-friendly-term-design` (`HexBasic.Kernel`)",
+      "columns": {
+        "Goal / Term Shape": "`List.brecOn` / `Nat.brecOn` / `List.range` in kernel loop",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-45` (direct `Nat.rec`/`List.rec` + twins)",
+        "Recommended AltProof Route": "`kernel-friendly-term-design` (`HexBasic.Kernel`)",
+        "Canonical Kernel Pattern / Tactic": "Spell ops as raw `Nat.add`/`Nat.land`/`Nat.beq`/`cond`, drive loops with `Nat.rec` (`iterUp`/`fuelRec`) and `noncomputable List.rec` (`dotNat`) paired with `@[csimp]`/`@[implemented_by]` compiled twins + `scoped simp` proof restoration"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Modular dot product over `p < 2^31` / `p < 2^32`",
+      "route_or_concordance": "`KERNEL-LAW-46` (two-word delayed Barrett)",
+      "template": "`gmp-swar-word-packing` (`HexArith.Barrett.Accumulator`)",
+      "columns": {
+        "Goal / Term Shape": "Modular dot product over `p < 2^31` / `p < 2^32`",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-46` (two-word delayed Barrett)",
+        "Recommended AltProof Route": "`gmp-swar-word-packing` (`HexArith.Barrett.Accumulator`)",
+        "Canonical Kernel Pattern / Tactic": "Use full-range `< 2^64` `barrettReduce`, unboxed scalar `(lo, hi)` accumulator args, branchless carry `hi + (if lo + q < lo then 1 else 0)`, and count-free `delayedDotRun` when `m < barrettWindow` (`2^12`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Small-modulus (`p < 2^31`) matrix elimination buffer",
+      "route_or_concordance": "`KERNEL-LAW-47` (`UInt32` + hoisted `getRow`)",
+      "template": "`kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`)",
+      "columns": {
+        "Goal / Term Shape": "Small-modulus (`p < 2^31`) matrix elimination buffer",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-47` (`UInt32` + hoisted `getRow`)",
+        "Recommended AltProof Route": "`kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`)",
+        "Canonical Kernel Pattern / Tactic": "Store entries as tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]`"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal",
+      "route_or_concordance": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs)",
+      "template": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
+      "columns": {
+        "Goal / Term Shape": "Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal",
+        "Primary Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs)",
+        "Recommended AltProof Route": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
+        "Canonical Kernel Pattern / Tactic": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators), chunk checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "goal_shape": "Concept lattice subsumption `C  D`",
       "route_or_concordance": "`PartialOrder` / `Lattice`",
@@ -1483,6 +1543,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "goal_shape": "Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`)",
+      "route_or_concordance": "`apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`",
+      "template": "`omega` (after `toNat_*` reduction)",
+      "columns": {
+        "Goal Shape": "Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`)",
+        "First-Choice Tactic": "`apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`",
+        "Fallback Tactic": "`omega` (after `toNat_*` reduction)"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "goal_shape": "Proof `> 50 LOC` with repeated sub-block",
       "route_or_concordance": "`CUT` -> private/module helper lemma",
@@ -1964,6 +2035,28 @@
         "Goal / Term Shape": "Standalone paper supplement `.tar.gz`",
         "Primary Tactic / Pattern": "`scripts/lean/cold_kernel_replay.lean`",
         "Canonical Recipe / Notes": "Replay 100% of slice `.olean` constants via `Lean.Kernel.Environment.replay`"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "Kernel-reducible defs under Lean 4 `module` system",
+      "route_or_concordance": "`ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`)",
+      "template": "Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`)",
+      "columns": {
+        "Goal / Term Shape": "Kernel-reducible defs under Lean 4 `module` system",
+        "Primary Tactic / Pattern": "`ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`)",
+        "Canonical Recipe / Notes": "Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`)"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "Certificate-backed tactic emitting quoted proof `Expr`",
+      "route_or_concordance": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
+      "template": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks",
+      "columns": {
+        "Goal / Term Shape": "Certificate-backed tactic emitting quoted proof `Expr`",
+        "Primary Tactic / Pattern": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
+        "Canonical Recipe / Notes": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks"
       }
     },
     {
@@ -2937,6 +3030,61 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Collapse a kernel list dot product to 1 GMP multiply (4 for signed)\"",
+      "tactic_or_idiom": "`KERNEL-LAW-44` (`HexMatrix.Packed`, `HexBareiss.Kernel`)",
+      "notes": "Pack row as `sum a_k * 2^(W*k)` (`packRow`), reverse-pack column (`packCol`), extract slot `r - 1` via `Nat.mul` + `Nat.shiftRight` + `Nat.land`, guarded by `r * k^2 < 2^W` (`allAbsLt` for `(pos, neg)` split)",
+      "columns": {
+        "User / Engineer Intent": "\"Collapse a kernel list dot product to 1 GMP multiply (4 for signed)\"",
+        "Target Kernel Law(s)": "`KERNEL-LAW-44` (`HexMatrix.Packed`, `HexBareiss.Kernel`)",
+        "Actionable Transformation Recipe": "Pack row as `sum a_k * 2^(W*k)` (`packRow`), reverse-pack column (`packCol`), extract slot `r - 1` via `Nat.mul` + `Nat.shiftRight` + `Nat.land`, guarded by `r * k^2 < 2^W` (`allAbsLt` for `(pos, neg)` split)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Avoid `brecOn` `below` tuples while keeping compiled speed\"",
+      "tactic_or_idiom": "`KERNEL-LAW-45` (`HexBasic.Kernel`, `HexMatrix.Packed.dotNat`)",
+      "notes": "Write raw `Nat.add`/`Nat.land`/`Nat.beq`/`cond`, `Nat.rec` `iterUp`/`fuelRec`, and `noncomputable List.rec` paired with `@[csimp]`/`@[implemented_by]` compiled twins + `scoped simp` proof restoration",
+      "columns": {
+        "User / Engineer Intent": "\"Avoid `brecOn` `below` tuples while keeping compiled speed\"",
+        "Target Kernel Law(s)": "`KERNEL-LAW-45` (`HexBasic.Kernel`, `HexMatrix.Packed.dotNat`)",
+        "Actionable Transformation Recipe": "Write raw `Nat.add`/`Nat.land`/`Nat.beq`/`cond`, `Nat.rec` `iterUp`/`fuelRec`, and `noncomputable List.rec` paired with `@[csimp]`/`@[implemented_by]` compiled twins + `scoped simp` proof restoration"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Delay modular reduction inside a `UInt64` dot-product loop\"",
+      "tactic_or_idiom": "`KERNEL-LAW-46` (`HexArith.Barrett.Accumulator`, `HexBerlekamp.DelayedKernel`)",
+      "notes": "Use full-range `< 2^64` `barrettReduce`, pass unboxed `(lo, hi)` scalars with inline carry `hi + (if lo + q < lo then 1 else 0)`, and drop the window counter when `m < barrettWindow` (`2^12`)",
+      "columns": {
+        "User / Engineer Intent": "\"Delay modular reduction inside a `UInt64` dot-product loop\"",
+        "Target Kernel Law(s)": "`KERNEL-LAW-46` (`HexArith.Barrett.Accumulator`, `HexBerlekamp.DelayedKernel`)",
+        "Actionable Transformation Recipe": "Use full-range `< 2^64` `barrettReduce`, pass unboxed `(lo, hi)` scalars with inline carry `hi + (if lo + q < lo then 1 else 0)`, and drop the window counter when `m < barrettWindow` (`2^12`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Avoid boxed residues and matrix copies in small-modulus elimination\"",
+      "tactic_or_idiom": "`KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`)",
+      "notes": "Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]`",
+      "columns": {
+        "User / Engineer Intent": "\"Avoid boxed residues and matrix copies in small-modulus elimination\"",
+        "Target Kernel Law(s)": "`KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`)",
+        "Actionable Transformation Recipe": "Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]`"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth\"",
+      "tactic_or_idiom": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
+      "notes": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`",
+      "columns": {
+        "User / Engineer Intent": "\"Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth\"",
+        "Target Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
+        "Actionable Transformation Recipe": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "intent": "Prove ontology taxonomy is cycle-free",
       "tactic_or_idiom": "Assign integer stratum/depth and close with `omega`",
@@ -3410,6 +3558,28 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "intent": "Promote `@[simp]` lemma to `@[simp, grind =]` safely",
+      "tactic_or_idiom": "Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params",
+      "notes": "Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only",
+      "columns": {
+        "Proving Intent": "Promote `@[simp]` lemma to `@[simp, grind =]` safely",
+        "Canonical Action (`lean-lsp` + Lean 4)": "Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params",
+        "Notes": "Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only"
+      }
+    },
+    {
+      "handbook": "lean-proof-handbook",
+      "intent": "Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path",
+      "tactic_or_idiom": "General explicit-zero-hyp lemma or `have h := ...` with goal instances",
+      "notes": "`*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms",
+      "columns": {
+        "Proving Intent": "Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path",
+        "Canonical Action (`lean-lsp` + Lean 4)": "General explicit-zero-hyp lemma or `have h := ...` with goal instances",
+        "Notes": "`*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "intent": "Slim a long proof corpus without regressions",
       "tactic_or_idiom": "`scripts/lean/proof_quality.py` + `CUT / CONSIDERED-NEGATIVE / DEFER`",
@@ -3825,6 +3995,28 @@
         "User / Engineer Intent": "Gate joint LaTeX paper + Lean supplement",
         "Recommended Tool / Idiom": "`scripts/lean/paper_supplement_audit.py --strict`",
         "Actionable Recipe": "Verify 0 `@[deprecated]` shims, 0 misnomers, `.bib` parity, and `INV-001` Unicode"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Verify `@[expose]` across Lean 4 `module` boundaries",
+      "tactic_or_idiom": "`ModuleBoundaryTests.lean`",
+      "notes": "Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`)",
+      "columns": {
+        "User / Engineer Intent": "Verify `@[expose]` across Lean 4 `module` boundaries",
+        "Recommended Tool / Idiom": "`ModuleBoundaryTests.lean`",
+        "Actionable Recipe": "Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`)"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Audit certificate-tactic output & error budgets",
+      "tactic_or_idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
+      "notes": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan",
+      "columns": {
+        "User / Engineer Intent": "Audit certificate-tactic output & error budgets",
+        "Recommended Tool / Idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
+        "Actionable Recipe": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan"
       }
     },
     {
@@ -4721,6 +4913,61 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "Kernel list dot product builds `below` tuples on every cons step",
+      "cause": "Structural equation compiler elaborates through `List.brecOn`/`Nat.brecOn`",
+      "fix": "Use `noncomputable List.rec` (`dotNat`) or `Nat.rec` (`iterUp`/`fuelRec`) paired with `@[csimp]`/`@[implemented_by]` compiled twins (`KERNEL-LAW-45`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "Kernel list dot product builds `below` tuples on every cons step",
+        "Root Cause in `type_checker.cpp` / Lowering": "Structural equation compiler elaborates through `List.brecOn`/`Nat.brecOn`",
+        "Remediating Kernel Law(s) & Fix": "Use `noncomputable List.rec` (`dotNat`) or `Nat.rec` (`iterUp`/`fuelRec`) paired with `@[csimp]`/`@[implemented_by]` compiled twins (`KERNEL-LAW-45`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "Delayed Barrett loop allocates tuple boxes or calls `UInt64.addCarry` extern",
+      "cause": "Accumulator passed as `UInt64 x UInt64` or via helper extern",
+      "fix": "Unbox `(lo, hi)` scalar arguments, inline carry `hi + (if lo + q < lo then 1 else 0)`, and use count-free `delayedDotRun` when `m < barrettWindow` (`KERNEL-LAW-46`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "Delayed Barrett loop allocates tuple boxes or calls `UInt64.addCarry` extern",
+        "Root Cause in `type_checker.cpp` / Lowering": "Accumulator passed as `UInt64 x UInt64` or via helper extern",
+        "Remediating Kernel Law(s) & Fix": "Unbox `(lo, hi)` scalar arguments, inline carry `hi + (if lo + q < lo then 1 else 0)`, and use count-free `delayedDotRun` when `m < barrettWindow` (`KERNEL-LAW-46`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "`Matrix.modifyEntries` copies whole matrix on every row addition",
+      "cause": "Source row borrow keeps backing buffer refcount `> 1`",
+      "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "`Matrix.modifyEntries` copies whole matrix on every row addition",
+        "Root Cause in `type_checker.cpp` / Lowering": "Source row borrow keeps backing buffer refcount `> 1`",
+        "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "`Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`)",
+      "cause": "Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, `",
+      "fix": "",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "`Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`)",
+        "Root Cause in `type_checker.cpp` / Lowering": "Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, `",
+        "Remediating Kernel Law(s) & Fix": ""
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
+      "cause": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
+      "fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
+        "Root Cause in `type_checker.cpp` / Lowering": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
+        "Remediating Kernel Law(s) & Fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "error_pattern": "Degenerate empty interval breaks Allen transitivity",
       "cause": "Missing `i.lo < i.hi` well-formedness invariant",
@@ -5081,6 +5328,50 @@
         "Compiler / LSP Error": "`unsolved goals`",
         "Priority": "P5",
         "Deterministic Fix": "Inspect remaining subgoals via `lean_goal` and close each branch explicitly"
+      }
+    },
+    {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "`invalid pattern, (non-forbidden) application expected` + WHNF panic under `@[grind =]`",
+      "cause": "P2",
+      "fix": "LHS head unfolds to `dite` (e.g., `Array.getD`); revert to plain `@[simp]`-only",
+      "columns": {
+        "Compiler / LSP Error": "`invalid pattern, (non-forbidden) application expected` + WHNF panic under `@[grind =]`",
+        "Priority": "P2",
+        "Deterministic Fix": "LHS head unfolds to `dite` (e.g., `Array.getD`); revert to plain `@[simp]`-only"
+      }
+    },
+    {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "`invalid E-matching equality theorem, conclusion must be an equality`",
+      "cause": "P2",
+      "fix": "Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed)",
+      "columns": {
+        "Compiler / LSP Error": "`invalid E-matching equality theorem, conclusion must be an equality`",
+        "Priority": "P2",
+        "Deterministic Fix": "Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed)"
+      }
+    },
+    {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "`invalid pattern(s) ... theorem parameters cannot be instantiated`",
+      "cause": "P2",
+      "fix": "Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only",
+      "columns": {
+        "Compiler / LSP Error": "`invalid pattern(s) ... theorem parameters cannot be instantiated`",
+        "Priority": "P2",
+        "Deterministic Fix": "Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only"
+      }
+    },
+    {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "`grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused",
+      "cause": "P3",
+      "fix": "Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have`",
+      "columns": {
+        "Compiler / LSP Error": "`grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused",
+        "Priority": "P3",
+        "Deterministic Fix": "Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have`"
       }
     },
     {
@@ -5521,6 +5812,28 @@
         "Symptom / Error / Bottleneck": "Verdict cites external checker (`nanoda_lib`) that never ran",
         "Root Cause": "Unexecuted boilerplate or wrong-OS binary",
         "Remediating Fix": "Cite only tools physically executed (`Lean.Kernel.Environment.replay`) and quote coverage gaps"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "Same-module `decide +kernel` passes, downstream importer fails",
+      "cause": "Missing `@[expose]` under Lean 4 `module` system",
+      "fix": "Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Same-module `decide +kernel` passes, downstream importer fails",
+        "Root Cause": "Missing `@[expose]` under Lean 4 `module` system",
+        "Remediating Fix": "Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`)"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "Certificate tactic hides bypass, conflates errors, or leaks producer",
+      "cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
+      "fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Certificate tactic hides bypass, conflates errors, or leaks producer",
+        "Root Cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
+        "Remediating Fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers"
       }
     },
     {
@@ -7927,9 +8240,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 19,
-      "intent_count": 9,
-      "error_count": 8,
+      "goal_shape_count": 24,
+      "intent_count": 14,
+      "error_count": 13,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -8158,6 +8471,66 @@
             "Recommended AltProof Route": "`algorithm-class-substitution`",
             "Canonical Kernel Pattern / Tactic": "Split `NatTree` data shards, use 100% GMP-native `Nat` `div`/`mod` (zero `Nat.bitwise`) with `O(1)` `r1`-block skip (`rowWTree`/`blockStartTree` + `checkAllBlocks_ok`), and dispatch `decide +kernel` over balanced binary shard trees under default heartbeats"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Kernel dot product of bounded `Nat`/`Int` row & column lists",
+          "route_or_concordance": "`KERNEL-LAW-44` (Kronecker-packed GMP dot)",
+          "template": "`gmp-swar-word-packing` (`HexMatrix.Packed`)",
+          "columns": {
+            "Goal / Term Shape": "Kernel dot product of bounded `Nat`/`Int` row & column lists",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-44` (Kronecker-packed GMP dot)",
+            "Recommended AltProof Route": "`gmp-swar-word-packing` (`HexMatrix.Packed`)",
+            "Canonical Kernel Pattern / Tactic": "Pack length-`r` row as `sum a_k * 2^(W*k)` (`packRow`), reverse-pack column (`packCol`), extract slot `r - 1` via 1 `Nat.mul` + `Nat.shiftRight` + `Nat.land` (4 products for signed `(pos, neg)` split), guarded by `r * k^2 < 2^W` (`allAbsLt`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "`List.brecOn` / `Nat.brecOn` / `List.range` in kernel loop",
+          "route_or_concordance": "`KERNEL-LAW-45` (direct `Nat.rec`/`List.rec` + twins)",
+          "template": "`kernel-friendly-term-design` (`HexBasic.Kernel`)",
+          "columns": {
+            "Goal / Term Shape": "`List.brecOn` / `Nat.brecOn` / `List.range` in kernel loop",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-45` (direct `Nat.rec`/`List.rec` + twins)",
+            "Recommended AltProof Route": "`kernel-friendly-term-design` (`HexBasic.Kernel`)",
+            "Canonical Kernel Pattern / Tactic": "Spell ops as raw `Nat.add`/`Nat.land`/`Nat.beq`/`cond`, drive loops with `Nat.rec` (`iterUp`/`fuelRec`) and `noncomputable List.rec` (`dotNat`) paired with `@[csimp]`/`@[implemented_by]` compiled twins + `scoped simp` proof restoration"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Modular dot product over `p < 2^31` / `p < 2^32`",
+          "route_or_concordance": "`KERNEL-LAW-46` (two-word delayed Barrett)",
+          "template": "`gmp-swar-word-packing` (`HexArith.Barrett.Accumulator`)",
+          "columns": {
+            "Goal / Term Shape": "Modular dot product over `p < 2^31` / `p < 2^32`",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-46` (two-word delayed Barrett)",
+            "Recommended AltProof Route": "`gmp-swar-word-packing` (`HexArith.Barrett.Accumulator`)",
+            "Canonical Kernel Pattern / Tactic": "Use full-range `< 2^64` `barrettReduce`, unboxed scalar `(lo, hi)` accumulator args, branchless carry `hi + (if lo + q < lo then 1 else 0)`, and count-free `delayedDotRun` when `m < barrettWindow` (`2^12`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Small-modulus (`p < 2^31`) matrix elimination buffer",
+          "route_or_concordance": "`KERNEL-LAW-47` (`UInt32` + hoisted `getRow`)",
+          "template": "`kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`)",
+          "columns": {
+            "Goal / Term Shape": "Small-modulus (`p < 2^31`) matrix elimination buffer",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-47` (`UInt32` + hoisted `getRow`)",
+            "Recommended AltProof Route": "`kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`)",
+            "Canonical Kernel Pattern / Tactic": "Store entries as tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]`"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal",
+          "route_or_concordance": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs)",
+          "template": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
+          "columns": {
+            "Goal / Term Shape": "Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal",
+            "Primary Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs)",
+            "Recommended AltProof Route": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
+            "Canonical Kernel Pattern / Tactic": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators), chunk checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -8259,6 +8632,61 @@
             "Target Kernel Law(s)": "`KERNEL-LAW-29`, `KERNEL-LAW-30`, `KERNEL-LAW-31`",
             "Actionable Transformation Recipe": "Enforce Section 1/2/3 split (`KERNEL-LAW-31`), purge lookup tables/band cutoffs (`KERNEL-LAW-29`/`30`), and replace discovery `grind`/`eqsat` traces with direct `kernel_decide` / `rw` proofs"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Collapse a kernel list dot product to 1 GMP multiply (4 for signed)\"",
+          "tactic_or_idiom": "`KERNEL-LAW-44` (`HexMatrix.Packed`, `HexBareiss.Kernel`)",
+          "notes": "Pack row as `sum a_k * 2^(W*k)` (`packRow`), reverse-pack column (`packCol`), extract slot `r - 1` via `Nat.mul` + `Nat.shiftRight` + `Nat.land`, guarded by `r * k^2 < 2^W` (`allAbsLt` for `(pos, neg)` split)",
+          "columns": {
+            "User / Engineer Intent": "\"Collapse a kernel list dot product to 1 GMP multiply (4 for signed)\"",
+            "Target Kernel Law(s)": "`KERNEL-LAW-44` (`HexMatrix.Packed`, `HexBareiss.Kernel`)",
+            "Actionable Transformation Recipe": "Pack row as `sum a_k * 2^(W*k)` (`packRow`), reverse-pack column (`packCol`), extract slot `r - 1` via `Nat.mul` + `Nat.shiftRight` + `Nat.land`, guarded by `r * k^2 < 2^W` (`allAbsLt` for `(pos, neg)` split)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Avoid `brecOn` `below` tuples while keeping compiled speed\"",
+          "tactic_or_idiom": "`KERNEL-LAW-45` (`HexBasic.Kernel`, `HexMatrix.Packed.dotNat`)",
+          "notes": "Write raw `Nat.add`/`Nat.land`/`Nat.beq`/`cond`, `Nat.rec` `iterUp`/`fuelRec`, and `noncomputable List.rec` paired with `@[csimp]`/`@[implemented_by]` compiled twins + `scoped simp` proof restoration",
+          "columns": {
+            "User / Engineer Intent": "\"Avoid `brecOn` `below` tuples while keeping compiled speed\"",
+            "Target Kernel Law(s)": "`KERNEL-LAW-45` (`HexBasic.Kernel`, `HexMatrix.Packed.dotNat`)",
+            "Actionable Transformation Recipe": "Write raw `Nat.add`/`Nat.land`/`Nat.beq`/`cond`, `Nat.rec` `iterUp`/`fuelRec`, and `noncomputable List.rec` paired with `@[csimp]`/`@[implemented_by]` compiled twins + `scoped simp` proof restoration"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Delay modular reduction inside a `UInt64` dot-product loop\"",
+          "tactic_or_idiom": "`KERNEL-LAW-46` (`HexArith.Barrett.Accumulator`, `HexBerlekamp.DelayedKernel`)",
+          "notes": "Use full-range `< 2^64` `barrettReduce`, pass unboxed `(lo, hi)` scalars with inline carry `hi + (if lo + q < lo then 1 else 0)`, and drop the window counter when `m < barrettWindow` (`2^12`)",
+          "columns": {
+            "User / Engineer Intent": "\"Delay modular reduction inside a `UInt64` dot-product loop\"",
+            "Target Kernel Law(s)": "`KERNEL-LAW-46` (`HexArith.Barrett.Accumulator`, `HexBerlekamp.DelayedKernel`)",
+            "Actionable Transformation Recipe": "Use full-range `< 2^64` `barrettReduce`, pass unboxed `(lo, hi)` scalars with inline carry `hi + (if lo + q < lo then 1 else 0)`, and drop the window counter when `m < barrettWindow` (`2^12`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Avoid boxed residues and matrix copies in small-modulus elimination\"",
+          "tactic_or_idiom": "`KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`)",
+          "notes": "Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]`",
+          "columns": {
+            "User / Engineer Intent": "\"Avoid boxed residues and matrix copies in small-modulus elimination\"",
+            "Target Kernel Law(s)": "`KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`)",
+            "Actionable Transformation Recipe": "Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]`"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth\"",
+          "tactic_or_idiom": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
+          "notes": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`",
+          "columns": {
+            "User / Engineer Intent": "\"Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth\"",
+            "Target Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
+            "Actionable Transformation Recipe": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
+          }
         }
       ],
       "error_to_fix": [
@@ -8348,6 +8776,61 @@
             "Symptom / Elaborator Error / Bottleneck": "Wide squaring misses `0.58x` GMP speedup or scalar `x ^ 2` regresses",
             "Root Cause in `type_checker.cpp` / Lowering": "Wrong choice between `Nat.pow x 2` and `Nat.mul x x` across limb regimes",
             "Remediating Kernel Law(s) & Fix": "Use `Nat.mul x x` on `< 2^63` scalars (`KERNEL-LAW-13B`) and `Nat.pow x 2` (`mpn_sqr`, `0.58x`) on wide `>= 30`-limb `Nat`s (`KERNEL-LAW-13`/`30`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "Kernel list dot product builds `below` tuples on every cons step",
+          "cause": "Structural equation compiler elaborates through `List.brecOn`/`Nat.brecOn`",
+          "fix": "Use `noncomputable List.rec` (`dotNat`) or `Nat.rec` (`iterUp`/`fuelRec`) paired with `@[csimp]`/`@[implemented_by]` compiled twins (`KERNEL-LAW-45`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "Kernel list dot product builds `below` tuples on every cons step",
+            "Root Cause in `type_checker.cpp` / Lowering": "Structural equation compiler elaborates through `List.brecOn`/`Nat.brecOn`",
+            "Remediating Kernel Law(s) & Fix": "Use `noncomputable List.rec` (`dotNat`) or `Nat.rec` (`iterUp`/`fuelRec`) paired with `@[csimp]`/`@[implemented_by]` compiled twins (`KERNEL-LAW-45`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "Delayed Barrett loop allocates tuple boxes or calls `UInt64.addCarry` extern",
+          "cause": "Accumulator passed as `UInt64 x UInt64` or via helper extern",
+          "fix": "Unbox `(lo, hi)` scalar arguments, inline carry `hi + (if lo + q < lo then 1 else 0)`, and use count-free `delayedDotRun` when `m < barrettWindow` (`KERNEL-LAW-46`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "Delayed Barrett loop allocates tuple boxes or calls `UInt64.addCarry` extern",
+            "Root Cause in `type_checker.cpp` / Lowering": "Accumulator passed as `UInt64 x UInt64` or via helper extern",
+            "Remediating Kernel Law(s) & Fix": "Unbox `(lo, hi)` scalar arguments, inline carry `hi + (if lo + q < lo then 1 else 0)`, and use count-free `delayedDotRun` when `m < barrettWindow` (`KERNEL-LAW-46`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "`Matrix.modifyEntries` copies whole matrix on every row addition",
+          "cause": "Source row borrow keeps backing buffer refcount `> 1`",
+          "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "`Matrix.modifyEntries` copies whole matrix on every row addition",
+            "Root Cause in `type_checker.cpp` / Lowering": "Source row borrow keeps backing buffer refcount `> 1`",
+            "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "`Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`)",
+          "cause": "Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, `",
+          "fix": "",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "`Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`)",
+            "Root Cause in `type_checker.cpp` / Lowering": "Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, `",
+            "Remediating Kernel Law(s) & Fix": ""
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
+          "cause": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
+          "fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
+            "Root Cause in `type_checker.cpp` / Lowering": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
+            "Remediating Kernel Law(s) & Fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)"
           }
         }
       ]
@@ -9649,9 +10132,9 @@
     "lean-proof-handbook": {
       "file": "references/handbooks/lean-proof-handbook.md",
       "skill_ref": "skills/lean-proof/SKILL.md",
-      "goal_shape_count": 6,
-      "intent_count": 5,
-      "error_count": 5,
+      "goal_shape_count": 7,
+      "intent_count": 7,
+      "error_count": 9,
       "goal_shape_templates": [
         {
           "handbook": "lean-proof-handbook",
@@ -9718,6 +10201,17 @@
             "First-Choice Tactic": "`induction x with ...`",
             "Fallback Tactic": "`fun_induction f x`"
           }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "goal_shape": "Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`)",
+          "route_or_concordance": "`apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`",
+          "template": "`omega` (after `toNat_*` reduction)",
+          "columns": {
+            "Goal Shape": "Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`)",
+            "First-Choice Tactic": "`apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`",
+            "Fallback Tactic": "`omega` (after `toNat_*` reduction)"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -9775,6 +10269,28 @@
             "Canonical Action (`lean-lsp` + Lean 4)": "`aesop` or `grind`",
             "Notes": "Prefer explicit `simp only` when fast"
           }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "intent": "Promote `@[simp]` lemma to `@[simp, grind =]` safely",
+          "tactic_or_idiom": "Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params",
+          "notes": "Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only",
+          "columns": {
+            "Proving Intent": "Promote `@[simp]` lemma to `@[simp, grind =]` safely",
+            "Canonical Action (`lean-lsp` + Lean 4)": "Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params",
+            "Notes": "Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "intent": "Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path",
+          "tactic_or_idiom": "General explicit-zero-hyp lemma or `have h := ...` with goal instances",
+          "notes": "`*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms",
+          "columns": {
+            "Proving Intent": "Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path",
+            "Canonical Action (`lean-lsp` + Lean 4)": "General explicit-zero-hyp lemma or `have h := ...` with goal instances",
+            "Notes": "`*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms"
+          }
         }
       ],
       "error_to_fix": [
@@ -9831,6 +10347,50 @@
             "Compiler / LSP Error": "`unsolved goals`",
             "Priority": "P5",
             "Deterministic Fix": "Inspect remaining subgoals via `lean_goal` and close each branch explicitly"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "`invalid pattern, (non-forbidden) application expected` + WHNF panic under `@[grind =]`",
+          "cause": "P2",
+          "fix": "LHS head unfolds to `dite` (e.g., `Array.getD`); revert to plain `@[simp]`-only",
+          "columns": {
+            "Compiler / LSP Error": "`invalid pattern, (non-forbidden) application expected` + WHNF panic under `@[grind =]`",
+            "Priority": "P2",
+            "Deterministic Fix": "LHS head unfolds to `dite` (e.g., `Array.getD`); revert to plain `@[simp]`-only"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "`invalid E-matching equality theorem, conclusion must be an equality`",
+          "cause": "P2",
+          "fix": "Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed)",
+          "columns": {
+            "Compiler / LSP Error": "`invalid E-matching equality theorem, conclusion must be an equality`",
+            "Priority": "P2",
+            "Deterministic Fix": "Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed)"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "`invalid pattern(s) ... theorem parameters cannot be instantiated`",
+          "cause": "P2",
+          "fix": "Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only",
+          "columns": {
+            "Compiler / LSP Error": "`invalid pattern(s) ... theorem parameters cannot be instantiated`",
+            "Priority": "P2",
+            "Deterministic Fix": "Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "`grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused",
+          "cause": "P3",
+          "fix": "Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have`",
+          "columns": {
+            "Compiler / LSP Error": "`grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused",
+            "Priority": "P3",
+            "Deterministic Fix": "Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have`"
           }
         }
       ]
@@ -11215,9 +11775,9 @@
     "lean-verification-gate-handbook": {
       "file": "references/handbooks/lean-verification-gate-handbook.md",
       "skill_ref": "skills/lean-verification-gate/SKILL.md",
-      "goal_shape_count": 4,
-      "intent_count": 3,
-      "error_count": 4,
+      "goal_shape_count": 6,
+      "intent_count": 5,
+      "error_count": 6,
       "goal_shape_templates": [
         {
           "handbook": "lean-verification-gate-handbook",
@@ -11262,6 +11822,28 @@
             "Primary Tactic / Pattern": "`scripts/lean/cold_kernel_replay.lean`",
             "Canonical Recipe / Notes": "Replay 100% of slice `.olean` constants via `Lean.Kernel.Environment.replay`"
           }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "Kernel-reducible defs under Lean 4 `module` system",
+          "route_or_concordance": "`ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`)",
+          "template": "Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`)",
+          "columns": {
+            "Goal / Term Shape": "Kernel-reducible defs under Lean 4 `module` system",
+            "Primary Tactic / Pattern": "`ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`)",
+            "Canonical Recipe / Notes": "Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "Certificate-backed tactic emitting quoted proof `Expr`",
+          "route_or_concordance": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
+          "template": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks",
+          "columns": {
+            "Goal / Term Shape": "Certificate-backed tactic emitting quoted proof `Expr`",
+            "Primary Tactic / Pattern": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
+            "Canonical Recipe / Notes": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -11296,6 +11878,28 @@
             "User / Engineer Intent": "Gate joint LaTeX paper + Lean supplement",
             "Recommended Tool / Idiom": "`scripts/lean/paper_supplement_audit.py --strict`",
             "Actionable Recipe": "Verify 0 `@[deprecated]` shims, 0 misnomers, `.bib` parity, and `INV-001` Unicode"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Verify `@[expose]` across Lean 4 `module` boundaries",
+          "tactic_or_idiom": "`ModuleBoundaryTests.lean`",
+          "notes": "Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`)",
+          "columns": {
+            "User / Engineer Intent": "Verify `@[expose]` across Lean 4 `module` boundaries",
+            "Recommended Tool / Idiom": "`ModuleBoundaryTests.lean`",
+            "Actionable Recipe": "Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Audit certificate-tactic output & error budgets",
+          "tactic_or_idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
+          "notes": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan",
+          "columns": {
+            "User / Engineer Intent": "Audit certificate-tactic output & error budgets",
+            "Recommended Tool / Idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
+            "Actionable Recipe": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan"
           }
         }
       ],
@@ -11342,6 +11946,28 @@
             "Symptom / Error / Bottleneck": "Verdict cites external checker (`nanoda_lib`) that never ran",
             "Root Cause": "Unexecuted boilerplate or wrong-OS binary",
             "Remediating Fix": "Cite only tools physically executed (`Lean.Kernel.Environment.replay`) and quote coverage gaps"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "Same-module `decide +kernel` passes, downstream importer fails",
+          "cause": "Missing `@[expose]` under Lean 4 `module` system",
+          "fix": "Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Same-module `decide +kernel` passes, downstream importer fails",
+            "Root Cause": "Missing `@[expose]` under Lean 4 `module` system",
+            "Remediating Fix": "Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "Certificate tactic hides bypass, conflates errors, or leaks producer",
+          "cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
+          "fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Certificate tactic hides bypass, conflates errors, or leaks producer",
+            "Root Cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
+            "Remediating Fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers"
           }
         }
       ]

@@ -23,9 +23,9 @@ handoffs:
   - skill:lean-mwe
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.0
+  version: 0.6.0
   source_spec: specs/lean/proof/requirements.md
-  last_reviewed: '2026-10-20'
+  last_reviewed: '2026-12-26'
 r_caveats:
 - F1
 - F6
@@ -85,6 +85,16 @@ widening, and
   stuck;
   `@lean-retro-methodology` records the pattern.
 - **Source spec**: `specs/lean/proof/requirements.md` -- every G-rule traces to an AC there.
+
+## `@[simp, grind =]` & Characteristic Traps
+- Keep `@[simp]`-only when promoting to `@[simp, grind =]` fails on: `dite`-headed LHS (e.g., `Array.getD` -> WHNF
+  panic), `let`-wrapped conclusions (non-bare `Eq`), params only under a binder (`ofFn (fun ...)`) or inside a
+  reducible type wrapper (`GFq p n h`), or dropped data params.
+- `grind` knows `Lean.Grind.CommRing` axioms, NOT characteristic `p`: discharge concrete char-`p` facts via
+  `ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`.
+- `*_semiring`/`*_ring` lemmas using `local instance Semiring.natCast` silently miss canonical `NatCast` goal
+  terms; use the general explicit-zero-hyp lemma or a defeq `have` bridge. See handbook for full taxonomy.
+
 ## Detailed reference
 - **Layer-1 Fast Lookup Card (read first)**: [`references/cards/lean-proof-tables.md`](../../references/cards/lean-proof-tables.md)
 Full encyclopedic reference, decision trees, and lookup tables live in
