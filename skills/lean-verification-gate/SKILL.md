@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-review-council
   - skill:lean-doc-sync
 metadata:
-  version: 0.6.2
+  version: 0.6.3
   source_spec: Unified from lean-enforcement, lean-axiom-closure, lean-replay-verification, and Hex gates
   last_reviewed: '2026-12-26'
 ---
@@ -72,6 +72,12 @@ skipped/unavailable checks; see
   raw strings (`r#"..."#`), and char literals (`'\"'`) before scanning, and inspect `!"..."` interpolated
   spans (`s!"...{sorry}..."`) with brace/nested-string tracking before masking. Catch `admitGoal`,
   declaration-head `constant` (excluding `constant :`), and non-field `stop` (excluding `.stop`, `stop :=`).
+- **Scoped `LEAN_ABORT_ON_PANIC=1` & CI smoke-budget wrapper (`check_bench_verify_budget.sh`)** -- Export
+  `LEAN_ABORT_ON_PANIC=1` inside a per-executable subshell for panic-audited binaries (e.g.,
+  `hexnumberfield_bench`, `hexrealalgebraic_bench`) so returned panic fallbacks fail the gate without leaking
+  across libraries. Under `GITHUB_ACTIONS=true`, run built `.lake/build/bin/<exe>` directly (avoiding `lake exe`
+  replay overhead); keep `lake exe` locally for freshness. Enforce `30s` soft warn (`BENCH_VERIFY_WARN_SECONDS`),
+  `600s` hard cap (`BENCH_VERIFY_HARD_CAP_SECONDS`), and `BENCH_VERIFY_WARN_ONLY=1` for initial telemetry rollout.
   See [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
 
 ## Recovery & STOP

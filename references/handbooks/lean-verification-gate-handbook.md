@@ -130,6 +130,34 @@ subject and an accepted certificate presented for a different subject.
      `.stop` projections and `stop := ...` field updates are spared). Exempt
      only dotted `.hasSorry` and `(?:Lean\.Elab\.)?Term\.withoutErrToSorry`.
 
+5. **Scoped `LEAN_ABORT_ON_PANIC=1` & CI direct-binary smoke-budget wrapper
+   (`hex-dev-full/scripts/ci/check_bench_verify_budget.sh`).**
+   Lean normally returns a fallback value on `panic!`, allowing a verification
+   executable to exit `0` despite hitting a panic path. Meanwhile, invoking
+   `lake exe <bench>` inside CI can burn the smoke budget on Lake replay checks
+   rather than verification itself.
+   - **Per-executable subshell `LEAN_ABORT_ON_PANIC=1`.**
+     Wrap each executable run in a subshell `(...)` and export
+     `LEAN_ABORT_ON_PANIC=1` only for panic-audited binaries (e.g.,
+     `case "$bench" in hexnumberfield_bench|hexrealalgebraic_bench) export LEAN_ABORT_ON_PANIC=1 ;; esac`),
+     so a panic fallback aborts the gate immediately without leaking the env
+     knob into unrelated libraries' verification environments.
+   - **Direct `.lake/build/bin/<exe>` in CI; `lake exe` locally.**
+     When `GITHUB_ACTIONS=true` and `.lake/build/bin/$bench` is executable,
+     invoke `"$bench_exe" list` and `"$bench_exe" "$verify_command"` directly
+     (supporting `verify-ci` overrides such as `hexcharpoly_bench`/`hexpolydet_bench`
+     and extra fixture commands such as `hexsturm_bench check-head-fixtures`).
+     Keep `lake exe` for local runs so stale binaries are rebuilt.
+   - **Library filtering & wallclock budget rollout.**
+     Accept `Library=bench_exe_name` pairs (filtering via `HEX_LIBRARY_FILTER`),
+     emit `::warning::` (GHA) or `WARNING:` (stderr) above
+     `BENCH_VERIFY_WARN_SECONDS` (default `30` s, soft warn-only), print a
+     sorted slowest-first wallclock breakdown with `TOTAL`, and fail above
+     `BENCH_VERIFY_HARD_CAP_SECONDS` (default `600` s; `0` disables). Use
+     `BENCH_VERIFY_WARN_ONLY=1` during initial telemetry rollout to warn instead
+     of failing on the hard cap; never lower scientific settings to dodge the
+     cap (verdict-laundering).
+
 ## Quick-Lookup Indexing Tables (`mathcomp-skills` Three-Entry-Point Pattern)
 
 ### Table 1: Goal-Shape-First (`templates` Entry Point)
@@ -144,6 +172,7 @@ subject and an accepted certificate presented for a different subject.
 | Certificate-backed tactic emitting quoted proof `Expr` | Smart-constructor reifier + `mkAuxTheorem` + body audit | `Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks |
 | `import all <SealedModule>` in any project `.lean` file | `SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`) | Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards |
 | Lean source with `s!"...{...}..."`, `r#"..."#`, or `'\"'` | Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`) | Scan `!"..."` spans before masking; catch `admitGoal`, `constant\b(?!\s*:)`, `(?<!\.)\bstop\b(?!\s*:=)` |
+| Compiled Lean verification / bench executables in CI | `check_bench_verify_budget.sh` (subshell panic guard + direct binary) | `LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1` |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -156,6 +185,7 @@ subject and an accepted certificate presented for a different subject.
 | Audit certificate-tactic output & error budgets | `HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF` | Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan |
 | Gate `import all` access to sealed module internals | `check_sealed_import_all` (`scripts/check_dag.py`) | Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules) |
 | Prevent admission bypass in interpolated strings or lexer drift | `code_only` + `ADMISSION` (`check_named_admissions.py`) | Track `{...}`/nested strings in `!"..."` before masking (`(?i)sorry\|admit\|\bstop\b\|\baxiom\b`); mask `r#"..."#` & `'\"'`; scan `admitGoal`, `constant`, `stop` |
+| Fail on runtime `panic!` fallback & bound CI smoke wallclock | `check_bench_verify_budget.sh` | Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout) |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -169,6 +199,7 @@ subject and an accepted certificate presented for a different subject.
 | Certificate tactic hides bypass, conflates errors, or leaks producer | `debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body | Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers |
 | Bench, conformance, or downstream file uses `import all` on sealed module | Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes | Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`) |
 | Admission hidden in `s!"...{sorry}..."` or scanner misses `admitGoal`/`constant`/`stop` | Naive quote masking erased interpolated terms or desynced on `r#"..."#`/`'\"'` | Scan `!"..."` spans with `interpolation_end` before masking; handle `r#"..."#` & `'\"'`; extend `ADMISSION` (`check_named_admissions.py`) |
+| `verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout | Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks | Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout) |
 
 ---
 

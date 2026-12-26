@@ -22,6 +22,7 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Certificate-backed tactic emitting quoted proof `Expr` | Smart-constructor reifier + `mkAuxTheorem` + body audit | `Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks |
 | `import all <SealedModule>` in any project `.lean` file | `SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`) | Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards |
 | Lean source with `s!"...{...}..."`, `r#"..."#`, or `'\"'` | Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`) | Scan `!"..."` spans before masking; catch `admitGoal`, `constant\b(?!\s*:)`, `(?<!\.)\bstop\b(?!\s*:=)` |
+| Compiled Lean verification / bench executables in CI | `check_bench_verify_budget.sh` (subshell panic guard + direct binary) | `LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1` |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -34,6 +35,7 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Audit certificate-tactic output & error budgets | `HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF` | Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan |
 | Gate `import all` access to sealed module internals | `check_sealed_import_all` (`scripts/check_dag.py`) | Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules) |
 | Prevent admission bypass in interpolated strings or lexer drift | `code_only` + `ADMISSION` (`check_named_admissions.py`) | Track `{...}`/nested strings in `!"..."` before masking (`(?i)sorry|admit|\bstop\b|\baxiom\b`); mask `r#"..."#` & `'\"'`; scan `admitGoal`, `constant`, `stop` |
+| Fail on runtime `panic!` fallback & bound CI smoke wallclock | `check_bench_verify_budget.sh` | Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout) |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -47,3 +49,4 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Certificate tactic hides bypass, conflates errors, or leaks producer | `debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body | Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers |
 | Bench, conformance, or downstream file uses `import all` on sealed module | Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes | Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`) |
 | Admission hidden in `s!"...{sorry}..."` or scanner misses `admitGoal`/`constant`/`stop` | Naive quote masking erased interpolated terms or desynced on `r#"..."#`/`'\"'` | Scan `!"..."` spans with `interpolation_end` before masking; handle `r#"..."#` & `'\"'`; extend `ADMISSION` (`check_named_admissions.py`) |
+| `verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout | Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks | Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout) |
