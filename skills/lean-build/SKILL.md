@@ -23,9 +23,9 @@ handoffs:
   - skill:lean-upstream-pr
   - skill:lean-proof
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   source_spec: skills/lean-build/SKILL.md
-  last_reviewed: '2026-11'
+  last_reviewed: '2026-12-26'
 ---
 
 # Building Lean Projects with Lake
@@ -49,6 +49,12 @@ metadata:
 - Build result looks impossible (ghost errors, missing `.olean`s) -> `lake clean`; for Mathlib, `lake exe cache get`; re-run targeted build once.
 - Build hangs > 10 min on a small target -> STOP, suspect dependency cycle or runaway elaboration; hand off to `@lean-mwe`.
 - `lake update` accidentally invoked mid-iteration -> STOP, `git diff lake-manifest.json`; revert unless explicitly updating dependencies.
+
+## Hex Build & Consumer-Link Patterns
+- **`precompileModules` for tactic-time search**: set `precompileModules = true` on libraries whose elaborated tactics run heavy code (e.g., `Kernel.certify`
+  / Schreier-Sims). Measured `46x` speedup on Rubik's cube `S_54` (`65s -> 1.4s`) and Janko `J_1` (`maxHeartbeats` timeout -> `28s`).
+- **Staged downstream consumer link check**: validate releases in a fresh project (`consumer_check.py`) requiring staged local paths (`../<name>`),
+  building umbrella imports, `test_modules`, eligible `Examples/*.lean`, and a native FFI executable (`extGcd`). See handbook for details.
 
 ## Handoffs
 - **Predecessors / successors**: inbound from `@lean-setup` or `@lean-proof`; outbound to `@lean-proof`, `@lean-mwe`, `@lean-bisect`, or `@lean-upstream-pr`.

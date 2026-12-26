@@ -22,9 +22,9 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   source_spec: skills/lean-specification/SKILL.md (this file)
-  last_reviewed: '2026-05-27'
+  last_reviewed: '2026-12-26'
 ---
 
 # Lean 4 Theorem Specification
@@ -65,6 +65,11 @@ stage tracked by document templates.
 - STOP if the spec depends on Mathlib primitives missing at the pin -- escalate to `@lean-research`.
 - STOP if reviewer would reject on grounds the body covers (vacuous truth, missing hypothesis) -- fix before
   publishing.
+## Hex Fallback Discipline & Principle 7
+- Classify every `Option` fallback as `unreachable-by-pipeline-invariant` (citing `helperOpt?_isSome_of_<precondition>`)
+  or `audited-emergency-value` (with audited call sites). Ban unclassified silent `none => fallback` total wrappers.
+- **Principle 7 (Scaffolding applies only to proofs):** never commit wrong-complexity placeholder `def`s; roll back
+  the phase instead of weakening benchmarks. See handbook for full discipline and checklist.
 ## Handoffs
 - **Predecessors:** `agent:gateway`, `skill:lean-research`.
 - **Successors:** `skill:lean-proof`, `skill:lean-proof-review`, `skill:lean-retro-methodology`.

@@ -17,6 +17,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Informal claim `If X then Y` | 3-Part Spec (Preconditions, Postconditions, Witness) | Include explicit non-vacuity `example` / `∃` witness |
 | Arithmetic invariant over differences/ratios | Truncation-safe carrier selection | Guard `b ≤ a` on `Nat` or state over `Int` / `ℚ` / `ℝ` |
 | Computable algorithm + algebraic theory | Abstraction-Concrete Duality spec | State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]` |
+| Total wrapper over partial `helperOpt?` | Hex Fallback Discipline | Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback` |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -25,6 +26,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Design a theorem statement resistant to vacuity | `@lean-specification` + `@counterexample-first-proving` | Verify preconditions are jointly satisfiable before handing to `prover` |
 | Verify a required observable path in a refinement | Trace witness from a related initial pair | List the required trace independently, then check its observations and successor properties |
 | Avoid over-concrete fixed-arity signatures | Collection/index abstraction (`List α`, `Fin n -> α`) | Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern) |
+| Eliminate silent `Option` fallbacks in specs/defs | Hex Fallback Discipline | Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites |
+| Scaffold unfinished work without corrupting benchmarks | Principle 7 ("Scaffolding applies only to proofs") | Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -32,6 +35,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | :--- | :--- | :--- |
 | Theorem proved trivially because hypotheses contradict | Missing non-vacuity witness (`Part 3`) | Add constructive `example` instantiating all hypotheses simultaneously |
 | Downstream callers cannot compose concrete bit-packed signature | Representation leaked into `Prop` spec | Factor abstract algebraic interface and push bit-packing behind `@[csimp]` |
+| Unclassified `none => fallback` masks invariant violations | Silent total wrapper over `Option` | Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value` |
+| Benchmark regression or weakened gate during incremental phase | Wrong-complexity placeholder `def` committed | Roll back phase per Principle 7 instead of weakening benchmarks |
 
 ---
 
@@ -456,3 +461,20 @@ cargo test --manifest-path crates/lean-analyzer/Cargo.toml
 # 4. MCP / lean-analysis proof fidelity audit (action: "proof_fidelity" or "census")
 node tools/lean-lsp-mcp/bin/lean-rules.js <ProjectDir>
 ```
+
+## Hex Fallback Discipline & Principle 7
+
+### Fallback Discipline (`Option` Elimination)
+
+Total wrappers that silently map `none => fallback` conceal pipeline invariant violations and turn structural bugs into plausible-looking wrong values. Every fallback handling a `none` branch in specified code must be explicitly classified into one of two categories:
+
+1. **`unreachable-by-pipeline-invariant`:** The `none` branch cannot occur for inputs produced by the enclosing pipeline. Document the classification inline and cite the proof witness `helperOpt?_isSome_of_<precondition>` (proving the partial helper returns `some` under the pipeline precondition).
+2. **`audited-emergency-value`:** The `none` branch is reachable at an explicit boundary (e.g., defensive totalization or error recovery) and returns a deliberate sentinel/emergency value. Record and audit every call site so downstream consumers cannot mistake the fallback for a nominal result.
+
+**Prohibition:** Unclassified silent `none => fallback` total wrappers are banned. Either propagate `Option`/`Except`, prove unreachability via `helperOpt?_isSome_of_<precondition>`, or mark and audit the emergency-value call sites.
+
+### Principle 7: Scaffolding Applies Only to Proofs
+
+- **Proofs** may use incremental scaffolding (`sorry` placeholders, helper lemmas left open while targeting the hardest branch first).
+- **Definitions (`def`)** must never be committed as wrong-complexity placeholder stubs (e.g., quadratic or exponential stand-ins meant to be replaced later).
+- If a planned implementation cannot meet its target complexity or benchmark contract within the current phase, **roll back the phase** rather than committing placeholder `def`s or weakening benchmark gates.

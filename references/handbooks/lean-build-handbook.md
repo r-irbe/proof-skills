@@ -12,6 +12,8 @@ extracted_from: skills/lean-build/SKILL.md
 | :--- | :--- | :--- |
 | Single edited module `Foo/Bar.lean` | `lake build Foo.Bar` or `lake env lean Foo/Bar.lean` | Compile narrowest target first before full `lake build` |
 | Fresh clone of Mathlib-dependent project | `lake exe cache get` -> `lake build` | Never compile Mathlib from source on CI/workstations |
+| Library with tactic-time search (`Kernel.certify` / Schreier-Sims) | `precompileModules = true` in `lakefile` | Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`) |
+| Release / FFI / `precompileModules` verification | Staged downstream consumer link check (`consumer_check.py`) | Fresh project with `path = "../<name>"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -19,6 +21,8 @@ extracted_from: skills/lean-build/SKILL.md
 | :--- | :--- | :--- |
 | Inspect live errors without spawning duplicate `lake serve` | `lean_diagnostics` via `lean-serve-broker` | Attach to singleton broker (`CONV-LEAN-SERVE-SINGLETON`) |
 | Recover from stale `.olean` hash mismatch | `lake build <Target>` (or `lake clean` as last resort) | Rebuild upstream `.Defs` module first |
+| Speed up slow tactic elaboration running compiled Lean helpers | `precompileModules = true` + `lake build`/`lake lean` | Native shared library replaces interpreter (one-time link cost per downstream user) |
+| Catch broken downstream link args, FFI targets, or umbrella exports | Fresh staged consumer (`consumer_check.py`) | Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -26,6 +30,8 @@ extracted_from: skills/lean-build/SKILL.md
 | :--- | :--- | :--- |
 | `object file ... of module ... does not exist` | Edited upstream dependency not yet rebuilt | Run `lake build <UpstreamModule>` |
 | Multiple `lean --server` processes exhausting RAM | Direct `lake serve` spawned outside broker | Stop stray servers via `lean-serve-broker stop` |
+| Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search | Helper library runs in interpreter without shared library | Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean` |
+| Release builds locally but fails for external consumers or FFI links | Workspace root/cache masks missing link args, exports, or `precompileModules` | Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe |
 
 ---
 
@@ -131,6 +137,44 @@ lake build <Module>.Foo.Bar -q --log-level=info
 
 Avoid `lake update` during routine validation unless the task is
 explicitly a dependency update.
+
+## Hex Build & Downstream Consumer-Link Patterns
+
+### `precompileModules` for tactic-time search
+When a tactic calls heavy Lean verification or search code during elaboration
+(for example, `perm_group` calling `Kernel.certify` and `Group.ofGenerators`),
+Lean executes it natively only when the owning library sets
+`precompileModules` and the build loads its shared libraries (`lake build` and
+`lake lean` do). Otherwise it runs in the interpreter.
+
+Measured on 2026-10-05 (`hex-dev-full/reports/20261005-perm-group-precompile.md`),
+one process at a time, single `perm_group` goal `Nat.card (closure S) = N`:
+
+| Goal | Interpreted | Precompiled |
+| :--- | :--- | :--- |
+| Rubik's cube (U, R, F) as a subgroup of `S₅₄` | `65 s` | `1.4 s` (`46×` speedup) |
+| Janko group `J₁` on 266 points | exceeds default `maxHeartbeats` | `28 s` |
+
+Trade-off: each downstream user compiles and links the native shared library
+once on their first build, in exchange for making multi-second tactic-time
+search feasible under default heartbeats.
+
+### Staged downstream consumer link check
+Workspace builds can mask missing exports, broken `precompileModules` loading,
+or FFI link-argument defects. Validate releases with a fresh downstream Lake
+project (`hex-dev-full/scripts/release/consumer_check.py`):
+
+1. Stage mirrors into `STAGE/<name>`, rewrite unpublished Hex dependencies to
+   relative local paths (`path = "../<name>"`), and drop those entries from
+   `lake-manifest.json` while keeping external pins (e.g., Mathlib, batteries).
+2. Create `STAGE/consumer` requiring the aggregate package and build:
+   - a module importing every published library umbrella,
+   - aggregate entries' `test_modules` from the staged repositories in place,
+   - every `Examples/*.lean` user story whose imports are all published, and
+   - an executable (`consumer_link`) linking the full closure and calling
+     native FFI code (e.g., `HexArith.Int.extGcd 240 46`).
+3. Check non-aggregate libraries separately in `STAGE/helper-consumer` so an
+   aggregate's default root cannot capture test-kit modules.
 
 ---
 

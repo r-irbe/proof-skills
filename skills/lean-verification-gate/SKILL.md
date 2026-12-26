@@ -23,9 +23,9 @@ handoffs:
   - skill:lean-review-council
   - skill:lean-doc-sync
 metadata:
-  version: 0.6.0
+  version: 0.6.1
   source_spec: Unified from lean-enforcement, lean-axiom-closure, lean-replay-verification, and Hex gates
-  last_reviewed: 2026-12
+  last_reviewed: '2026-12-26'
 ---
 
 # Lean 4 Deterministic Verification Gate
@@ -63,7 +63,11 @@ skipped/unavailable checks; see
   proof slots, disable `debug.skipKernelTC` and `Elab.async`, synchronously check a fresh `mkAuxTheorem`
   (`.thmInfo`), separate `Except Error` outcomes (`.exhausted` / `.malformed` / `.rejected`), and scan proof
   bodies/auxiliaries so no search/producer declarations leak into quoted proofs (`HexBerlekamp.CertificateSyntax`,
-  `HexBareiss.Kernel`, `HexRCF`). See
+  `HexBareiss.Kernel`, `HexRCF`).
+- **Sealed `import all` exact-path allowlist (`check_dag.py`)** -- Treat `import all` as a trusted-internals
+  escape hatch exposing private constructors and hidden bodies. Scan all non-`.lake` `.lean` files (including
+  `conformance/` and `bench/`) against `SEALED_IMPORT_ALL_ALLOWLIST` with exact reviewed paths only (no
+  suffix/directory wildcards). See
   [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
 
 ## Recovery & STOP

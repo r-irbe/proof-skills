@@ -38,6 +38,7 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | Modular dot product over `p < 2^31` / `p < 2^32` | `KERNEL-LAW-46` (two-word delayed Barrett) | `gmp-swar-word-packing` (`HexArith.Barrett.Accumulator`) |
 | Small-modulus (`p < 2^31`) matrix elimination buffer | `KERNEL-LAW-47` (`UInt32` + hoisted `getRow`) | `kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`) |
 | Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal | `KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs) | `algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`) |
+| Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime) | Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`) | `proof-carrying-codegen` |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -57,6 +58,7 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | "Delay modular reduction inside a `UInt64` dot-product loop" | `KERNEL-LAW-46` (`HexArith.Barrett.Accumulator`, `HexBerlekamp.DelayedKernel`) | Use full-range `< 2^64` `barrettReduce`, pass unboxed `(lo, hi)` scalars with inline carry `hi + (if lo + q < lo then 1 else 0)`, and drop the window counter when `m < barrettWindow` (`2^12`) |
 | "Avoid boxed residues and matrix copies in small-modulus elimination" | `KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`) | Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]` |
 | "Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth" | `KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking) | Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def` |
+| "Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`" | Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime) | Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -72,6 +74,7 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | Wide squaring misses `0.58x` GMP speedup or scalar `x ^ 2` regresses | Wrong choice between `Nat.pow x 2` and `Nat.mul x x` across limb regimes | Use `Nat.mul x x` on `< 2^63` scalars (`KERNEL-LAW-13B`) and `Nat.pow x 2` (`mpn_sqr`, `0.58x`) on wide `>= 30`-limb `Nat`s (`KERNEL-LAW-13`/`30`) |
 | Kernel list dot product builds `below` tuples on every cons step | Structural equation compiler elaborates through `List.brecOn`/`Nat.brecOn` | Use `noncomputable List.rec` (`dotNat`) or `Nat.rec` (`iterUp`/`fuelRec`) paired with `@[csimp]`/`@[implemented_by]` compiled twins (`KERNEL-LAW-45`) |
 | Delayed Barrett loop allocates tuple boxes or calls `UInt64.addCarry` extern | Accumulator passed as `UInt64 x UInt64` or via helper extern | Unbox `(lo, hi)` scalar arguments, inline carry `hi + (if lo + q < lo then 1 else 0)`, and use count-free `delayedDotRun` when `m < barrettWindow` (`KERNEL-LAW-46`) |
-| `Matrix.modifyEntries` copies whole matrix on every row addition | Source row borrow keeps backing buffer refcount `> 1` | Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`) |
+| `Matrix.modifyEntries` copies whole matrix on every row addition | Source row borrow keeps backing buffer refcount `> 1` | Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`) |
 | `Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`) | Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, ` |  |
 | `maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout | Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`) | Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`) |
+| C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct | C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`) | Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`) |

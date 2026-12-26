@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 201,
-    "intent_phrasebook": 179,
-    "error_to_fix": 162,
-    "total_rows": 542
+    "goal_shape_templates": 208,
+    "intent_phrasebook": 187,
+    "error_to_fix": 170,
+    "total_rows": 565
   },
   "goal_shape_templates": [
     {
@@ -86,6 +86,17 @@
         "Goal / Term Shape": "Fixed-width bitvector identity `forall  x y : BitVec w, ...`",
         "Falsification Strategy": "Small-width instantiation (`w = 1, 2, 4, 8`) + `MSB` sign boundary",
         "Canonical Probe / Tactic": "Instantiate `w := 4` with `decide +kernel` or run `bv_decide` in scratch probe"
+      }
+    },
+    {
+      "handbook": "counterexample-first-proving-handbook",
+      "goal_shape": "Gate / precision bound on executable lift schedule",
+      "route_or_concordance": "Pure-integer `#eval` premise check on existing fixture",
+      "template": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)",
+      "columns": {
+        "Goal / Term Shape": "Gate / precision bound on executable lift schedule",
+        "Falsification Strategy": "Pure-integer `#eval` premise check on existing fixture",
+        "Canonical Probe / Tactic": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)"
       }
     },
     {
@@ -438,6 +449,28 @@
         "Goal / Term Shape": "Fresh clone of Mathlib-dependent project",
         "Primary Tactic / Pattern": "`lake exe cache get` -> `lake build`",
         "Canonical Recipe / Notes": "Never compile Mathlib from source on CI/workstations"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "goal_shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+      "route_or_concordance": "`precompileModules = true` in `lakefile`",
+      "template": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)",
+      "columns": {
+        "Goal / Term Shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+        "Primary Tactic / Pattern": "`precompileModules = true` in `lakefile`",
+        "Canonical Recipe / Notes": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "goal_shape": "Release / FFI / `precompileModules` verification",
+      "route_or_concordance": "Staged downstream consumer link check (`consumer_check.py`)",
+      "template": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe",
+      "columns": {
+        "Goal / Term Shape": "Release / FFI / `precompileModules` verification",
+        "Primary Tactic / Pattern": "Staged downstream consumer link check (`consumer_check.py`)",
+        "Canonical Recipe / Notes": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe"
       }
     },
     {
@@ -1026,6 +1059,18 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+      "route_or_concordance": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+      "template": "`proof-carrying-codegen`",
+      "columns": {
+        "Goal / Term Shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+        "Primary Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+        "Recommended AltProof Route": "`proof-carrying-codegen`",
+        "Canonical Kernel Pattern / Tactic": "Access only erased-order data fields (`0, 1, ...`; `UInt64` offsets `0, 8, ...` via `lean_ctor_get_uint64`), mark context params `@&` (`b_lean_obj_arg`) to skip RC inc/dec, and mirror field changes in C + cross-checks"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "goal_shape": "Concept lattice subsumption `C  D`",
       "route_or_concordance": "`PartialOrder` / `Lattice`",
@@ -1554,6 +1599,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "goal_shape": "Extensible multi-handler tactic (`kw`)",
+      "route_or_concordance": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+      "template": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`",
+      "columns": {
+        "Goal Shape": "Extensible multi-handler tactic (`kw`)",
+        "First-Choice Tactic": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+        "Fallback Tactic": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "goal_shape": "Proof `> 50 LOC` with repeated sub-block",
       "route_or_concordance": "`CUT` -> private/module helper lemma",
@@ -1884,6 +1940,17 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Total wrapper over partial `helperOpt?`",
+      "route_or_concordance": "Hex Fallback Discipline",
+      "template": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`",
+      "columns": {
+        "Goal / Term Shape": "Total wrapper over partial `helperOpt?`",
+        "Primary Tactic / Pattern": "Hex Fallback Discipline",
+        "Canonical Recipe / Notes": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "goal_shape": "`theorem foo (h : P) : P := h` or `x = x`",
       "route_or_concordance": "`FIDELITY-01` / `FIDELITY-02` Tautology",
@@ -2057,6 +2124,17 @@
         "Goal / Term Shape": "Certificate-backed tactic emitting quoted proof `Expr`",
         "Primary Tactic / Pattern": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
         "Canonical Recipe / Notes": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "`import all <SealedModule>` in any project `.lean` file",
+      "route_or_concordance": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+      "template": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards",
+      "columns": {
+        "Goal / Term Shape": "`import all <SealedModule>` in any project `.lean` file",
+        "Primary Tactic / Pattern": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+        "Canonical Recipe / Notes": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards"
       }
     },
     {
@@ -2312,6 +2390,17 @@
         "User / Engineer Intent": "\"Distinguish a false theorem from a missing precondition\"",
         "Recommended Tool / Pattern": "Minimal counterexample shrinking",
         "Actionable Recipe": "Shrink witness via `Shrinkable`, inspect violated edge case, and escalate precondition to `specifier`"
+      }
+    },
+    {
+      "handbook": "counterexample-first-proving-handbook",
+      "intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+      "tactic_or_idiom": "Pure-integer `#eval` premise check on fixture inputs",
+      "notes": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`",
+      "columns": {
+        "User / Engineer Intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+        "Recommended Tool / Pattern": "Pure-integer `#eval` premise check on fixture inputs",
+        "Actionable Recipe": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`"
       }
     },
     {
@@ -2700,6 +2789,28 @@
       }
     },
     {
+      "handbook": "lean-build-handbook",
+      "intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+      "tactic_or_idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+      "notes": "Native shared library replaces interpreter (one-time link cost per downstream user)",
+      "columns": {
+        "User / Engineer Intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+        "Recommended Tool / Idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+        "Actionable Recipe": "Native shared library replaces interpreter (one-time link cost per downstream user)"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+      "tactic_or_idiom": "Fresh staged consumer (`consumer_check.py`)",
+      "notes": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe",
+      "columns": {
+        "User / Engineer Intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+        "Recommended Tool / Idiom": "Fresh staged consumer (`consumer_check.py`)",
+        "Actionable Recipe": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe"
+      }
+    },
+    {
       "handbook": "lean-computational-reflection-handbook",
       "intent": "Compress 3,000-line tactical proof into reflection",
       "tactic_or_idiom": "`rw [<- norm_sound]; rfl`",
@@ -3082,6 +3193,17 @@
         "User / Engineer Intent": "\"Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth\"",
         "Target Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
         "Actionable Transformation Recipe": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+      "tactic_or_idiom": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+      "notes": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body",
+      "columns": {
+        "User / Engineer Intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+        "Target Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+        "Actionable Transformation Recipe": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body"
       }
     },
     {
@@ -3580,6 +3702,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "intent": "Register extensible tactic handler safely",
+      "tactic_or_idiom": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+      "notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse",
+      "columns": {
+        "Proving Intent": "Register extensible tactic handler safely",
+        "Canonical Action (`lean-lsp` + Lean 4)": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+        "Notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "intent": "Slim a long proof corpus without regressions",
       "tactic_or_idiom": "`scripts/lean/proof_quality.py` + `CUT / CONSIDERED-NEGATIVE / DEFER`",
@@ -3877,6 +4010,28 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "intent": "Eliminate silent `Option` fallbacks in specs/defs",
+      "tactic_or_idiom": "Hex Fallback Discipline",
+      "notes": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites",
+      "columns": {
+        "User / Engineer Intent": "Eliminate silent `Option` fallbacks in specs/defs",
+        "Recommended Tool / Idiom": "Hex Fallback Discipline",
+        "Actionable Recipe": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Scaffold unfinished work without corrupting benchmarks",
+      "tactic_or_idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+      "notes": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s",
+      "columns": {
+        "User / Engineer Intent": "Scaffold unfinished work without corrupting benchmarks",
+        "Recommended Tool / Idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+        "Actionable Recipe": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "intent": "Triage static vacuity/truncation scanner findings",
       "tactic_or_idiom": "`lean_diagnostics` + `lean_counterexample_search`",
@@ -4017,6 +4172,17 @@
         "User / Engineer Intent": "Audit certificate-tactic output & error budgets",
         "Recommended Tool / Idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
         "Actionable Recipe": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Gate `import all` access to sealed module internals",
+      "tactic_or_idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+      "notes": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)",
+      "columns": {
+        "User / Engineer Intent": "Gate `import all` access to sealed module internals",
+        "Recommended Tool / Idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+        "Actionable Recipe": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)"
       }
     },
     {
@@ -4283,6 +4449,17 @@
         "Symptom / Failure Mode": "`Decidable` synthesis fails on existential `exists  y, P x y`",
         "Root Cause": "Unbounded existential quantifier is not computationally enumerable",
         "Remediating Fix": "Bound witness domain (`exists  y in Finset.range B, P x y`) for finite testing"
+      }
+    },
+    {
+      "handbook": "counterexample-first-proving-handbook",
+      "error_pattern": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+      "cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+      "fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`",
+      "columns": {
+        "Symptom / Failure Mode": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+        "Root Cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+        "Remediating Fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`"
       }
     },
     {
@@ -4580,6 +4757,28 @@
         "Symptom / Error / Bottleneck": "Multiple `lean --server` processes exhausting RAM",
         "Root Cause": "Direct `lake serve` spawned outside broker",
         "Remediating Fix": "Stop stray servers via `lean-serve-broker stop`"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "error_pattern": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+      "cause": "Helper library runs in interpreter without shared library",
+      "fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+        "Root Cause": "Helper library runs in interpreter without shared library",
+        "Remediating Fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "error_pattern": "Release builds locally but fails for external consumers or FFI links",
+      "cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+      "fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Release builds locally but fails for external consumers or FFI links",
+        "Root Cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+        "Remediating Fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe"
       }
     },
     {
@@ -4938,11 +5137,11 @@
       "handbook": "lean-kernel-optimization-handbook",
       "error_pattern": "`Matrix.modifyEntries` copies whole matrix on every row addition",
       "cause": "Source row borrow keeps backing buffer refcount `> 1`",
-      "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)",
+      "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)",
       "columns": {
         "Symptom / Elaborator Error / Bottleneck": "`Matrix.modifyEntries` copies whole matrix on every row addition",
         "Root Cause in `type_checker.cpp` / Lowering": "Source row borrow keeps backing buffer refcount `> 1`",
-        "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)"
+        "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)"
       }
     },
     {
@@ -4965,6 +5164,17 @@
         "Symptom / Elaborator Error / Bottleneck": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
         "Root Cause in `type_checker.cpp` / Lowering": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
         "Remediating Kernel Law(s) & Fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+      "cause": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+      "fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+        "Root Cause in `type_checker.cpp` / Lowering": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+        "Remediating Kernel Law(s) & Fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)"
       }
     },
     {
@@ -5375,6 +5585,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+      "cause": "P2",
+      "fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)",
+      "columns": {
+        "Compiler / LSP Error": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+        "Priority": "P2",
+        "Deterministic Fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "error_pattern": "Extracted helper requires 9+ awkward context variables",
       "cause": "Cut boundary sliced mid-tactic state",
@@ -5683,6 +5904,28 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Unclassified `none => fallback` masks invariant violations",
+      "cause": "Silent total wrapper over `Option`",
+      "fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Unclassified `none => fallback` masks invariant violations",
+        "Root Cause": "Silent total wrapper over `Option`",
+        "Remediating Fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Benchmark regression or weakened gate during incremental phase",
+      "cause": "Wrong-complexity placeholder `def` committed",
+      "fix": "Roll back phase per Principle 7 instead of weakening benchmarks",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Benchmark regression or weakened gate during incremental phase",
+        "Root Cause": "Wrong-complexity placeholder `def` committed",
+        "Remediating Fix": "Roll back phase per Principle 7 instead of weakening benchmarks"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "error_pattern": "Scanner flags `a + b >= 0` on `Nat` (`FIDELITY-03`)",
       "cause": "Unsigned `Nat` makes `>= 0` unconditionally true",
@@ -5834,6 +6077,17 @@
         "Symptom / Error / Bottleneck": "Certificate tactic hides bypass, conflates errors, or leaks producer",
         "Root Cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
         "Remediating Fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "Bench, conformance, or downstream file uses `import all` on sealed module",
+      "cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+      "fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Bench, conformance, or downstream file uses `import all` on sealed module",
+        "Root Cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+        "Remediating Fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)"
       }
     },
     {
@@ -6085,9 +6339,9 @@
     "counterexample-first-proving-handbook": {
       "file": "references/handbooks/counterexample-first-proving-handbook.md",
       "skill_ref": "skills/counterexample-first-proving/SKILL.md",
-      "goal_shape_count": 5,
-      "intent_count": 4,
-      "error_count": 4,
+      "goal_shape_count": 6,
+      "intent_count": 5,
+      "error_count": 5,
       "goal_shape_templates": [
         {
           "handbook": "counterexample-first-proving-handbook",
@@ -6143,6 +6397,17 @@
             "Falsification Strategy": "Small-width instantiation (`w = 1, 2, 4, 8`) + `MSB` sign boundary",
             "Canonical Probe / Tactic": "Instantiate `w := 4` with `decide +kernel` or run `bv_decide` in scratch probe"
           }
+        },
+        {
+          "handbook": "counterexample-first-proving-handbook",
+          "goal_shape": "Gate / precision bound on executable lift schedule",
+          "route_or_concordance": "Pure-integer `#eval` premise check on existing fixture",
+          "template": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)",
+          "columns": {
+            "Goal / Term Shape": "Gate / precision bound on executable lift schedule",
+            "Falsification Strategy": "Pure-integer `#eval` premise check on existing fixture",
+            "Canonical Probe / Tactic": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -6189,6 +6454,17 @@
             "Recommended Tool / Pattern": "Minimal counterexample shrinking",
             "Actionable Recipe": "Shrink witness via `Shrinkable`, inspect violated edge case, and escalate precondition to `specifier`"
           }
+        },
+        {
+          "handbook": "counterexample-first-proving-handbook",
+          "intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+          "tactic_or_idiom": "Pure-integer `#eval` premise check on fixture inputs",
+          "notes": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`",
+          "columns": {
+            "User / Engineer Intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+            "Recommended Tool / Pattern": "Pure-integer `#eval` premise check on fixture inputs",
+            "Actionable Recipe": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`"
+          }
         }
       ],
       "error_to_fix": [
@@ -6234,6 +6510,17 @@
             "Symptom / Failure Mode": "`Decidable` synthesis fails on existential `exists  y, P x y`",
             "Root Cause": "Unbounded existential quantifier is not computationally enumerable",
             "Remediating Fix": "Bound witness domain (`exists  y in Finset.range B, P x y`) for finite testing"
+          }
+        },
+        {
+          "handbook": "counterexample-first-proving-handbook",
+          "error_pattern": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+          "cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+          "fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`",
+          "columns": {
+            "Symptom / Failure Mode": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+            "Root Cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+            "Remediating Fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`"
           }
         }
       ]
@@ -7300,9 +7587,9 @@
     "lean-build-handbook": {
       "file": "references/handbooks/lean-build-handbook.md",
       "skill_ref": "skills/lean-build/SKILL.md",
-      "goal_shape_count": 2,
-      "intent_count": 2,
-      "error_count": 2,
+      "goal_shape_count": 4,
+      "intent_count": 4,
+      "error_count": 4,
       "goal_shape_templates": [
         {
           "handbook": "lean-build-handbook",
@@ -7324,6 +7611,28 @@
             "Goal / Term Shape": "Fresh clone of Mathlib-dependent project",
             "Primary Tactic / Pattern": "`lake exe cache get` -> `lake build`",
             "Canonical Recipe / Notes": "Never compile Mathlib from source on CI/workstations"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "goal_shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+          "route_or_concordance": "`precompileModules = true` in `lakefile`",
+          "template": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)",
+          "columns": {
+            "Goal / Term Shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+            "Primary Tactic / Pattern": "`precompileModules = true` in `lakefile`",
+            "Canonical Recipe / Notes": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "goal_shape": "Release / FFI / `precompileModules` verification",
+          "route_or_concordance": "Staged downstream consumer link check (`consumer_check.py`)",
+          "template": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe",
+          "columns": {
+            "Goal / Term Shape": "Release / FFI / `precompileModules` verification",
+            "Primary Tactic / Pattern": "Staged downstream consumer link check (`consumer_check.py`)",
+            "Canonical Recipe / Notes": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe"
           }
         }
       ],
@@ -7349,6 +7658,28 @@
             "Recommended Tool / Idiom": "`lake build <Target>` (or `lake clean` as last resort)",
             "Actionable Recipe": "Rebuild upstream `.Defs` module first"
           }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+          "tactic_or_idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+          "notes": "Native shared library replaces interpreter (one-time link cost per downstream user)",
+          "columns": {
+            "User / Engineer Intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+            "Recommended Tool / Idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+            "Actionable Recipe": "Native shared library replaces interpreter (one-time link cost per downstream user)"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+          "tactic_or_idiom": "Fresh staged consumer (`consumer_check.py`)",
+          "notes": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe",
+          "columns": {
+            "User / Engineer Intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+            "Recommended Tool / Idiom": "Fresh staged consumer (`consumer_check.py`)",
+            "Actionable Recipe": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe"
+          }
         }
       ],
       "error_to_fix": [
@@ -7372,6 +7703,28 @@
             "Symptom / Error / Bottleneck": "Multiple `lean --server` processes exhausting RAM",
             "Root Cause": "Direct `lake serve` spawned outside broker",
             "Remediating Fix": "Stop stray servers via `lean-serve-broker stop`"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "error_pattern": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+          "cause": "Helper library runs in interpreter without shared library",
+          "fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+            "Root Cause": "Helper library runs in interpreter without shared library",
+            "Remediating Fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "error_pattern": "Release builds locally but fails for external consumers or FFI links",
+          "cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+          "fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Release builds locally but fails for external consumers or FFI links",
+            "Root Cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+            "Remediating Fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe"
           }
         }
       ]
@@ -8240,9 +8593,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 24,
-      "intent_count": 14,
-      "error_count": 13,
+      "goal_shape_count": 25,
+      "intent_count": 15,
+      "error_count": 14,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -8531,6 +8884,18 @@
             "Recommended AltProof Route": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
             "Canonical Kernel Pattern / Tactic": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators), chunk checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+          "route_or_concordance": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+          "template": "`proof-carrying-codegen`",
+          "columns": {
+            "Goal / Term Shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+            "Primary Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+            "Recommended AltProof Route": "`proof-carrying-codegen`",
+            "Canonical Kernel Pattern / Tactic": "Access only erased-order data fields (`0, 1, ...`; `UInt64` offsets `0, 8, ...` via `lean_ctor_get_uint64`), mark context params `@&` (`b_lean_obj_arg`) to skip RC inc/dec, and mirror field changes in C + cross-checks"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -8687,6 +9052,17 @@
             "Target Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
             "Actionable Transformation Recipe": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+          "tactic_or_idiom": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+          "notes": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body",
+          "columns": {
+            "User / Engineer Intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+            "Target Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+            "Actionable Transformation Recipe": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body"
+          }
         }
       ],
       "error_to_fix": [
@@ -8804,11 +9180,11 @@
           "handbook": "lean-kernel-optimization-handbook",
           "error_pattern": "`Matrix.modifyEntries` copies whole matrix on every row addition",
           "cause": "Source row borrow keeps backing buffer refcount `> 1`",
-          "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)",
+          "fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)",
           "columns": {
             "Symptom / Elaborator Error / Bottleneck": "`Matrix.modifyEntries` copies whole matrix on every row addition",
             "Root Cause in `type_checker.cpp` / Lowering": "Source row borrow keeps backing buffer refcount `> 1`",
-            "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1` (`KERNEL-LAW-47`)"
+            "Remediating Kernel Law(s) & Fix": "Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`)"
           }
         },
         {
@@ -8831,6 +9207,17 @@
             "Symptom / Elaborator Error / Bottleneck": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
             "Root Cause in `type_checker.cpp` / Lowering": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
             "Remediating Kernel Law(s) & Fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+          "cause": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+          "fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+            "Root Cause in `type_checker.cpp` / Lowering": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+            "Remediating Kernel Law(s) & Fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)"
           }
         }
       ]
@@ -10132,9 +10519,9 @@
     "lean-proof-handbook": {
       "file": "references/handbooks/lean-proof-handbook.md",
       "skill_ref": "skills/lean-proof/SKILL.md",
-      "goal_shape_count": 7,
-      "intent_count": 7,
-      "error_count": 9,
+      "goal_shape_count": 8,
+      "intent_count": 8,
+      "error_count": 10,
       "goal_shape_templates": [
         {
           "handbook": "lean-proof-handbook",
@@ -10211,6 +10598,17 @@
             "Goal Shape": "Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`)",
             "First-Choice Tactic": "`apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`",
             "Fallback Tactic": "`omega` (after `toNat_*` reduction)"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "goal_shape": "Extensible multi-handler tactic (`kw`)",
+          "route_or_concordance": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+          "template": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`",
+          "columns": {
+            "Goal Shape": "Extensible multi-handler tactic (`kw`)",
+            "First-Choice Tactic": "`syntax &\"kw\" : tactic` + 4-way outcome dispatch",
+            "Fallback Tactic": "Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig`"
           }
         }
       ],
@@ -10290,6 +10688,17 @@
             "Proving Intent": "Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path",
             "Canonical Action (`lean-lsp` + Lean 4)": "General explicit-zero-hyp lemma or `have h := ...` with goal instances",
             "Notes": "`*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "intent": "Register extensible tactic handler safely",
+          "tactic_or_idiom": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+          "notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse",
+          "columns": {
+            "Proving Intent": "Register extensible tactic handler safely",
+            "Canonical Action (`lean-lsp` + Lean 4)": "`@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof`",
+            "Notes": "Emit via `mkAuxLemma` synchronously with async off and no reuse"
           }
         }
       ],
@@ -10391,6 +10800,17 @@
             "Compiler / LSP Error": "`grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused",
             "Priority": "P3",
             "Deterministic Fix": "Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have`"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+          "cause": "P2",
+          "fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)",
+          "columns": {
+            "Compiler / LSP Error": "Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously",
+            "Priority": "P2",
+            "Deterministic Fix": "Use non-reserved `syntax &\"kw\" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse)"
           }
         }
       ]
@@ -11349,9 +11769,9 @@
     "lean-specification-handbook": {
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
-      "goal_shape_count": 3,
-      "intent_count": 3,
-      "error_count": 2,
+      "goal_shape_count": 4,
+      "intent_count": 5,
+      "error_count": 4,
       "goal_shape_templates": [
         {
           "handbook": "lean-specification-handbook",
@@ -11384,6 +11804,17 @@
             "Goal / Term Shape": "Computable algorithm + algebraic theory",
             "Primary Tactic / Pattern": "Abstraction-Concrete Duality spec",
             "Canonical Recipe / Notes": "State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Total wrapper over partial `helperOpt?`",
+          "route_or_concordance": "Hex Fallback Discipline",
+          "template": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`",
+          "columns": {
+            "Goal / Term Shape": "Total wrapper over partial `helperOpt?`",
+            "Primary Tactic / Pattern": "Hex Fallback Discipline",
+            "Canonical Recipe / Notes": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`"
           }
         }
       ],
@@ -11420,6 +11851,28 @@
             "Recommended Tool / Idiom": "Collection/index abstraction (`List `, `Fin n -> `)",
             "Actionable Recipe": "Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern)"
           }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Eliminate silent `Option` fallbacks in specs/defs",
+          "tactic_or_idiom": "Hex Fallback Discipline",
+          "notes": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites",
+          "columns": {
+            "User / Engineer Intent": "Eliminate silent `Option` fallbacks in specs/defs",
+            "Recommended Tool / Idiom": "Hex Fallback Discipline",
+            "Actionable Recipe": "Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Scaffold unfinished work without corrupting benchmarks",
+          "tactic_or_idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+          "notes": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s",
+          "columns": {
+            "User / Engineer Intent": "Scaffold unfinished work without corrupting benchmarks",
+            "Recommended Tool / Idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
+            "Actionable Recipe": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s"
+          }
         }
       ],
       "error_to_fix": [
@@ -11443,6 +11896,28 @@
             "Symptom / Error / Bottleneck": "Downstream callers cannot compose concrete bit-packed signature",
             "Root Cause": "Representation leaked into `Prop` spec",
             "Remediating Fix": "Factor abstract algebraic interface and push bit-packing behind `@[csimp]`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Unclassified `none => fallback` masks invariant violations",
+          "cause": "Silent total wrapper over `Option`",
+          "fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Unclassified `none => fallback` masks invariant violations",
+            "Root Cause": "Silent total wrapper over `Option`",
+            "Remediating Fix": "Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Benchmark regression or weakened gate during incremental phase",
+          "cause": "Wrong-complexity placeholder `def` committed",
+          "fix": "Roll back phase per Principle 7 instead of weakening benchmarks",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Benchmark regression or weakened gate during incremental phase",
+            "Root Cause": "Wrong-complexity placeholder `def` committed",
+            "Remediating Fix": "Roll back phase per Principle 7 instead of weakening benchmarks"
           }
         }
       ]
@@ -11775,9 +12250,9 @@
     "lean-verification-gate-handbook": {
       "file": "references/handbooks/lean-verification-gate-handbook.md",
       "skill_ref": "skills/lean-verification-gate/SKILL.md",
-      "goal_shape_count": 6,
-      "intent_count": 5,
-      "error_count": 6,
+      "goal_shape_count": 7,
+      "intent_count": 6,
+      "error_count": 7,
       "goal_shape_templates": [
         {
           "handbook": "lean-verification-gate-handbook",
@@ -11844,6 +12319,17 @@
             "Primary Tactic / Pattern": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
             "Canonical Recipe / Notes": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks"
           }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "`import all <SealedModule>` in any project `.lean` file",
+          "route_or_concordance": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+          "template": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards",
+          "columns": {
+            "Goal / Term Shape": "`import all <SealedModule>` in any project `.lean` file",
+            "Primary Tactic / Pattern": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+            "Canonical Recipe / Notes": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -11900,6 +12386,17 @@
             "User / Engineer Intent": "Audit certificate-tactic output & error budgets",
             "Recommended Tool / Idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
             "Actionable Recipe": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Gate `import all` access to sealed module internals",
+          "tactic_or_idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+          "notes": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)",
+          "columns": {
+            "User / Engineer Intent": "Gate `import all` access to sealed module internals",
+            "Recommended Tool / Idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+            "Actionable Recipe": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)"
           }
         }
       ],
@@ -11968,6 +12465,17 @@
             "Symptom / Error / Bottleneck": "Certificate tactic hides bypass, conflates errors, or leaks producer",
             "Root Cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
             "Remediating Fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "Bench, conformance, or downstream file uses `import all` on sealed module",
+          "cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+          "fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Bench, conformance, or downstream file uses `import all` on sealed module",
+            "Root Cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+            "Remediating Fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)"
           }
         }
       ]
