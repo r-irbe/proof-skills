@@ -23,6 +23,7 @@ extracted_from: skills/counterexample-first-proving/SKILL.md
 | List / Finset invariant `∀ xs : List α, P xs` | Small-length enumeration (`[]`, `[x]`, `[x, x]`, `[x, y]`) | `plausible` tactic with `SampleableExt` or bounded `Decidable` check on `Fin 3` |
 | Matrix / graph property `∀ G : SimpleGraph (Fin n), ...` | Small-order canonical graphs (`n = 0, 1, 2, 3`, disconnected, self-loop) | Evaluate decidable witness predicate on `n ≤ 4` before attempting induction |
 | Fixed-width bitvector identity `∀ x y : BitVec w, ...` | Small-width instantiation (`w = 1, 2, 4, 8`) + `MSB` sign boundary | Instantiate `w := 4` with `decide +kernel` or run `bv_decide` in scratch probe |
+| Gate / precision bound on executable lift schedule | Pure-integer `#eval` premise check on existing fixture | Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`) |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -32,6 +33,7 @@ extracted_from: skills/counterexample-first-proving/SKILL.md
 | "Detect hidden `Nat` subtraction truncation (`a - b = 0` when `a < b`)" | Boundary witness `(a := 0, b := 1)` + static `lean-analyzer` | Test `a < b` inputs; add explicit `(h : b ≤ a)` guard or lift statement to `Int` |
 | "Test a non-decidable `Real` statement on concrete rationals" | Rational specialization (`ℚ` / scaled `Nat`) | Specialize `ℝ` parameters to `ℚ` values `0, 1, -1, 1/2` and evaluate via `norm_num` |
 | "Distinguish a false theorem from a missing precondition" | Minimal counterexample shrinking | Shrink witness via `Shrinkable`, inspect violated edge case, and escalate precondition to `specifier` |
+| "Sanity-check a proposed runtime acceptance gate before landing" | Pure-integer `#eval` premise check on fixture inputs | Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none` |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -41,6 +43,7 @@ extracted_from: skills/counterexample-first-proving/SKILL.md
 | `plausible` finds counterexample `a = 0, b = 1` on `a - b + b = a` | Unguarded `Nat.sub` truncates at zero (`FIDELITY-04`) | Escalate to `specifier` to add hypothesis `h : b ≤ a` or restate over `Int` |
 | Prover spends >15 tactic steps stuck on an induction step | Induction hypothesis is strictly weaker than true invariant or theorem is false | Run `lean_counterexample_search` on the current subgoal state before continuing manual tactics |
 | `Decidable` synthesis fails on existential `∃ y, P x y` | Unbounded existential quantifier is not computationally enumerable | Bound witness domain (`∃ y ∈ Finset.range B, P x y`) for finite testing |
+| Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`) | Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`) | STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry` |
 
 ---
 
@@ -84,6 +87,27 @@ Whenever an `induction`, `rw`, or `cases` step leaves an open subgoal that resis
 1. Extract the current subgoal context and target via `lean_goal(filePath, line, col, target="filtered")`.
 2. Form a standalone scratch lemma from that subgoal and run `lean_counterexample_search(strategy="dense")`.
 3. Over 40% of stuck induction steps in practice stem from an **under-strengthened induction hypothesis** (where the subgoal is literally false for general `ih` inputs even though the top-level theorem is true!). Shrinking pinpoints the missing invariant term immediately.
+
+### 3.4 Worked `#eval` Counterexample: Double-Log Precision Bug (`double-log-precision-bug`)
+Before implementing a proposed acceptance gate on an existing executable path, run a pure-integer `#eval` premise check on a real fixture. Case study: `hex-dev-full/reports/20260618-double-log-precision-bug.md` (`cldGuardF = x² - 5x + 6 = (x - 2)(x - 3)`, `p = 5`).
+
+**Bug wiring:** `precisionForCoeffBound` was applied **twice** on the public path -- once by the caller (`a := precisionForCoeffBound B primeData.p`) and again inside `toMonicLiftData` (`henselLiftData (toMonic core).monic (precisionForCoeffBound k primeData.p) primeData`), collapsing the actual lift exponent double-logarithmically (`liftData.k = ceilLogP p (2k + 1)`).
+
+| Quantity | Value (`#eval`, pure integer) |
+| :--- | :--- |
+| `bhksCoeffBound (toMonic cldGuardF).monic 0` | `16` |
+| required floor `precisionForCoeffBound 16 5` | `3` (since `5² = 25 < 33 ≤ 125 = 5³`) |
+| `factorFastPrecisionCap cldGuardF` | `50 803 201` |
+| outer `a = precisionForCoeffBound 50803201 5` | `12` |
+| schedule `henselPrecisionSchedule a ...` | `[4, 8, 12]` |
+| actual `liftData.k = precisionForCoeffBound k 5` | `2, 2, 2` (collapsed `12 -> 2`) |
+| gate `precisionForCoeffBound 16 5 <= liftData.k` | `3 <= 2` (**false at every precision**) |
+
+The endpoint obligation `hsep` requires `2 * 16 < 5²`, i.e. `32 < 25` -- **false** at the actual lift precision (`d.k = 2`), not merely underivable. Adding the gate would flip the existing fixture from `some bhksGuardFactors` to `none`.
+
+**STOP rule:** When a concrete `#eval` witness shows a premise or gate is unsatisfiable on the actual consumed value:
+1. **STOP** and publish the minimal witness table (do not silently weaken the spec, do not check the nominal outer variable `k` in place of `d.k`, and do not invent `sorry`).
+2. Escalate the root-cause fix (here: re-scope as a precision-schedule correction removing the double conversion) rather than landing an unsound patch.
 
 ## 4. Pitfalls, Recovery & Handoffs
 - **Never commit `#eval` or `plausible` calls** into production library files; keep falsification strictly in `lean_counterexample_search` or untracked scratch probes.

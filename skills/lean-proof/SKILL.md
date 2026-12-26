@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-mwe
   - skill:lean-retro-methodology
 metadata:
-  version: 0.6.0
+  version: 0.6.1
   source_spec: specs/lean/proof/requirements.md
   last_reviewed: '2026-12-26'
 r_caveats:
@@ -94,6 +94,12 @@ widening, and
   `ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide`.
 - `*_semiring`/`*_ring` lemmas using `local instance Semiring.natCast` silently miss canonical `NatCast` goal
   terms; use the general explicit-zero-hyp lemma or a defeq `have` bridge. See handbook for full taxonomy.
+
+## Hex Extensible Tactic Dispatch
+- Declare tactic keywords as non-reserved atoms (`syntax &"kw" : tactic`) so downstream identifiers remain valid.
+- Guard handler traps with `@[no_fallback]` and dispatch via a reverse-registration catch-all (latest handler wins).
+- Return a 4-way outcome (`notApplicable` / `declined` / `success` / `failure`), pass per-call `optConfig`, and
+  emit closed proofs synchronously via `addClosedProof` (`mkAuxLemma`, async off, no reuse). See handbook for details.
 
 ## Detailed reference
 - **Layer-1 Fast Lookup Card (read first)**: [`references/cards/lean-proof-tables.md`](../../references/cards/lean-proof-tables.md)

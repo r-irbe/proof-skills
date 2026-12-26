@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   apm-validate:
     name: APM manifest, Lean v4.34.1 compilation, WASM rules & v0.5.0 integrity gates
