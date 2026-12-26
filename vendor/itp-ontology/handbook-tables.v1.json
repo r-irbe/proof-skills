@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 206,
-    "intent_phrasebook": 185,
-    "error_to_fix": 168,
-    "total_rows": 559
+    "goal_shape_templates": 208,
+    "intent_phrasebook": 187,
+    "error_to_fix": 170,
+    "total_rows": 565
   },
   "goal_shape_templates": [
     {
@@ -1056,6 +1056,18 @@
         "Primary Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs)",
         "Recommended AltProof Route": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
         "Canonical Kernel Pattern / Tactic": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators), chunk checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+      "route_or_concordance": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+      "template": "`proof-carrying-codegen`",
+      "columns": {
+        "Goal / Term Shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+        "Primary Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+        "Recommended AltProof Route": "`proof-carrying-codegen`",
+        "Canonical Kernel Pattern / Tactic": "Access only erased-order data fields (`0, 1, ...`; `UInt64` offsets `0, 8, ...` via `lean_ctor_get_uint64`), mark context params `@&` (`b_lean_obj_arg`) to skip RC inc/dec, and mirror field changes in C + cross-checks"
       }
     },
     {
@@ -2112,6 +2124,17 @@
         "Goal / Term Shape": "Certificate-backed tactic emitting quoted proof `Expr`",
         "Primary Tactic / Pattern": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
         "Canonical Recipe / Notes": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "`import all <SealedModule>` in any project `.lean` file",
+      "route_or_concordance": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+      "template": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards",
+      "columns": {
+        "Goal / Term Shape": "`import all <SealedModule>` in any project `.lean` file",
+        "Primary Tactic / Pattern": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+        "Canonical Recipe / Notes": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards"
       }
     },
     {
@@ -3173,6 +3196,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+      "tactic_or_idiom": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+      "notes": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body",
+      "columns": {
+        "User / Engineer Intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+        "Target Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+        "Actionable Transformation Recipe": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "intent": "Prove ontology taxonomy is cycle-free",
       "tactic_or_idiom": "Assign integer stratum/depth and close with `omega`",
@@ -4138,6 +4172,17 @@
         "User / Engineer Intent": "Audit certificate-tactic output & error budgets",
         "Recommended Tool / Idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
         "Actionable Recipe": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Gate `import all` access to sealed module internals",
+      "tactic_or_idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+      "notes": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)",
+      "columns": {
+        "User / Engineer Intent": "Gate `import all` access to sealed module internals",
+        "Recommended Tool / Idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+        "Actionable Recipe": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)"
       }
     },
     {
@@ -5122,6 +5167,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+      "cause": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+      "fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+        "Root Cause in `type_checker.cpp` / Lowering": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+        "Remediating Kernel Law(s) & Fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "error_pattern": "Degenerate empty interval breaks Allen transitivity",
       "cause": "Missing `i.lo < i.hi` well-formedness invariant",
@@ -6021,6 +6077,17 @@
         "Symptom / Error / Bottleneck": "Certificate tactic hides bypass, conflates errors, or leaks producer",
         "Root Cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
         "Remediating Fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "Bench, conformance, or downstream file uses `import all` on sealed module",
+      "cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+      "fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Bench, conformance, or downstream file uses `import all` on sealed module",
+        "Root Cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+        "Remediating Fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)"
       }
     },
     {
@@ -8526,9 +8593,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 24,
-      "intent_count": 14,
-      "error_count": 13,
+      "goal_shape_count": 25,
+      "intent_count": 15,
+      "error_count": 14,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -8817,6 +8884,18 @@
             "Recommended AltProof Route": "`algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`)",
             "Canonical Kernel Pattern / Tactic": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators), chunk checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+          "route_or_concordance": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+          "template": "`proof-carrying-codegen`",
+          "columns": {
+            "Goal / Term Shape": "Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime)",
+            "Primary Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`)",
+            "Recommended AltProof Route": "`proof-carrying-codegen`",
+            "Canonical Kernel Pattern / Tactic": "Access only erased-order data fields (`0, 1, ...`; `UInt64` offsets `0, 8, ...` via `lean_ctor_get_uint64`), mark context params `@&` (`b_lean_obj_arg`) to skip RC inc/dec, and mirror field changes in C + cross-checks"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -8973,6 +9052,17 @@
             "Target Kernel Law(s)": "`KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking)",
             "Actionable Transformation Recipe": "Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def`"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+          "tactic_or_idiom": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+          "notes": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body",
+          "columns": {
+            "User / Engineer Intent": "\"Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`\"",
+            "Target Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
+            "Actionable Transformation Recipe": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body"
+          }
         }
       ],
       "error_to_fix": [
@@ -9117,6 +9207,17 @@
             "Symptom / Elaborator Error / Bottleneck": "`maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout",
             "Root Cause in `type_checker.cpp` / Lowering": "Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`)",
             "Remediating Kernel Law(s) & Fix": "Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+          "cause": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+          "fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
+            "Root Cause in `type_checker.cpp` / Lowering": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
+            "Remediating Kernel Law(s) & Fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)"
           }
         }
       ]
@@ -12149,9 +12250,9 @@
     "lean-verification-gate-handbook": {
       "file": "references/handbooks/lean-verification-gate-handbook.md",
       "skill_ref": "skills/lean-verification-gate/SKILL.md",
-      "goal_shape_count": 6,
-      "intent_count": 5,
-      "error_count": 6,
+      "goal_shape_count": 7,
+      "intent_count": 6,
+      "error_count": 7,
       "goal_shape_templates": [
         {
           "handbook": "lean-verification-gate-handbook",
@@ -12218,6 +12319,17 @@
             "Primary Tactic / Pattern": "Smart-constructor reifier + `mkAuxTheorem` + body audit",
             "Canonical Recipe / Notes": "`Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks"
           }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "`import all <SealedModule>` in any project `.lean` file",
+          "route_or_concordance": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+          "template": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards",
+          "columns": {
+            "Goal / Term Shape": "`import all <SealedModule>` in any project `.lean` file",
+            "Primary Tactic / Pattern": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
+            "Canonical Recipe / Notes": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -12274,6 +12386,17 @@
             "User / Engineer Intent": "Audit certificate-tactic output & error budgets",
             "Recommended Tool / Idiom": "`HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF`",
             "Actionable Recipe": "Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Gate `import all` access to sealed module internals",
+          "tactic_or_idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+          "notes": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)",
+          "columns": {
+            "User / Engineer Intent": "Gate `import all` access to sealed module internals",
+            "Recommended Tool / Idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
+            "Actionable Recipe": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)"
           }
         }
       ],
@@ -12342,6 +12465,17 @@
             "Symptom / Error / Bottleneck": "Certificate tactic hides bypass, conflates errors, or leaks producer",
             "Root Cause": "`debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body",
             "Remediating Fix": "Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "Bench, conformance, or downstream file uses `import all` on sealed module",
+          "cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+          "fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Bench, conformance, or downstream file uses `import all` on sealed module",
+            "Root Cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
+            "Remediating Fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)"
           }
         }
       ]

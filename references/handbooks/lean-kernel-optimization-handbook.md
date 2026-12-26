@@ -41,6 +41,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | Modular dot product over `p < 2^31` / `p < 2^32` | `KERNEL-LAW-46` (two-word delayed Barrett) | `gmp-swar-word-packing` (`HexArith.Barrett.Accumulator`) | Use full-range `< 2^64` `barrettReduce`, unboxed scalar `(lo, hi)` accumulator args, branchless carry `hi + (if lo + q < lo then 1 else 0)`, and count-free `delayedDotRun` when `m < barrettWindow` (`2^12`) |
 | Small-modulus (`p < 2^31`) matrix elimination buffer | `KERNEL-LAW-47` (`UInt32` + hoisted `getRow`) | `kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`) | Store entries as tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]` |
 | Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal | `KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs) | `algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`) | Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators), chunk checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def` |
+| Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime) | Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`) | `proof-carrying-codegen` | Access only erased-order data fields (`0, 1, ...`; `UInt64` offsets `0, 8, ...` via `lean_ctor_get_uint64`), mark context params `@&` (`b_lean_obj_arg`) to skip RC inc/dec, and mirror field changes in C + cross-checks |
 
 ---
 
@@ -62,6 +63,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | "Delay modular reduction inside a `UInt64` dot-product loop" | `KERNEL-LAW-46` (`HexArith.Barrett.Accumulator`, `HexBerlekamp.DelayedKernel`) | Use full-range `< 2^64` `barrettReduce`, pass unboxed `(lo, hi)` scalars with inline carry `hi + (if lo + q < lo then 1 else 0)`, and drop the window counter when `m < barrettWindow` (`2^12`) |
 | "Avoid boxed residues and matrix copies in small-modulus elimination" | `KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`) | Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]` |
 | "Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth" | `KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking) | Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def` |
+| "Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`" | Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime) | Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body |
 
 ---
 
@@ -82,6 +84,7 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 | `Matrix.modifyEntries` copies whole matrix on every row addition | Source row borrow keeps backing buffer refcount `> 1` | Hoist freshly materialized `Matrix.getRow A src` once per column/pivot so `rowAddFrom` mutates in place at `RC = 1`; prefer `Vector.swap`/`Vector.modify`/`Vector.map` over `getElem`+`set` (`KERNEL-LAW-47`) |
 | `Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`) | Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, `|||`) instead of raw `Nat.*` triggers a severe kernel regression | Use raw `Nat.land`/`Nat.shiftRight`/`Nat.shiftLeft`/`Nat.lor`/`Nat.mul` with `Lean.RArray` (`HS` `10.2s` vs `13.9s`; `KERNEL-LAW-48`) |
 | `maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout | Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`) | Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`) |
+| C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct | C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`) | Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`) |
 
 ---
 
@@ -398,6 +401,8 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 > **Linear Container Discipline (`KERNEL-LAW-47`):** Prefer `Vector.swap`, `Vector.modify`, and `Vector.map` over separate `getElem` + `set` calls when updating fixed-size linear buffers. Holding a borrowed element alongside a `set` can bump the backing array's refcount above `1` and trigger a full buffer copy, whereas the combined operations preserve unique-RC in-place mutation.
 
 > **Exact Division GMP Fast Path (`Nat.divExact` / `Int.divExact`):** When exact divisibility is proved, prefer stdlib `Nat.divExact` / `Int.divExact` over regular `Nat.div` / `Int.div`. Both lower to GMP's `mpz_divexact` fast path and avoid full quotient-remainder work (`hex-dev-full/SPEC/lean4-stdlib-inventory.md`, Lean 4 v4.28.0 stdlib inventory).
+
+> **Proof-Erasure FFI ABI & `@&` Borrowed Extern Args (`HexArith.Montgomery.Redc` / `HexArith/ffi/wide_arith.c`, non-scored native runtime):** When a hot `@[extern]` consumes a proof-carrying runtime context `structure` (like `MontCtx (p : UInt64)` carrying `p_odd`, `p'`, `p'_eq`, `r2`, `r2_eq`), Lean erases every `Prop` field before codegen, shifting surviving data fields to runtime constructor indices `0, 1, ...` (scalar `UInt64` fields `p'` and `r2` sit at byte offsets `0` and `8` via `lean_ctor_get_uint64(ctx, 0)` and `lean_ctor_get_uint64(ctx, 8)`). Annotate hot read-only context parameters with `@&` (e.g., `(ctx : @& MontCtx p)`) so the C ABI passes `b_lean_obj_arg` (borrowed) and eliminates RC inc/dec traffic on every call, while the Lean body stays intact as the proof spec. Any change to data-bearing fields MUST be mirrored in the C accessors and native cross-checks. *(Keep `@[extern]` strictly off scored kernel-replay paths.)*
 
 ---
 

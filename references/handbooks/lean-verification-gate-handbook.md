@@ -84,6 +84,25 @@ subject and an accepted certificate presented for a different subject.
      elaborator helpers, or oracle stubs) leak into the final proof object; only
      the checker, smart constructors, and soundness lemmas may appear.
 
+3. **Sealed `import all` exact-path allowlist gate (`scripts/check_dag.py`).**
+   Under Lean 4's `module` system, private constructors and definition bodies form
+   an ordinary/public-import API boundary. `import all` is a deliberate
+   trusted-internals escape hatch that bypasses that boundary, so CI must gate it
+   explicitly:
+   - Maintain a `SEALED_IMPORT_ALL_ALLOWLIST: dict[str, frozenset[Path]]` mapping
+     each sealed module name to the exact reviewed repo-relative file paths
+     permitted to `import all` it (use `frozenset()` for completely sealed modules
+     such as `HexInterval.Executable` or `HexRealClosureTheory.NumberFieldTower`,
+     and single reviewed entries such as `HexIntFactor.EcmStage2` ->
+     `bench/HexPrimality/EcmDiagnostics/EcmPreparation.lean`).
+   - Never use suffix, glob, or directory-prefix conventions as allowlist rules;
+     require exact reviewed file paths only.
+   - Scan **every** project `.lean` file (skipping `.lake`), including roots like
+     `conformance/` and `bench/` that have no library DAG owner, stripping `--`
+     comments before matching `(?:(?:public|private|meta)\s+)*import\s+all\s+`.
+   - Reject any `import all <Module>` whose relative path is absent from
+     `SEALED_IMPORT_ALL_ALLOWLIST[<Module>]`.
+
 ## Quick-Lookup Indexing Tables (`mathcomp-skills` Three-Entry-Point Pattern)
 
 ### Table 1: Goal-Shape-First (`templates` Entry Point)
@@ -96,6 +115,7 @@ subject and an accepted certificate presented for a different subject.
 | Standalone paper supplement `.tar.gz` | `scripts/lean/cold_kernel_replay.lean` | Replay 100% of slice `.olean` constants via `Lean.Kernel.Environment.replay` |
 | Kernel-reducible defs under Lean 4 `module` system | `ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`) | Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`) |
 | Certificate-backed tactic emitting quoted proof `Expr` | Smart-constructor reifier + `mkAuxTheorem` + body audit | `Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks |
+| `import all <SealedModule>` in any project `.lean` file | `SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`) | Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -106,6 +126,7 @@ subject and an accepted certificate presented for a different subject.
 | Gate joint LaTeX paper + Lean supplement | `scripts/lean/paper_supplement_audit.py --strict` | Verify 0 `@[deprecated]` shims, 0 misnomers, `.bib` parity, and `INV-001` Unicode |
 | Verify `@[expose]` across Lean 4 `module` boundaries | `ModuleBoundaryTests.lean` | Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`) |
 | Audit certificate-tactic output & error budgets | `HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF` | Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan |
+| Gate `import all` access to sealed module internals | `check_sealed_import_all` (`scripts/check_dag.py`) | Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules) |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -117,6 +138,7 @@ subject and an accepted certificate presented for a different subject.
 | Verdict cites external checker (`nanoda_lib`) that never ran | Unexecuted boilerplate or wrong-OS binary | Cite only tools physically executed (`Lean.Kernel.Environment.replay`) and quote coverage gaps |
 | Same-module `decide +kernel` passes, downstream importer fails | Missing `@[expose]` under Lean 4 `module` system | Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`) |
 | Certificate tactic hides bypass, conflates errors, or leaks producer | `debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body | Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers |
+| Bench, conformance, or downstream file uses `import all` on sealed module | Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes | Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`) |
 
 ---
 
