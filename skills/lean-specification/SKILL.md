@@ -22,7 +22,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.3
+  version: 0.5.4
   source_spec: skills/lean-specification/SKILL.md (this file)
   last_reviewed: '2026-12-26'
 ---
@@ -82,6 +82,17 @@ stage tracked by document templates.
   capability-polymorphic with no fixed transformer order so callers run in standalone `SymM` (`SymM.run` once) or
   host `GoalM` (no nested `SymM.run`). Never duplicate `Sym.Arith.State`, call private helpers, or add a second
   parser; audit pinned declarations and isolate upstream churn to that one adapter.
+- **Explicit Lawful Plan-Value Dispatch & Benchmark-Gated Adoption (`hex-dev-full/HexPolyFast/SPEC/hex-poly-fast.md`):**
+  keep the semantic reference intentionally quadratic over minimal typeclasses (`DensePoly.mul` over `[Add R] [Mul R]`).
+  For representation aliases (`ZPoly`, `FpPoly`), pass explicit `MulPlan R` structure values (`mul`, `square`, `slice`
+  plus erased `mul_eq`/`square_eq`/`coeff_slice` laws) instead of competing typeclasses or a separate `Zero R`
+  parameter. *"A fast kernel that no existing consumer selects is not a completed optimization"*: audit downstream
+  hot paths and switch each call site only when its own benchmark crosses over.
+- **Pure Deterministic Las Vegas `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`):** thread state explicitly via
+  `Rand -> Except RandError (α × Rand)` (no `IO`, monad, or global RNG); randomness may affect runtime, never result.
+  Draw bounded values via rejection sampling (`c < t - t % bound` with `w = bound.log2 / 64 + 1`, `t = 1 <<< (64 * w)`)
+  to eliminate modulo bias. Return `.exhausted attempts rand'` carrying the advanced state so callers resume rather
+  than replay failed streams; treat splitmix64 as non-cryptographic and keep probability proofs on ideal samplers.
 ## Handoffs
 - **Predecessors:** `agent:gateway`, `skill:lean-research`.
 - **Successors:** `skill:lean-proof`, `skill:lean-proof-review`, `skill:lean-retro-methodology`.

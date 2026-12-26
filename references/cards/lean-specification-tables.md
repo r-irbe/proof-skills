@@ -20,6 +20,8 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Total wrapper over partial `helperOpt?` | Hex Fallback Discipline | Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback` |
 | Library bumping `done_through >= 4` | Headline Correctness Theorem Gate | Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard |
 | Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`) | Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`) | Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state |
+| Fast kernels over abbreviation types (`ZPoly`, `FpPoly`) sharing generic algorithms | Explicit Lawful Plan-Value Dispatch (`MulPlan R`) | Keep reference `DensePoly.mul` quadratic over `[Add R] [Mul R]`; pass explicit `MulPlan R` values with erased laws (no typeclass, no extra `Zero R`); adopt downstream only after crossover benchmark |
+| Deterministic randomized / Las Vegas search in pure Lean | Pure `Rand` threading + rejection sampling (`Hex.Rand`) | Signature `Rand -> Except RandError (alpha x Rand)` (no `IO`/monad/global RNG); reject `c >= t - t % bound`; return `.exhausted attempts rand'` with advanced state |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -33,6 +35,8 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Resolve contradiction flagged in `reports/` vs `SPEC/` | Reports do not override SPEC (`PLAN/Conventions.md`) | Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility |
 | Gate `done_through >= 4` library completion | Headline Correctness Theorem Gate | Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard |
 | Isolate volatile Lean/internal APIs from downstream tactics | Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`) | Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit |
+| Dispatch representation-specific fast kernels without instance ambiguity | Explicit Lawful Plan-Value Dispatch (`hex-dev-full/HexPolyFast/SPEC/hex-poly-fast.md`) | Pass `MulPlan R` (`mul`, `square`, `slice`, erased equality/slice laws) explicitly; derive `Zero R` from the ring; audit consumers and switch call sites only where benchmarks cross over |
+| Add deterministic bounded randomness for Las Vegas search | Pure Deterministic `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`) | Thread `Rand` explicitly (`Rand -> Except RandError (alpha x Rand)`), bound retries by `fuel`, eliminate modulo bias via `c < t - t % bound`, and return advanced `rand'` on `.exhausted` |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -45,3 +49,5 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Research report cited to justify changing `SPEC/` to match code | Treating `reports/` as policy (`PLAN/Conventions.md`) | Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities |
 | Phase-4+ library has scattered lemmas with no end-to-end guarantee | Uncomposed intermediate lemmas blocking `done_through >= 4` | Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas |
 | Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run` | Volatile internal imports leaked or concrete transformer stack fixed | Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary |
+| Competing `Mul` instances, `Zero` mismatch, or unused fast kernel with no caller win | Typeclass dispatch on `DensePoly` aliases or unbenchmarked kernel shipping | Pass explicit `MulPlan R` structure values, keep `DensePoly.mul` schoolbook over `[Add R] [Mul R]`, derive `Zero R` from `CommRing`, and gate each call-site switch on its own crossover benchmark |
+| Modulo bias, replayed failing RNG stream, or hidden `IO`/global RNG in search | `next % bound`, discarding `rand'` on exhaustion, or monadic RNG state | Use rejection sampling (`c < t - t % bound`), return `.exhausted attempts rand'` carrying advanced state, prove `Rand.nat_lt`, and forbid `IO`/global RNG in consumer APIs |

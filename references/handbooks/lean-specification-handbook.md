@@ -20,6 +20,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Total wrapper over partial `helperOpt?` | Hex Fallback Discipline | Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback` |
 | Library bumping `done_through >= 4` | Headline Correctness Theorem Gate | Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard |
 | Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`) | Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`) | Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state |
+| Fast kernels over abbreviation types (`ZPoly`, `FpPoly`) sharing generic algorithms | Explicit Lawful Plan-Value Dispatch (`MulPlan R`) | Keep reference `DensePoly.mul` quadratic over `[Add R] [Mul R]`; pass explicit `MulPlan R` values with erased laws (no typeclass, no extra `Zero R`); adopt downstream only after crossover benchmark |
+| Deterministic randomized / Las Vegas search in pure Lean | Pure `Rand` threading + rejection sampling (`Hex.Rand`) | Signature `Rand -> Except RandError (alpha x Rand)` (no `IO`/monad/global RNG); reject `c >= t - t % bound`; return `.exhausted attempts rand'` with advanced state |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -33,6 +35,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Resolve contradiction flagged in `reports/` vs `SPEC/` | Reports do not override SPEC (`PLAN/Conventions.md`) | Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility |
 | Gate `done_through >= 4` library completion | Headline Correctness Theorem Gate | Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard |
 | Isolate volatile Lean/internal APIs from downstream tactics | Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`) | Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit |
+| Dispatch representation-specific fast kernels without instance ambiguity | Explicit Lawful Plan-Value Dispatch (`hex-dev-full/HexPolyFast/SPEC/hex-poly-fast.md`) | Pass `MulPlan R` (`mul`, `square`, `slice`, erased equality/slice laws) explicitly; derive `Zero R` from the ring; audit consumers and switch call sites only where benchmarks cross over |
+| Add deterministic bounded randomness for Las Vegas search | Pure Deterministic `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`) | Thread `Rand` explicitly (`Rand -> Except RandError (alpha x Rand)`), bound retries by `fuel`, eliminate modulo bias via `c < t - t % bound`, and return advanced `rand'` on `.exhausted` |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -45,6 +49,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Research report cited to justify changing `SPEC/` to match code | Treating `reports/` as policy (`PLAN/Conventions.md`) | Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities |
 | Phase-4+ library has scattered lemmas with no end-to-end guarantee | Uncomposed intermediate lemmas blocking `done_through >= 4` | Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas |
 | Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run` | Volatile internal imports leaked or concrete transformer stack fixed | Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary |
+| Competing `Mul` instances, `Zero` mismatch, or unused fast kernel with no caller win | Typeclass dispatch on `DensePoly` aliases or unbenchmarked kernel shipping | Pass explicit `MulPlan R` structure values, keep `DensePoly.mul` schoolbook over `[Add R] [Mul R]`, derive `Zero R` from `CommRing`, and gate each call-site switch on its own crossover benchmark |
+| Modulo bias, replayed failing RNG stream, or hidden `IO`/global RNG in search | `next % bound`, discarding `rand'` on exhaustion, or monadic RNG state | Use rejection sampling (`c < t - t % bound`), return `.exhausted attempts rand'` carrying advanced state, prove `Rand.nat_lt`, and forbid `IO`/global RNG in consumer APIs |
 
 ---
 
@@ -515,3 +521,23 @@ When a library builds on an unstable toolchain or compiler-internal API (for exa
    - Standalone batch calls `SymM.run` once; a host adapter over a richer monad performs zero nested `SymM.run` calls.
    - Canonicalization (`Sym.instantiateMVarsS`, unresolved-mvar decline, `Sym.canon`) runs before classification, cache lookup, and reification.
    - Import/DAG checks (`scripts/check_dag.py`) confirm immediate dependencies are limited to the declared boundary (for `HexReflect`: `HexMvPoly` and `HexBasic` only) and no alternate parser or copied reifier is introduced.
+
+## Explicit Lawful Plan-Value Dispatch & Benchmark-Gated Adoption (`hex-dev-full/HexPolyFast/SPEC/hex-poly-fast.md`)
+
+When adding fast algorithms over representation aliases (`ZPoly`, `FpPoly` abbreviating `DensePoly`), keep the algebraic reference minimal and pass fast kernels explicitly as proof-carrying values rather than competing typeclass instances.
+
+1. **Preserve the minimal quadratic reference.** `DensePoly.mul` stays schoolbook convolution over only `[Add R] [Mul R]`. Optimized routines (Karatsuba needing subtraction, Kronecker/NTT knowing coefficient representation) prove agreement against this single small reference instead of replacing it.
+2. **Pass explicit `MulPlan R` values, never a typeclass.** `ZPoly` and `FpPoly` are abbreviations of `DensePoly` and cannot safely carry competing `Mul` instances. Define `structure MulPlan (R : Type u) [DecidableEq R] [Lean.Grind.CommRing R]` holding `mul`, `square`, `slice` (`lo len a b`) and erased agreement laws (`mul_eq`, `square_eq`, `coeff_slice`).
+   - Derive `Zero R` from the commutative-ring structure rather than taking an independent `Zero R` parameter that could disagree with the ring's additive identity and break trimming or Karatsuba subtraction.
+   - Proof fields erase at runtime, and explicit passing prevents a global integer or finite-field kernel choice from leaking into unrelated code or creating reverse DAG dependencies from generic algorithms (`hex-poly-fast`) to coefficient libraries (`hex-poly-z`, `hex-poly-fp`).
+   - Generic theorems (`mulWith_eq`, `squareWith_eq`, `coeff_mulLow`) are short projections; dispatch thresholds, cached roots, scratch buffers, and chosen kernels stay absent from theorem statements.
+3. **Benchmark-gated downstream adoption.** *"A fast kernel that no existing consumer selects is not a completed optimization."* Audit consumer hot paths (Hensel, finite-field, GFq, Berlekamp, Berlekamp-Zassenhaus) and change each call site **only** when its own benchmark crosses over. Retain the schoolbook/long-division/direct route where the plan loses (e.g., in `hex-poly-fast.md`, planned Karatsuba loses decisively on `Int` `TSeries.mulUpTo` at 4096 coefficients: `1.040 s` vs `102.388 ms`, and multipoint evaluation loses to Horner on `Int` through 1024 coefficients; cached `DivPlan` crosses between 256 and 512 on `Rat`).
+
+## Pure Deterministic Las Vegas `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`)
+
+When a pure Lean algorithm needs seedable randomness for Las Vegas search, keep state threading explicit, bounded, unbiased, and separate from cryptographic or ideal-probability claims.
+
+1. **Explicit pure state threading (`Rand -> Except RandError (α × Rand)`).** Every randomized function takes `Hex.Rand` (a `structure Rand where state : UInt64` driven by `splitmix64`) as an explicit argument and returns the advanced state—no monad, no `IO`, no global RNG. Randomness affects how long a search runs, never what result it returns.
+2. **Rejection sampling without modulo bias.** For `bound > 0`, form a candidate `c` from `w := bound.log2 / 64 + 1` fresh 64-bit words (`Rand.words`), set `t := 1 <<< (64 * w)`, and accept `c % bound` only when `c < t - t % bound`. Reject the incomplete top interval rather than folding it in with `next % bound`, which introduces modulo bias. Prove range correctness (`Rand.nat_lt : Rand.nat r bound fuel = .ok (v, r') → v < bound`).
+3. **Explicit fuel and resumable exhaustion.** `RandError` distinguishes `.zeroBound` from `.exhausted (attempts : Nat) (rand : Rand)`. On exhaustion, return the attempt count and the **advanced** generator state `rand'` so callers can resume rather than replay a failed stream—never emit a wrong answer or an unbounded loop.
+4. **Honest contract boundary.** Document that `splitmix64` is deterministic, seedable, and non-cryptographic: a 64-bit state has at most `2^64` streams and cannot yield a uniform draw over an arbitrarily larger bound. Keep probability analyses in consumer SPECs on an ideal sampler; never transfer them to `Hex.Rand`. Pin known-answer `#guard` vectors (e.g., seeds `0`, `42`), replay (`seed 7`), `.zeroBound`, `.exhausted`, and multi-word bounds (`2 ^ 80`).
