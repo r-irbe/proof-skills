@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-review-council
   - skill:lean-doc-sync
 metadata:
-  version: 0.6.1
+  version: 0.6.2
   source_spec: Unified from lean-enforcement, lean-axiom-closure, lean-replay-verification, and Hex gates
   last_reviewed: '2026-12-26'
 ---
@@ -67,8 +67,12 @@ skipped/unavailable checks; see
 - **Sealed `import all` exact-path allowlist (`check_dag.py`)** -- Treat `import all` as a trusted-internals
   escape hatch exposing private constructors and hidden bodies. Scan all non-`.lake` `.lean` files (including
   `conformance/` and `bench/`) against `SEALED_IMPORT_ALL_ALLOWLIST` with exact reviewed paths only (no
-  suffix/directory wildcards). See
-  [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
+  suffix/directory wildcards).
+- **Interpolated-string admission bypass & lexer-aware scan (`check_named_admissions.py`)** -- Mask comments,
+  raw strings (`r#"..."#`), and char literals (`'\"'`) before scanning, and inspect `!"..."` interpolated
+  spans (`s!"...{sorry}..."`) with brace/nested-string tracking before masking. Catch `admitGoal`,
+  declaration-head `constant` (excluding `constant :`), and non-field `stop` (excluding `.stop`, `stop :=`).
+  See [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
 
 ## Recovery & STOP
 - Any custom `axiom`, `sorryAx`, `@[deprecated]` shim, or unapproved `Lean.ofReduceBool` / `Lean.trustCompiler`

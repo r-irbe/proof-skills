@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 208,
-    "intent_phrasebook": 187,
-    "error_to_fix": 170,
-    "total_rows": 565
+    "goal_shape_templates": 210,
+    "intent_phrasebook": 189,
+    "error_to_fix": 172,
+    "total_rows": 571
   },
   "goal_shape_templates": [
     {
@@ -471,6 +471,17 @@
         "Goal / Term Shape": "Release / FFI / `precompileModules` verification",
         "Primary Tactic / Pattern": "Staged downstream consumer link check (`consumer_check.py`)",
         "Canonical Recipe / Notes": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "goal_shape": "CI Mathlib cache step after `lake exe cache get`",
+      "route_or_concordance": "Cache-floor gate (`check_no_mathlib_rebuild.sh`)",
+      "template": "Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000`",
+      "columns": {
+        "Goal / Term Shape": "CI Mathlib cache step after `lake exe cache get`",
+        "Primary Tactic / Pattern": "Cache-floor gate (`check_no_mathlib_rebuild.sh`)",
+        "Canonical Recipe / Notes": "Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000`"
       }
     },
     {
@@ -2138,6 +2149,17 @@
       }
     },
     {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "Lean source with `s!\"...{...}...\"`, `r#\"...\"#`, or `'\\\"'`",
+      "route_or_concordance": "Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`)",
+      "template": "Scan `!\"...\"` spans before masking; catch `admitGoal`, `constant\\b(?!\\s*:)`, `(?<!\\.)\\bstop\\b(?!\\s*:=)`",
+      "columns": {
+        "Goal / Term Shape": "Lean source with `s!\"...{...}...\"`, `r#\"...\"#`, or `'\\\"'`",
+        "Primary Tactic / Pattern": "Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`)",
+        "Canonical Recipe / Notes": "Scan `!\"...\"` spans before masking; catch `admitGoal`, `constant\\b(?!\\s*:)`, `(?<!\\.)\\bstop\\b(?!\\s*:=)`"
+      }
+    },
+    {
       "handbook": "lean-worker-wrapper-cps-handbook",
       "goal_shape": "Typeclass dictionaries in tight recursor",
       "route_or_concordance": "`Worker/Wrapper Monomorphization`",
@@ -2808,6 +2830,17 @@
         "User / Engineer Intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
         "Recommended Tool / Idiom": "Fresh staged consumer (`consumer_check.py`)",
         "Actionable Recipe": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "intent": "Fail fast if Mathlib cache is empty or partial in CI",
+      "tactic_or_idiom": "`check_no_mathlib_rebuild.sh` after `lake exe cache get`",
+      "notes": "Exit `1` if `*/Mathlib/*.olean` count `< 4000` (vs ~6000 at v4.30); dump sample paths & `.lake` `build` dirs",
+      "columns": {
+        "User / Engineer Intent": "Fail fast if Mathlib cache is empty or partial in CI",
+        "Recommended Tool / Idiom": "`check_no_mathlib_rebuild.sh` after `lake exe cache get`",
+        "Actionable Recipe": "Exit `1` if `*/Mathlib/*.olean` count `< 4000` (vs ~6000 at v4.30); dump sample paths & `.lake` `build` dirs"
       }
     },
     {
@@ -4186,6 +4219,17 @@
       }
     },
     {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Prevent admission bypass in interpolated strings or lexer drift",
+      "tactic_or_idiom": "`code_only` + `ADMISSION` (`check_named_admissions.py`)",
+      "notes": "Track `{...}`/nested strings in `!\"...\"` before masking (`(?i)sorry|admit|\\bstop\\b|\\baxiom\\b`); mask `r#\"...\"#` & `'\\\"'`; scan `admitGoal`, `constant`, `stop`",
+      "columns": {
+        "User / Engineer Intent": "Prevent admission bypass in interpolated strings or lexer drift",
+        "Recommended Tool / Idiom": "`code_only` + `ADMISSION` (`check_named_admissions.py`)",
+        "Actionable Recipe": "Track `{...}`/nested strings in `!\"...\"` before masking (`(?i)sorry|admit|\\bstop\\b|\\baxiom\\b`); mask `r#\"...\"#` & `'\\\"'`; scan `admitGoal`, `constant`, `stop`"
+      }
+    },
+    {
       "handbook": "lean-worker-wrapper-cps-handbook",
       "intent": "Apply Worker/Wrapper split",
       "tactic_or_idiom": "`Unpack structure at entry`",
@@ -4779,6 +4823,17 @@
         "Symptom / Error / Bottleneck": "Release builds locally but fails for external consumers or FFI links",
         "Root Cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
         "Remediating Fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "error_pattern": "CI silently rebuilds Mathlib from source (24-hour queue)",
+      "cause": "`lake exe cache get` left `.lake/` empty or partially populated",
+      "fix": "Gate with `check_no_mathlib_rebuild.sh`: fail closed when `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` count `< 4000`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "CI silently rebuilds Mathlib from source (24-hour queue)",
+        "Root Cause": "`lake exe cache get` left `.lake/` empty or partially populated",
+        "Remediating Fix": "Gate with `check_no_mathlib_rebuild.sh`: fail closed when `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` count `< 4000`"
       }
     },
     {
@@ -6088,6 +6143,17 @@
         "Symptom / Error / Bottleneck": "Bench, conformance, or downstream file uses `import all` on sealed module",
         "Root Cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
         "Remediating Fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "Admission hidden in `s!\"...{sorry}...\"` or scanner misses `admitGoal`/`constant`/`stop`",
+      "cause": "Naive quote masking erased interpolated terms or desynced on `r#\"...\"#`/`'\\\"'`",
+      "fix": "Scan `!\"...\"` spans with `interpolation_end` before masking; handle `r#\"...\"#` & `'\\\"'`; extend `ADMISSION` (`check_named_admissions.py`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Admission hidden in `s!\"...{sorry}...\"` or scanner misses `admitGoal`/`constant`/`stop`",
+        "Root Cause": "Naive quote masking erased interpolated terms or desynced on `r#\"...\"#`/`'\\\"'`",
+        "Remediating Fix": "Scan `!\"...\"` spans with `interpolation_end` before masking; handle `r#\"...\"#` & `'\\\"'`; extend `ADMISSION` (`check_named_admissions.py`)"
       }
     },
     {
@@ -7587,9 +7653,9 @@
     "lean-build-handbook": {
       "file": "references/handbooks/lean-build-handbook.md",
       "skill_ref": "skills/lean-build/SKILL.md",
-      "goal_shape_count": 4,
-      "intent_count": 4,
-      "error_count": 4,
+      "goal_shape_count": 5,
+      "intent_count": 5,
+      "error_count": 5,
       "goal_shape_templates": [
         {
           "handbook": "lean-build-handbook",
@@ -7633,6 +7699,17 @@
             "Goal / Term Shape": "Release / FFI / `precompileModules` verification",
             "Primary Tactic / Pattern": "Staged downstream consumer link check (`consumer_check.py`)",
             "Canonical Recipe / Notes": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "goal_shape": "CI Mathlib cache step after `lake exe cache get`",
+          "route_or_concordance": "Cache-floor gate (`check_no_mathlib_rebuild.sh`)",
+          "template": "Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000`",
+          "columns": {
+            "Goal / Term Shape": "CI Mathlib cache step after `lake exe cache get`",
+            "Primary Tactic / Pattern": "Cache-floor gate (`check_no_mathlib_rebuild.sh`)",
+            "Canonical Recipe / Notes": "Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000`"
           }
         }
       ],
@@ -7680,6 +7757,17 @@
             "Recommended Tool / Idiom": "Fresh staged consumer (`consumer_check.py`)",
             "Actionable Recipe": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe"
           }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "intent": "Fail fast if Mathlib cache is empty or partial in CI",
+          "tactic_or_idiom": "`check_no_mathlib_rebuild.sh` after `lake exe cache get`",
+          "notes": "Exit `1` if `*/Mathlib/*.olean` count `< 4000` (vs ~6000 at v4.30); dump sample paths & `.lake` `build` dirs",
+          "columns": {
+            "User / Engineer Intent": "Fail fast if Mathlib cache is empty or partial in CI",
+            "Recommended Tool / Idiom": "`check_no_mathlib_rebuild.sh` after `lake exe cache get`",
+            "Actionable Recipe": "Exit `1` if `*/Mathlib/*.olean` count `< 4000` (vs ~6000 at v4.30); dump sample paths & `.lake` `build` dirs"
+          }
         }
       ],
       "error_to_fix": [
@@ -7725,6 +7813,17 @@
             "Symptom / Error / Bottleneck": "Release builds locally but fails for external consumers or FFI links",
             "Root Cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
             "Remediating Fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "error_pattern": "CI silently rebuilds Mathlib from source (24-hour queue)",
+          "cause": "`lake exe cache get` left `.lake/` empty or partially populated",
+          "fix": "Gate with `check_no_mathlib_rebuild.sh`: fail closed when `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` count `< 4000`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "CI silently rebuilds Mathlib from source (24-hour queue)",
+            "Root Cause": "`lake exe cache get` left `.lake/` empty or partially populated",
+            "Remediating Fix": "Gate with `check_no_mathlib_rebuild.sh`: fail closed when `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` count `< 4000`"
           }
         }
       ]
@@ -12250,9 +12349,9 @@
     "lean-verification-gate-handbook": {
       "file": "references/handbooks/lean-verification-gate-handbook.md",
       "skill_ref": "skills/lean-verification-gate/SKILL.md",
-      "goal_shape_count": 7,
-      "intent_count": 6,
-      "error_count": 7,
+      "goal_shape_count": 8,
+      "intent_count": 7,
+      "error_count": 8,
       "goal_shape_templates": [
         {
           "handbook": "lean-verification-gate-handbook",
@@ -12330,6 +12429,17 @@
             "Primary Tactic / Pattern": "`SEALED_IMPORT_ALL_ALLOWLIST` (`scripts/check_dag.py`)",
             "Canonical Recipe / Notes": "Scan all non-`.lake` files (incl. `conformance/`, `bench/`); exact reviewed `Path`s only, never suffix/dir wildcards"
           }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "Lean source with `s!\"...{...}...\"`, `r#\"...\"#`, or `'\\\"'`",
+          "route_or_concordance": "Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`)",
+          "template": "Scan `!\"...\"` spans before masking; catch `admitGoal`, `constant\\b(?!\\s*:)`, `(?<!\\.)\\bstop\\b(?!\\s*:=)`",
+          "columns": {
+            "Goal / Term Shape": "Lean source with `s!\"...{...}...\"`, `r#\"...\"#`, or `'\\\"'`",
+            "Primary Tactic / Pattern": "Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`)",
+            "Canonical Recipe / Notes": "Scan `!\"...\"` spans before masking; catch `admitGoal`, `constant\\b(?!\\s*:)`, `(?<!\\.)\\bstop\\b(?!\\s*:=)`"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -12397,6 +12507,17 @@
             "User / Engineer Intent": "Gate `import all` access to sealed module internals",
             "Recommended Tool / Idiom": "`check_sealed_import_all` (`scripts/check_dag.py`)",
             "Actionable Recipe": "Match `(public/private/meta) import all` across every `.lean` file against exact-path `SEALED_IMPORT_ALL_ALLOWLIST` (`frozenset()` for closed modules)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Prevent admission bypass in interpolated strings or lexer drift",
+          "tactic_or_idiom": "`code_only` + `ADMISSION` (`check_named_admissions.py`)",
+          "notes": "Track `{...}`/nested strings in `!\"...\"` before masking (`(?i)sorry|admit|\\bstop\\b|\\baxiom\\b`); mask `r#\"...\"#` & `'\\\"'`; scan `admitGoal`, `constant`, `stop`",
+          "columns": {
+            "User / Engineer Intent": "Prevent admission bypass in interpolated strings or lexer drift",
+            "Recommended Tool / Idiom": "`code_only` + `ADMISSION` (`check_named_admissions.py`)",
+            "Actionable Recipe": "Track `{...}`/nested strings in `!\"...\"` before masking (`(?i)sorry|admit|\\bstop\\b|\\baxiom\\b`); mask `r#\"...\"#` & `'\\\"'`; scan `admitGoal`, `constant`, `stop`"
           }
         }
       ],
@@ -12476,6 +12597,17 @@
             "Symptom / Error / Bottleneck": "Bench, conformance, or downstream file uses `import all` on sealed module",
             "Root Cause": "Directory/owner-scoped DAG check skipped unowned roots or allowed wildcard prefixes",
             "Remediating Fix": "Enforce `SEALED_IMPORT_ALL_ALLOWLIST` across all non-`.lake` `.lean` files with exact reviewed `Path`s only (`scripts/check_dag.py`)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "Admission hidden in `s!\"...{sorry}...\"` or scanner misses `admitGoal`/`constant`/`stop`",
+          "cause": "Naive quote masking erased interpolated terms or desynced on `r#\"...\"#`/`'\\\"'`",
+          "fix": "Scan `!\"...\"` spans with `interpolation_end` before masking; handle `r#\"...\"#` & `'\\\"'`; extend `ADMISSION` (`check_named_admissions.py`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Admission hidden in `s!\"...{sorry}...\"` or scanner misses `admitGoal`/`constant`/`stop`",
+            "Root Cause": "Naive quote masking erased interpolated terms or desynced on `r#\"...\"#`/`'\\\"'`",
+            "Remediating Fix": "Scan `!\"...\"` spans with `interpolation_end` before masking; handle `r#\"...\"#` & `'\\\"'`; extend `ADMISSION` (`check_named_admissions.py`)"
           }
         }
       ]

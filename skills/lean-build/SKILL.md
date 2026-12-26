@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-upstream-pr
   - skill:lean-proof
 metadata:
-  version: 0.5.1
+  version: 0.5.2
   source_spec: skills/lean-build/SKILL.md
   last_reviewed: '2026-12-26'
 ---
@@ -55,6 +55,9 @@ metadata:
   / Schreier-Sims). Measured `46x` speedup on Rubik's cube `S_54` (`65s -> 1.4s`) and Janko `J_1` (`maxHeartbeats` timeout -> `28s`).
 - **Staged downstream consumer link check**: validate releases in a fresh project (`consumer_check.py`) requiring staged local paths (`../<name>`),
   building umbrella imports, `test_modules`, eligible `Examples/*.lean`, and a native FFI executable (`extGcd`). See handbook for details.
+- **Mathlib `.olean` cache-floor gate (`check_no_mathlib_rebuild.sh`)**: immediately after `lake exe cache get`,
+  count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` (capped at `10000`) and fail closed if `< 4000`
+  (vs ~6000 at Mathlib v4.30) to prevent silent 24-hour Mathlib rebuilds in CI. See handbook for diagnostic dumps.
 
 ## Handoffs
 - **Predecessors / successors**: inbound from `@lean-setup` or `@lean-proof`; outbound to `@lean-proof`, `@lean-mwe`, `@lean-bisect`, or `@lean-upstream-pr`.
