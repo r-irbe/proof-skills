@@ -22,7 +22,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.2
+  version: 0.5.3
   source_spec: skills/lean-specification/SKILL.md (this file)
   last_reviewed: '2026-12-26'
 ---
@@ -77,6 +77,11 @@ stage tracked by document templates.
   or `audited-emergency-value` (with audited call sites). Ban unclassified silent `none => fallback` total wrappers.
 - **Principle 7 (Scaffolding applies only to proofs):** never commit wrong-complexity placeholder `def`s; roll back
   the phase instead of weakening benchmarks. See handbook for full discipline and checklist.
+- **Single-Adapter Isolation (volatile toolchain APIs):** confine unstable internal imports (e.g.,
+  `Lean.Meta.Sym.Arith`) to one adapter library (`HexReflect` -> `Hex.Reflect`). Keep public ops
+  capability-polymorphic with no fixed transformer order so callers run in standalone `SymM` (`SymM.run` once) or
+  host `GoalM` (no nested `SymM.run`). Never duplicate `Sym.Arith.State`, call private helpers, or add a second
+  parser; audit pinned declarations and isolate upstream churn to that one adapter.
 ## Handoffs
 - **Predecessors:** `agent:gateway`, `skill:lean-research`.
 - **Successors:** `skill:lean-proof`, `skill:lean-proof-review`, `skill:lean-retro-methodology`.
