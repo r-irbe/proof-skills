@@ -66,6 +66,7 @@ def test_zero_broken_relative_markdown_links():
         if any(p in md.relative_to(ROOT).parts for p in (".git", ".worktrees", "node_modules", "tools")):
             continue
         stripped = re.sub(r"```.*?```", "", md.read_text(encoding="utf-8"), flags=re.DOTALL)
+        stripped = re.sub(r"`[^`\n]+`", "", stripped)
         for m in link_re.finditer(stripped):
             raw = m.group(1).strip()
             if not raw or raw.startswith(("http://", "https://", "mailto:", "#", "file://", "<")):

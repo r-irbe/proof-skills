@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 216,
-    "intent_phrasebook": 196,
-    "error_to_fix": 180,
-    "total_rows": 592
+    "goal_shape_templates": 217,
+    "intent_phrasebook": 197,
+    "error_to_fix": 181,
+    "total_rows": 595
   },
   "goal_shape_templates": [
     {
@@ -1103,6 +1103,18 @@
         "Primary Kernel Law(s)": "C-IR `@[csimp]` Verification Gate (`hex-dev-full/scripts/ci/check_rank_compiler.py`)",
         "Recommended AltProof Route": "`abstraction-concrete-duality` (`HexRank.Produce`, `HexRank.Polynomial`)",
         "Canonical Kernel Pattern / Tactic": "After `lake build`, scan `.lake/build/ir/*.c` inside `LEAN_EXPORT` caller bodies to verify `ref_calls == 0` and `impl_calls >= min_impl_calls`"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "`decide`/`rfl` stalled on `Array`/`Vector` (`DecidableEq`, `ofFn`, `map`, `zipWith`) across module boundary",
+      "route_or_concordance": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+      "template": "`abstraction-concrete-duality` (`namespace Hex`, `open scoped Hex`)",
+      "columns": {
+        "Goal / Term Shape": "`decide`/`rfl` stalled on `Array`/`Vector` (`DecidableEq`, `ofFn`, `map`, `zipWith`) across module boundary",
+        "Primary Kernel Law(s)": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+        "Recommended AltProof Route": "`abstraction-concrete-duality` (`namespace Hex`, `open scoped Hex`)",
+        "Canonical Kernel Pattern / Tactic": "Define `scoped instance (priority := 1100)` or `@[expose]` shims routed through exposed `List.*`, then `@[csimp]` back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`; remove at Lean `v4.35.0-rc1`)"
       }
     },
     {
@@ -3330,6 +3342,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Unblock `decide`/`rfl` on `Array`/`Vector` under the module system without slowing compiled code\"",
+      "tactic_or_idiom": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+      "notes": "Route `scoped instance (priority := 1100)` (`instDecidableEqArray`/`Vector`) and `@[expose]` shims (`ofFn'`, `map'`, `zipWith'`) through `List.*` for kernel reduction, then `@[csimp]` back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); drop at Lean `v4.35.0-rc1`",
+      "columns": {
+        "User / Engineer Intent": "\"Unblock `decide`/`rfl` on `Array`/`Vector` under the module system without slowing compiled code\"",
+        "Target Kernel Law(s)": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+        "Actionable Transformation Recipe": "Route `scoped instance (priority := 1100)` (`instDecidableEqArray`/`Vector`) and `@[expose]` shims (`ofFn'`, `map'`, `zipWith'`) through `List.*` for kernel reduction, then `@[csimp]` back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); drop at Lean `v4.35.0-rc1`"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "intent": "Prove ontology taxonomy is cycle-free",
       "tactic_or_idiom": "Assign integer stratum/depth and close with `omega`",
@@ -5397,6 +5420,17 @@
         "Symptom / Elaborator Error / Bottleneck": "Umbrella imports `@[csimp]` impl module, yet compiled bench stays slow",
         "Root Cause in `type_checker.cpp` / Lowering": "Silent compiler-replacement visibility drop leaves reference calls (`rowReduceWith`, `lowerCheck`, `dot`) in generated C; source import checks cannot see codegen",
         "Remediating Kernel Law(s) & Fix": "Run a post-build C-IR `@[csimp]` Verification Gate (`hex-dev-full/scripts/ci/check_rank_compiler.py`) over `.lake/build/ir/*.c`, asserting `ref_calls == 0` and expected `*Impl` call counts in `LEAN_EXPORT` caller bodies"
+      }
+    },
+    {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "`decide`/`rfl` gets stuck on `Array`/`Vector` equality, `ofFn`, `map`, or `zipWith` across a module boundary",
+      "cause": "Exposed core wrappers delegate to unexposed auxiliaries (`Array.instDecidableEqImpl`, derived `decEq`, `ofFn.go`, `map` loop, `zipWithMAux`) whose bodies are unavailable downstream",
+      "fix": "Add `scoped instance (priority := 1100)` / `@[expose]` `List`-routed shims inside `namespace Hex` (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`) with `@[csimp]` back-redirects to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); remove when toolchain reaches Lean `v4.35.0-rc1`",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "`decide`/`rfl` gets stuck on `Array`/`Vector` equality, `ofFn`, `map`, or `zipWith` across a module boundary",
+        "Root Cause in `type_checker.cpp` / Lowering": "Exposed core wrappers delegate to unexposed auxiliaries (`Array.instDecidableEqImpl`, derived `decEq`, `ofFn.go`, `map` loop, `zipWithMAux`) whose bodies are unavailable downstream",
+        "Remediating Kernel Law(s) & Fix": "Add `scoped instance (priority := 1100)` / `@[expose]` `List`-routed shims inside `namespace Hex` (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`) with `@[csimp]` back-redirects to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); remove when toolchain reaches Lean `v4.35.0-rc1`"
       }
     },
     {
@@ -8925,9 +8959,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 27,
-      "intent_count": 17,
-      "error_count": 16,
+      "goal_shape_count": 28,
+      "intent_count": 18,
+      "error_count": 17,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -9252,6 +9286,18 @@
             "Recommended AltProof Route": "`abstraction-concrete-duality` (`HexRank.Produce`, `HexRank.Polynomial`)",
             "Canonical Kernel Pattern / Tactic": "After `lake build`, scan `.lake/build/ir/*.c` inside `LEAN_EXPORT` caller bodies to verify `ref_calls == 0` and `impl_calls >= min_impl_calls`"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "`decide`/`rfl` stalled on `Array`/`Vector` (`DecidableEq`, `ofFn`, `map`, `zipWith`) across module boundary",
+          "route_or_concordance": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+          "template": "`abstraction-concrete-duality` (`namespace Hex`, `open scoped Hex`)",
+          "columns": {
+            "Goal / Term Shape": "`decide`/`rfl` stalled on `Array`/`Vector` (`DecidableEq`, `ofFn`, `map`, `zipWith`) across module boundary",
+            "Primary Kernel Law(s)": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+            "Recommended AltProof Route": "`abstraction-concrete-duality` (`namespace Hex`, `open scoped Hex`)",
+            "Canonical Kernel Pattern / Tactic": "Define `scoped instance (priority := 1100)` or `@[expose]` shims routed through exposed `List.*`, then `@[csimp]` back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`; remove at Lean `v4.35.0-rc1`)"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -9441,6 +9487,17 @@
             "Target Kernel Law(s)": "C-IR `@[csimp]` Verification Gate (`hex-dev-full/scripts/ci/check_rank_compiler.py`)",
             "Actionable Transformation Recipe": "After `lake build`, scan `.lake/build/ir/*.c` for `LEAN_EXPORT` caller bodies; assert zero reference calls (`rowReduceWith`, `lowerCheck`, `dot`) and expected `*Impl` call counts (`len(calls) >= 3`, `calls == ['Impl']`)"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Unblock `decide`/`rfl` on `Array`/`Vector` under the module system without slowing compiled code\"",
+          "tactic_or_idiom": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+          "notes": "Route `scoped instance (priority := 1100)` (`instDecidableEqArray`/`Vector`) and `@[expose]` shims (`ofFn'`, `map'`, `zipWith'`) through `List.*` for kernel reduction, then `@[csimp]` back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); drop at Lean `v4.35.0-rc1`",
+          "columns": {
+            "User / Engineer Intent": "\"Unblock `decide`/`rfl` on `Array`/`Vector` under the module system without slowing compiled code\"",
+            "Target Kernel Law(s)": "Scoped `List` kernel shim + `@[csimp]` back-redirect (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`)",
+            "Actionable Transformation Recipe": "Route `scoped instance (priority := 1100)` (`instDecidableEqArray`/`Vector`) and `@[expose]` shims (`ofFn'`, `map'`, `zipWith'`) through `List.*` for kernel reduction, then `@[csimp]` back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); drop at Lean `v4.35.0-rc1`"
+          }
         }
       ],
       "error_to_fix": [
@@ -9618,6 +9675,17 @@
             "Symptom / Elaborator Error / Bottleneck": "Umbrella imports `@[csimp]` impl module, yet compiled bench stays slow",
             "Root Cause in `type_checker.cpp` / Lowering": "Silent compiler-replacement visibility drop leaves reference calls (`rowReduceWith`, `lowerCheck`, `dot`) in generated C; source import checks cannot see codegen",
             "Remediating Kernel Law(s) & Fix": "Run a post-build C-IR `@[csimp]` Verification Gate (`hex-dev-full/scripts/ci/check_rank_compiler.py`) over `.lake/build/ir/*.c`, asserting `ref_calls == 0` and expected `*Impl` call counts in `LEAN_EXPORT` caller bodies"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "`decide`/`rfl` gets stuck on `Array`/`Vector` equality, `ofFn`, `map`, or `zipWith` across a module boundary",
+          "cause": "Exposed core wrappers delegate to unexposed auxiliaries (`Array.instDecidableEqImpl`, derived `decEq`, `ofFn.go`, `map` loop, `zipWithMAux`) whose bodies are unavailable downstream",
+          "fix": "Add `scoped instance (priority := 1100)` / `@[expose]` `List`-routed shims inside `namespace Hex` (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`) with `@[csimp]` back-redirects to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); remove when toolchain reaches Lean `v4.35.0-rc1`",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "`decide`/`rfl` gets stuck on `Array`/`Vector` equality, `ofFn`, `map`, or `zipWith` across a module boundary",
+            "Root Cause in `type_checker.cpp` / Lowering": "Exposed core wrappers delegate to unexposed auxiliaries (`Array.instDecidableEqImpl`, derived `decEq`, `ofFn.go`, `map` loop, `zipWithMAux`) whose bodies are unavailable downstream",
+            "Remediating Kernel Law(s) & Fix": "Add `scoped instance (priority := 1100)` / `@[expose]` `List`-routed shims inside `namespace Hex` (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`) with `@[csimp]` back-redirects to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`); remove when toolchain reaches Lean `v4.35.0-rc1`"
           }
         }
       ]
