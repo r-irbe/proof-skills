@@ -23,9 +23,9 @@ handoffs:
   - skill:lean-review-council
   - skill:lean-doc-sync
 metadata:
-  version: 0.5.0
-  source_spec: Unified from lean-enforcement, lean-axiom-closure, and lean-replay-verification
-  last_reviewed: 2026-11
+  version: 0.6.0
+  source_spec: Unified from lean-enforcement, lean-axiom-closure, lean-replay-verification, and Hex gates
+  last_reviewed: 2026-12
 ---
 
 # Lean 4 Deterministic Verification Gate
@@ -54,6 +54,17 @@ Pin the submission and independently supplied claim and toolchain. Compare the s
 the reference type, then check replay and transitive axiom closure separately. Record exact target and any
 skipped/unavailable checks; see
 [imported claim checks](../../references/handbooks/lean-verification-gate-handbook.md#imported-claim-checks).
+
+## Module-boundary & certificate-tactic gates
+
+- **Cross-module reducibility (`ModuleBoundaryTests.lean`)** -- Test `decide +kernel` / `rfl` from a separate
+  importing module to catch missing `@[expose]` under Lean 4's `module` system (`HexBasic.ModuleBoundaryTests`).
+- **Certificate reification & producer-exclusion audit** -- Reify via smart constructors with `Eq.refl true`
+  proof slots, disable `debug.skipKernelTC` and `Elab.async`, synchronously check a fresh `mkAuxTheorem`
+  (`.thmInfo`), separate `Except Error` outcomes (`.exhausted` / `.malformed` / `.rejected`), and scan proof
+  bodies/auxiliaries so no search/producer declarations leak into quoted proofs (`HexBerlekamp.CertificateSyntax`,
+  `HexBareiss.Kernel`, `HexRCF`). See
+  [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
 
 ## Recovery & STOP
 - Any custom `axiom`, `sorryAx`, `@[deprecated]` shim, or unapproved `Lean.ofReduceBool` / `Lean.trustCompiler`

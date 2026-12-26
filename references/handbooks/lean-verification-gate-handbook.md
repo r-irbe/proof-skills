@@ -35,6 +35,55 @@ commands. Record these build dependencies separately from the axioms in the
 kernel closure. Exercise input-bound certificate checkers with both a matching
 subject and an accepted certificate presented for a different subject.
 
+## Cross-Module Reducibility & Certificate-Tactic Gates
+
+1. **Cross-module `ModuleBoundaryTests.lean` reducibility gate (`HexBasic.ModuleBoundaryTests`).**
+   Under Lean 4's `module` system, a definition's body remains visible inside its
+   defining module even without `@[expose]`, so same-module `decide` / `rfl` tests
+   pass regardless of whether downstream callers can reduce the constant.
+   - Maintain a dedicated *separate importing* test module (`ModuleBoundaryTests.lean`)
+     that runs `decide`, `decide +kernel`, and `rfl` against every kernel-reducible
+     helper, container operation, and `DecidableEq` instance exposed across module
+     boundaries (e.g., `Array.map'`, `Array`/`Vector` equality, `ofFn'`, `zipWith'`,
+     `ExtTreeMap.foldl₂` / `mergeWith?`).
+   - Treat cross-module reduction failure as a hard blocker indicating a missing
+     `@[expose]` (or an unexposed transitive callee).
+
+2. **Certificate reification & producer-exclusion body audit
+   (`HexBerlekamp.CertificateSyntax`, `HexBareiss.Kernel`, `HexRCF`).**
+   Certificate-backed tactics must verify reified proof terms strictly through the
+   kernel while keeping resource limits, malformed inputs, and producer code isolated:
+   - **Smart-constructor `Expr` reification (`HexBerlekamp.CertificateSyntax`).**
+     Rebuild every certificate layer via public smart constructors
+     (`Hex.ZMod64.ofNat`, `Hex.FpPoly.ofCoeffs`, `boundsOfDecide`) instead of raw
+     structure literals, filling every `_ = true` / `_ = false` proof slot with
+     literal `Eq.refl true` (`reflTrue`) / `Eq.refl false` (`reflFalse`) so the
+     kernel checks all obligations by reduction alone with zero reliance on
+     elaborator-side evaluation.
+   - **Synchronous kernel check with bypass disabled (`HexRCF.Tactic`).**
+     Clear both `debug.skipKernelTC` and `Elab.async`
+     (`debug.skipKernelTC.set (Elab.async.set opts false) false`) when checking a
+     candidate proof; reject unresolved metavariables (`hasMVar`), check goal
+     agreement (`withNewMCtxDepth <| isDefEq`), verify `(← getEnv).hasUnsafe` is
+     false, run `checkAxioms` before and after
+     `mkAuxTheorem target proof (zetaDelta := true) (cache := false)`, and confirm
+     via `withoutExporting <| getConstInfo` that the resulting head constant is a
+     `.thmInfo`.
+   - **Structured `Except Error` budget separation (`HexBareiss.Kernel`).**
+     Distinguish resource declines, malformed inputs, and failed verification in a
+     typed error sum (`DetWitness.Error`: `.exhausted budget count limit` vs
+     `.malformed dimension` vs `.rejected`), and pair the validator with a
+     soundness theorem (`detWitnessBudgeted_check`) proving `.ok w` guarantees
+     `check w = true`. Similarly, distinguish malformed nested evidence from valid
+     refutation in three-valued replays (`HexRCF.Certificate.replay? : Option Bool`,
+     where `none` = malformed and `some false` = rejected).
+   - **Producer-exclusion body audit.**
+     Walk the quoted proof term and any generated auxiliary theorem bodies
+     (`proof.getUsedConstants` / transitive closure scan) to verify that no
+     search or certificate-producer declarations (elimination producers, untrusted
+     elaborator helpers, or oracle stubs) leak into the final proof object; only
+     the checker, smart constructors, and soundness lemmas may appear.
+
 ## Quick-Lookup Indexing Tables (`mathcomp-skills` Three-Entry-Point Pattern)
 
 ### Table 1: Goal-Shape-First (`templates` Entry Point)
@@ -45,6 +94,8 @@ subject and an accepted certificate presented for a different subject.
 | Module after `sorry` removal | `lake build <Module>` (cold replay) | Ensure `.olean` cache does not hide unchecked terms |
 | File missing `set_option autoImplicit false` | Static enforcement lint | Add `set_option autoImplicit false` immediately after `import` |
 | Standalone paper supplement `.tar.gz` | `scripts/lean/cold_kernel_replay.lean` | Replay 100% of slice `.olean` constants via `Lean.Kernel.Environment.replay` |
+| Kernel-reducible defs under Lean 4 `module` system | `ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`) | Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`) |
+| Certificate-backed tactic emitting quoted proof `Expr` | Smart-constructor reifier + `mkAuxTheorem` + body audit | `Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -53,6 +104,8 @@ subject and an accepted certificate presented for a different subject.
 | Lock down transitive axioms across corpus | `lean_axiom_closure` + `#print axioms` | Fail CI on `sorryAx`, custom `axiom`, or unapproved `Lean.ofReduceBool` |
 | Verify proofs survive fresh kernel check | `scripts/lean/replay_verify.sh` (`R1`--`R3`) | Cold `lake build` + `axiom_audit.py` + `Lean.Kernel.Environment.replay` |
 | Gate joint LaTeX paper + Lean supplement | `scripts/lean/paper_supplement_audit.py --strict` | Verify 0 `@[deprecated]` shims, 0 misnomers, `.bib` parity, and `INV-001` Unicode |
+| Verify `@[expose]` across Lean 4 `module` boundaries | `ModuleBoundaryTests.lean` | Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`) |
+| Audit certificate-tactic output & error budgets | `HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF` | Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -62,6 +115,8 @@ subject and an accepted certificate presented for a different subject.
 | `depends on axiom Lean.ofReduceBool` | `native_decide` or `bv_decide` used in strict kernel lane | Replace with `kernel_decide` (`rfl \| decide +kernel \| omega`) |
 | Green axiom gate missed renamed or newly added theorems | Stale generated `#print axioms` probe script (`GT-21`) | Run `python3 scripts/lean/axiom_audit.py --generate-script` and quote scanned counts |
 | Verdict cites external checker (`nanoda_lib`) that never ran | Unexecuted boilerplate or wrong-OS binary | Cite only tools physically executed (`Lean.Kernel.Environment.replay`) and quote coverage gaps |
+| Same-module `decide +kernel` passes, downstream importer fails | Missing `@[expose]` under Lean 4 `module` system | Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`) |
+| Certificate tactic hides bypass, conflates errors, or leaks producer | `debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body | Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers |
 
 ---
 
