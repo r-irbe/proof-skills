@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 222,
-    "intent_phrasebook": 202,
-    "error_to_fix": 186,
-    "total_rows": 610
+    "goal_shape_templates": 225,
+    "intent_phrasebook": 205,
+    "error_to_fix": 189,
+    "total_rows": 619
   },
   "goal_shape_templates": [
     {
@@ -1142,6 +1142,18 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Literal-constructed invariant struct (`Hex.Perm n`) with checked `O(n)` builder",
+      "route_or_concordance": "`by decide` defaults + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+      "template": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
+      "columns": {
+        "Goal / Term Shape": "Literal-constructed invariant struct (`Hex.Perm n`) with checked `O(n)` builder",
+        "Primary Kernel Law(s)": "`by decide` defaults + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+        "Recommended AltProof Route": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
+        "Canonical Kernel Pattern / Tactic": "Default proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); scatter candidate inverse and verify both inverse identities in `O(n)` via `@[csimp]`, proving exact match on both accept and reject (no `% n` coercion)"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "goal_shape": "Concept lattice subsumption `C  D`",
       "route_or_concordance": "`PartialOrder` / `Lattice`",
@@ -2074,6 +2086,28 @@
         "Goal / Term Shape": "Deterministic randomized / Las Vegas search in pure Lean",
         "Primary Tactic / Pattern": "Pure `Rand` threading + rejection sampling (`Hex.Rand`)",
         "Canonical Recipe / Notes": "Signature `Rand -> Except RandError (alpha x Rand)` (no `IO`/monad/global RNG); reject `c >= t - t % bound`; return `.exhausted attempts rand'` with advanced state"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Theorem spec paired with external-tool compatibility target (e.g., nauty)",
+      "route_or_concordance": "Decoupled Soundness vs Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+      "template": "Prove `iso_iff_canon_eq` over declarative `canonSpecKey` independently of nauty 2.9.3 conformance; share one refinement-code coordinate system without baking comparator assumptions into theorems",
+      "columns": {
+        "Goal / Term Shape": "Theorem spec paired with external-tool compatibility target (e.g., nauty)",
+        "Primary Tactic / Pattern": "Decoupled Soundness vs Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+        "Canonical Recipe / Notes": "Prove `iso_iff_canon_eq` over declarative `canonSpecKey` independently of nauty 2.9.3 conformance; share one refinement-code coordinate system without baking comparator assumptions into theorems"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Cross-RNG benchmark generator port (GMP vs LCG)",
+      "route_or_concordance": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+      "template": "Validate triangularity, size reduction, diagonal bit-length profiles (`<= 1`-bit float-vs-integer tolerance), block/circulant shapes, and modular sums (`h(1) = 0 mod q`) against committed golden manifest in CI",
+      "columns": {
+        "Goal / Term Shape": "Cross-RNG benchmark generator port (GMP vs LCG)",
+        "Primary Tactic / Pattern": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+        "Canonical Recipe / Notes": "Validate triangularity, size reduction, diagonal bit-length profiles (`<= 1`-bit float-vs-integer tolerance), block/circulant shapes, and modular sums (`h(1) = 0 mod q`) against committed golden manifest in CI"
       }
     },
     {
@@ -3432,6 +3466,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Construct literal `Perm` values cleanly and validate raw arrays in `O(n)`\"",
+      "tactic_or_idiom": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+      "notes": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries",
+      "columns": {
+        "User / Engineer Intent": "\"Construct literal `Perm` values cleanly and validate raw arrays in `O(n)`\"",
+        "Target Kernel Law(s)": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+        "Actionable Transformation Recipe": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "intent": "Prove ontology taxonomy is cycle-free",
       "tactic_or_idiom": "Assign integer stratum/depth and close with `omega`",
@@ -4320,6 +4365,28 @@
         "User / Engineer Intent": "Add deterministic bounded randomness for Las Vegas search",
         "Recommended Tool / Idiom": "Pure Deterministic `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`)",
         "Actionable Recipe": "Thread `Rand` explicitly (`Rand -> Except RandError (alpha x Rand)`), bound retries by `fuel`, eliminate modulo bias via `c < t - t % bound`, and return advanced `rand'` on `.exhausted`"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Keep Lean correctness theorems valid even if external compatibility target changes",
+      "tactic_or_idiom": "Decouple Soundness from External-Comparator Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+      "notes": "Separate Requirement 1 (`canonSpecKey` Lean theorems) from Requirement 2 (pinned nauty 2.9.3 conformance); share refinement-code seeding across spec, checker, and search so codes remain comparable",
+      "columns": {
+        "User / Engineer Intent": "Keep Lean correctness theorems valid even if external compatibility target changes",
+        "Recommended Tool / Idiom": "Decouple Soundness from External-Comparator Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+        "Actionable Recipe": "Separate Requirement 1 (`canonSpecKey` Lean theorems) from Requirement 2 (pinned nauty 2.9.3 conformance); share refinement-code seeding across spec, checker, and search so codes remain comparable"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Verify ported randomized benchmark generators in CI across mismatched RNGs",
+      "tactic_or_idiom": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+      "notes": "Run `--check` on committed matrices + `latticegen-golden.json`: check lower-triangular/size-reduced `ajtai` with `<= 1`-bit float-vs-exact profile tolerance, `[I,H;0,qI]` `q-ary`, circulant `ntru` (`h(1) = 0 mod q`), and `knapsack` unit blocks",
+      "columns": {
+        "User / Engineer Intent": "Verify ported randomized benchmark generators in CI across mismatched RNGs",
+        "Recommended Tool / Idiom": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+        "Actionable Recipe": "Run `--check` on committed matrices + `latticegen-golden.json`: check lower-triangular/size-reduced `ajtai` with `<= 1`-bit float-vs-exact profile tolerance, `[I,H;0,qI]` `q-ary`, circulant `ntru` (`h(1) = 0 mod q`), and `knapsack` unit blocks"
       }
     },
     {
@@ -5568,6 +5635,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
+      "cause": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
+      "fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
+        "Root Cause in `type_checker.cpp` / Lowering": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
+        "Remediating Kernel Law(s) & Fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "error_pattern": "Degenerate empty interval breaks Allen transitivity",
       "cause": "Missing `i.lo < i.hi` well-formedness invariant",
@@ -6390,6 +6468,28 @@
         "Symptom / Error / Bottleneck": "Modulo bias, replayed failing RNG stream, or hidden `IO`/global RNG in search",
         "Root Cause": "`next % bound`, discarding `rand'` on exhaustion, or monadic RNG state",
         "Remediating Fix": "Use rejection sampling (`c < t - t % bound`), return `.exhausted attempts rand'` carrying advanced state, prove `Rand.nat_lt`, and forbid `IO`/global RNG in consumer APIs"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Correctness theorem invalidated when external comparator (e.g., nauty) changes, or search/checker codes mismatch",
+      "cause": "Comparator assumptions baked into Lean theorems, or divergent refinement-code seeding",
+      "fix": "Anchor theorems on declarative Lean spec (`canonSpecKey`), leave comparator agreement to conformance tests, and share one refinement-code seed (parent cell count) across spec, checker, and search",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Correctness theorem invalidated when external comparator (e.g., nauty) changes, or search/checker codes mismatch",
+        "Root Cause": "Comparator assumptions baked into Lean theorems, or divergent refinement-code seeding",
+        "Remediating Fix": "Anchor theorems on declarative Lean spec (`canonSpecKey`), leave comparator agreement to conformance tests, and share one refinement-code seed (parent cell count) across spec, checker, and search"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Cross-RNG generator CI fails on entry-for-entry diff or exact-power float boundary (`32^1.2 = 64`)",
+      "cause": "Comparing GMP RNG output against POSIX LCG, or ignoring float `pow` vs exact integer root rounding",
+      "fix": "Validate structural envelopes via `--check` against committed inputs/golden manifest instead of raw entries; assert explicit `<= 1`-bit profile tolerance (`int((2d-i)^1.2)` vs `floor((2d-i)^(6/5))`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Cross-RNG generator CI fails on entry-for-entry diff or exact-power float boundary (`32^1.2 = 64`)",
+        "Root Cause": "Comparing GMP RNG output against POSIX LCG, or ignoring float `pow` vs exact integer root rounding",
+        "Remediating Fix": "Validate structural envelopes via `--check` against committed inputs/golden manifest instead of raw entries; assert explicit `<= 1`-bit profile tolerance (`int((2d-i)^1.2)` vs `floor((2d-i)^(6/5))`)"
       }
     },
     {
@@ -9126,9 +9226,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 30,
-      "intent_count": 20,
-      "error_count": 19,
+      "goal_shape_count": 31,
+      "intent_count": 21,
+      "error_count": 20,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -9489,6 +9589,18 @@
             "Recommended AltProof Route": "`abstraction-concrete-duality` (`@[csimp]`)",
             "Canonical Kernel Pattern / Tactic": "Prove `0 <= coeff < m` (e.g. even-`k` quadratic Hensel squares `m = p^(k/2)` to exact `p^k`, odd `k` overshoots to `p^(k+1)`), then drop `reduceModPow` in a `@[csimp]` twin keeping proofs on the unchanged spec"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Literal-constructed invariant struct (`Hex.Perm n`) with checked `O(n)` builder",
+          "route_or_concordance": "`by decide` defaults + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+          "template": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
+          "columns": {
+            "Goal / Term Shape": "Literal-constructed invariant struct (`Hex.Perm n`) with checked `O(n)` builder",
+            "Primary Kernel Law(s)": "`by decide` defaults + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+            "Recommended AltProof Route": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
+            "Canonical Kernel Pattern / Tactic": "Default proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); scatter candidate inverse and verify both inverse identities in `O(n)` via `@[csimp]`, proving exact match on both accept and reject (no `% n` coercion)"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -9711,6 +9823,17 @@
             "Target Kernel Law(s)": "Range-invariant canonicalization removal (`ZPoly.Canonical f m`, `hex-dev-full/HexHensel/SPEC/hex-hensel.md`)",
             "Actionable Transformation Recipe": "Prove `0 <= coeff < m` is preserved by `addModSquare`/`subModSquare` (and `ofWP` readback); drop `reduceModPow` only at even `k` (odd `k` overshoots to `p^(k+1)`) inside a `@[csimp]` twin paired with the unchanged reference"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Construct literal `Perm` values cleanly and validate raw arrays in `O(n)`\"",
+          "tactic_or_idiom": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+          "notes": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries",
+          "columns": {
+            "User / Engineer Intent": "\"Construct literal `Perm` values cleanly and validate raw arrays in `O(n)`\"",
+            "Target Kernel Law(s)": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+            "Actionable Transformation Recipe": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries"
+          }
         }
       ],
       "error_to_fix": [
@@ -9921,6 +10044,17 @@
             "Symptom / Elaborator Error / Bottleneck": "Quadratic Hensel step pays redundant `reduceModPow` (or skips it unsafely on odd `k`)",
             "Root Cause in `type_checker.cpp` / Lowering": "Even `k` lands exactly at `p^k` (`ZPoly.Canonical f m`), whereas odd `k` overshoots to `p^(k+1)`",
             "Remediating Kernel Law(s) & Fix": "Prove `ZPoly.Canonical` (`0 <= coeff < m`) from `reduceModSquare` / `ofWP`, skip `reduceModPow` only for even `k` (keeping odd-`k` descent and root-leaf reduction) via `@[csimp]` paired with the unchanged spec (`hex-dev-full/HexHensel/SPEC/hex-hensel.md`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
+          "cause": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
+          "fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
+            "Root Cause in `type_checker.cpp` / Lowering": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
+            "Remediating Kernel Law(s) & Fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)"
           }
         }
       ]
@@ -12516,9 +12650,9 @@
     "lean-specification-handbook": {
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
-      "goal_shape_count": 8,
-      "intent_count": 10,
-      "error_count": 9,
+      "goal_shape_count": 10,
+      "intent_count": 12,
+      "error_count": 11,
       "goal_shape_templates": [
         {
           "handbook": "lean-specification-handbook",
@@ -12606,6 +12740,28 @@
             "Goal / Term Shape": "Deterministic randomized / Las Vegas search in pure Lean",
             "Primary Tactic / Pattern": "Pure `Rand` threading + rejection sampling (`Hex.Rand`)",
             "Canonical Recipe / Notes": "Signature `Rand -> Except RandError (alpha x Rand)` (no `IO`/monad/global RNG); reject `c >= t - t % bound`; return `.exhausted attempts rand'` with advanced state"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Theorem spec paired with external-tool compatibility target (e.g., nauty)",
+          "route_or_concordance": "Decoupled Soundness vs Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+          "template": "Prove `iso_iff_canon_eq` over declarative `canonSpecKey` independently of nauty 2.9.3 conformance; share one refinement-code coordinate system without baking comparator assumptions into theorems",
+          "columns": {
+            "Goal / Term Shape": "Theorem spec paired with external-tool compatibility target (e.g., nauty)",
+            "Primary Tactic / Pattern": "Decoupled Soundness vs Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+            "Canonical Recipe / Notes": "Prove `iso_iff_canon_eq` over declarative `canonSpecKey` independently of nauty 2.9.3 conformance; share one refinement-code coordinate system without baking comparator assumptions into theorems"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Cross-RNG benchmark generator port (GMP vs LCG)",
+          "route_or_concordance": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+          "template": "Validate triangularity, size reduction, diagonal bit-length profiles (`<= 1`-bit float-vs-integer tolerance), block/circulant shapes, and modular sums (`h(1) = 0 mod q`) against committed golden manifest in CI",
+          "columns": {
+            "Goal / Term Shape": "Cross-RNG benchmark generator port (GMP vs LCG)",
+            "Primary Tactic / Pattern": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+            "Canonical Recipe / Notes": "Validate triangularity, size reduction, diagonal bit-length profiles (`<= 1`-bit float-vs-integer tolerance), block/circulant shapes, and modular sums (`h(1) = 0 mod q`) against committed golden manifest in CI"
           }
         }
       ],
@@ -12719,6 +12875,28 @@
             "Recommended Tool / Idiom": "Pure Deterministic `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`)",
             "Actionable Recipe": "Thread `Rand` explicitly (`Rand -> Except RandError (alpha x Rand)`), bound retries by `fuel`, eliminate modulo bias via `c < t - t % bound`, and return advanced `rand'` on `.exhausted`"
           }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Keep Lean correctness theorems valid even if external compatibility target changes",
+          "tactic_or_idiom": "Decouple Soundness from External-Comparator Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+          "notes": "Separate Requirement 1 (`canonSpecKey` Lean theorems) from Requirement 2 (pinned nauty 2.9.3 conformance); share refinement-code seeding across spec, checker, and search so codes remain comparable",
+          "columns": {
+            "User / Engineer Intent": "Keep Lean correctness theorems valid even if external compatibility target changes",
+            "Recommended Tool / Idiom": "Decouple Soundness from External-Comparator Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`)",
+            "Actionable Recipe": "Separate Requirement 1 (`canonSpecKey` Lean theorems) from Requirement 2 (pinned nauty 2.9.3 conformance); share refinement-code seeding across spec, checker, and search so codes remain comparable"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Verify ported randomized benchmark generators in CI across mismatched RNGs",
+          "tactic_or_idiom": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+          "notes": "Run `--check` on committed matrices + `latticegen-golden.json`: check lower-triangular/size-reduced `ajtai` with `<= 1`-bit float-vs-exact profile tolerance, `[I,H;0,qI]` `q-ary`, circulant `ntru` (`h(1) = 0 mod q`), and `knapsack` unit blocks",
+          "columns": {
+            "User / Engineer Intent": "Verify ported randomized benchmark generators in CI across mismatched RNGs",
+            "Recommended Tool / Idiom": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
+            "Actionable Recipe": "Run `--check` on committed matrices + `latticegen-golden.json`: check lower-triangular/size-reduced `ajtai` with `<= 1`-bit float-vs-exact profile tolerance, `[I,H;0,qI]` `q-ary`, circulant `ntru` (`h(1) = 0 mod q`), and `knapsack` unit blocks"
+          }
         }
       ],
       "error_to_fix": [
@@ -12819,6 +12997,28 @@
             "Symptom / Error / Bottleneck": "Modulo bias, replayed failing RNG stream, or hidden `IO`/global RNG in search",
             "Root Cause": "`next % bound`, discarding `rand'` on exhaustion, or monadic RNG state",
             "Remediating Fix": "Use rejection sampling (`c < t - t % bound`), return `.exhausted attempts rand'` carrying advanced state, prove `Rand.nat_lt`, and forbid `IO`/global RNG in consumer APIs"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Correctness theorem invalidated when external comparator (e.g., nauty) changes, or search/checker codes mismatch",
+          "cause": "Comparator assumptions baked into Lean theorems, or divergent refinement-code seeding",
+          "fix": "Anchor theorems on declarative Lean spec (`canonSpecKey`), leave comparator agreement to conformance tests, and share one refinement-code seed (parent cell count) across spec, checker, and search",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Correctness theorem invalidated when external comparator (e.g., nauty) changes, or search/checker codes mismatch",
+            "Root Cause": "Comparator assumptions baked into Lean theorems, or divergent refinement-code seeding",
+            "Remediating Fix": "Anchor theorems on declarative Lean spec (`canonSpecKey`), leave comparator agreement to conformance tests, and share one refinement-code seed (parent cell count) across spec, checker, and search"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Cross-RNG generator CI fails on entry-for-entry diff or exact-power float boundary (`32^1.2 = 64`)",
+          "cause": "Comparing GMP RNG output against POSIX LCG, or ignoring float `pow` vs exact integer root rounding",
+          "fix": "Validate structural envelopes via `--check` against committed inputs/golden manifest instead of raw entries; assert explicit `<= 1`-bit profile tolerance (`int((2d-i)^1.2)` vs `floor((2d-i)^(6/5))`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Cross-RNG generator CI fails on entry-for-entry diff or exact-power float boundary (`32^1.2 = 64`)",
+            "Root Cause": "Comparing GMP RNG output against POSIX LCG, or ignoring float `pow` vs exact integer root rounding",
+            "Remediating Fix": "Validate structural envelopes via `--check` against committed inputs/golden manifest instead of raw entries; assert explicit `<= 1`-bit profile tolerance (`int((2d-i)^1.2)` vs `floor((2d-i)^(6/5))`)"
           }
         }
       ]

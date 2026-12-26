@@ -21,7 +21,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.13.7
+  version: 0.13.8
   source_spec: KERNEL-LAW-01..48, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02, Hex
   last_reviewed: '2026-12-26'
 ---
@@ -61,6 +61,11 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
    Where a range invariant (`ZPoly.Canonical f m`, `0 <= coeff < m`) proves a canonicalization is the identity
    (`hex-dev-full/HexHensel/SPEC/hex-hensel.md`), skip redundant `reduceModPow` (e.g. even-exponent quadratic
    Hensel steps) via `@[csimp]` while keeping proofs on the unchanged reference algorithm.
+   For literal-constructed invariant structs (`Hex.Perm n`, `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`),
+   default proof fields to `:= by decide` so callers write `Perm.mk #v[1, 2, 0]` without boilerplate (`decide`
+   avoids root-namespace helper lifting at command scope). Compile checked construction in `O(n)` time/space via
+   `@[csimp]` by scattering a candidate inverse and checking both inverse identities, proving equality with the
+   spec so rejection (exact length, `< n`, distinct—never modulo-reducing indices) is preserved alongside acceptance.
    For non-scored `@[extern]` runtimes over proof-carrying
    context structs (`MontCtx`), `Prop` fields erase so data fields shift to C indices `0, 1, ...` (`UInt64` byte
    offsets `0, 8`); mark context params `@&` (`b_lean_obj_arg`) to cut RC inc/dec traffic and mirror changes in C.

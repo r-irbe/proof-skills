@@ -22,7 +22,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.4
+  version: 0.5.5
   source_spec: skills/lean-specification/SKILL.md (this file)
   last_reviewed: '2026-12-26'
 ---
@@ -93,6 +93,16 @@ stage tracked by document templates.
   Draw bounded values via rejection sampling (`c < t - t % bound` with `w = bound.log2 / 64 + 1`, `t = 1 <<< (64 * w)`)
   to eliminate modulo bias. Return `.exhausted attempts rand'` carrying the advanced state so callers resume rather
   than replay failed streams; treat splitmix64 as non-cryptographic and keep probability proofs on ideal samplers.
+- **Decouple Soundness from External-Comparator Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`):**
+  keep Lean correctness theorems (`Isomorphic G H <-> canon G = canon H` over declarative `canonSpecKey`) independent
+  of external-tool compatibility (e.g., pinned nauty 2.9.3 conformance). Share one coordinate system (seeding child
+  refinement codes with the parent's cell count) so recorded codes compare directly with the checker, without baking
+  comparator assumptions into any Lean theorem.
+- **Structural-Envelope `--check` Validation for Cross-RNG Generators (`hex-dev-full/scripts/dev/validate_latticegen.py`):**
+  when porting benchmark generators across RNGs (GMP vs POSIX LCG), entry-for-entry equality fails. Assert structural
+  envelopes in CI via `--check` against committed inputs and golden metadata: triangularity, size-reduction bounds,
+  diagonal bit-length profiles with explicit `<= 1`-bit float-vs-integer tolerance (`floor((2d-i)^(6/5))`),
+  block/circulant structure, and modular sum invariants (`h(1) = 0 mod q`).
 ## Handoffs
 - **Predecessors:** `agent:gateway`, `skill:lean-research`.
 - **Successors:** `skill:lean-proof`, `skill:lean-proof-review`, `skill:lean-retro-methodology`.
