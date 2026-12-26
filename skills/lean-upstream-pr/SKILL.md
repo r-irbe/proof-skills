@@ -21,9 +21,9 @@ handoffs:
   successors:
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   source_spec: Unified from lean-pr and lean-upstream-porting
-  last_reviewed: 2026-11
+  last_reviewed: '2026-12-26'
 ---
 
 # Lean 4 & Mathlib Upstream Porting and PR Lifecycle
@@ -47,6 +47,7 @@ Generalize reusable in-tree lemmas to Mathlib4/Stdlib conventions and manage the
 ## Recovery & STOP
 - Never push directly to `main`/`master` or open an external upstream PR without explicit human sign-off.
 - If `lean_search` finds an existing Mathlib lemma up to argument order or ring morphism, abort the port and replace the local copy with the Mathlib lemma.
+- **Upstream-ready stdlib extensions (`hex-dev-full/HexBasic/ExtTreeMap.lean`):** place missing stdlib helpers (`foldl₂`, `mergeWith?`) directly in the target stdlib namespace (`Std.ExtTreeMap`) using only stdlib types so they can be upstreamed independently. Delete local stdlib `def`s *in the same commit* that bumps the toolchain once landed upstream: unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures.
 
 ## Handoffs
 - **Predecessors:** `lean-proof-review`, `lean-proof-refactor`, `lean-mwe`.

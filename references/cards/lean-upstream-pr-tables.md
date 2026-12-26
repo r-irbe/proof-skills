@@ -16,6 +16,7 @@ skill_ref: "skills/lean-upstream-pr/SKILL.md"
 | :--- | :--- | :--- |
 | Reusable general lemma inside domain repo | Generalize + Mathlib4 style pass | Strip project wrappers, minimize typeclasses, verify `#lint` |
 | Multi-file upstream contribution | Stacked PR split (`<= 300 LOC` per PR) | Track dependencies via `- [ ] depends on: #NNN` |
+| Missing stdlib utility staged locally for upstreaming (`Std.ExtTreeMap`) | Namespace-local stdlib-only helper (`hex-dev-full/HexBasic/ExtTreeMap.lean`) | Define `foldl`/`mergeWith?` inside `Std.ExtTreeMap` using only stdlib types; delete in the same commit as the toolchain bump once upstreamed |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -23,6 +24,7 @@ skill_ref: "skills/lean-upstream-pr/SKILL.md"
 | :--- | :--- | :--- |
 | Check if lemma already exists in Mathlib | `lean_search(source: "loogle" | "code")` |
 | Prepare Mathlib4 PR description & labels | `feat(Topic): summary` + AI disclosure | Require explicit human approval before `gh pr create` |
+| Stage missing stdlib helpers (`foldl`, `mergeWith?`) for independent upstreaming | Upstream-ready stdlib extension (`hex-dev-full/HexBasic/ExtTreeMap.lean`) | Place directly in `Std.ExtTreeMap` using only stdlib types (no project wrappers); remove in the same commit that bumps the toolchain |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -30,3 +32,4 @@ skill_ref: "skills/lean-upstream-pr/SKILL.md"
 | :--- | :--- | :--- |
 | `#lint` fails on `docBlame` or `unusedArguments` | Missing `/-- ... -/` docstring or extra typeclass | Add Mathlib docstring and prune unused `[Fintype ]` hypotheses |
 | Upstream CI rejects `autoImplicit` reliance | Implicit free variables in signature | Bind all universe and type parameters explicitly |
+| Duplicate `def` collision after toolchain bump when a staged stdlib helper lands upstream | Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures | Delete the local stdlib copy in the same commit that bumps the toolchain (`hex-dev-full/HexBasic/ExtTreeMap.lean`) |

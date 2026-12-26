@@ -13,6 +13,7 @@ extracted_from: skills/lean-upstream-pr/SKILL.md
 | :--- | :--- | :--- |
 | Reusable general lemma inside domain repo | Generalize + Mathlib4 style pass | Strip project wrappers, minimize typeclasses, verify `#lint` |
 | Multi-file upstream contribution | Stacked PR split (`<= 300 LOC` per PR) | Track dependencies via `- [ ] depends on: #NNN` |
+| Missing stdlib utility staged locally for upstreaming (`Std.ExtTreeMap`) | Namespace-local stdlib-only helper (`hex-dev-full/HexBasic/ExtTreeMap.lean`) | Define `foldl₂`/`mergeWith?` inside `Std.ExtTreeMap` using only stdlib types; delete in the same commit as the toolchain bump once upstreamed |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -20,6 +21,7 @@ extracted_from: skills/lean-upstream-pr/SKILL.md
 | :--- | :--- | :--- |
 | Check if lemma already exists in Mathlib | `lean_search(source: "loogle" | "code")` | Search modulo commutativity and ring morphisms before porting |
 | Prepare Mathlib4 PR description & labels | `feat(Topic): summary` + AI disclosure | Require explicit human approval before `gh pr create` |
+| Stage missing stdlib helpers (`foldl₂`, `mergeWith?`) for independent upstreaming | Upstream-ready stdlib extension (`hex-dev-full/HexBasic/ExtTreeMap.lean`) | Place directly in `Std.ExtTreeMap` using only stdlib types (no project wrappers); remove in the same commit that bumps the toolchain |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -27,6 +29,7 @@ extracted_from: skills/lean-upstream-pr/SKILL.md
 | :--- | :--- | :--- |
 | `#lint` fails on `docBlame` or `unusedArguments` | Missing `/-- ... -/` docstring or extra typeclass | Add Mathlib docstring and prune unused `[Fintype α]` hypotheses |
 | Upstream CI rejects `autoImplicit` reliance | Implicit free variables in signature | Bind all universe and type parameters explicitly |
+| Duplicate `def` collision after toolchain bump when a staged stdlib helper lands upstream | Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures | Delete the local stdlib copy in the same commit that bumps the toolchain (`hex-dev-full/HexBasic/ExtTreeMap.lean`) |
 
 ---
 
@@ -146,6 +149,12 @@ review surface intact.
 - Reviewers weight the generalization framing: state the general form
   once, show the corpus use as the motivating instance, and keep the
   body laconic - every sentence must survive a maintainer's skim.
+
+## Upstream-Ready Stdlib Extension Hygiene (`hex-dev-full/HexBasic/ExtTreeMap.lean`)
+
+When a project needs general utilities missing from `Std` or `Init` (such as joint ordered traversal `foldl₂` or size-biased deletion-capable merge `mergeWith?` preserving argument order via `LawfulEqCmp`), place them directly in the target stdlib namespace (`Std.ExtTreeMap`) using **only** stdlib types so each helper can be upstreamed independently without carrying project dependencies.
+
+- **Same-commit deletion rule on toolchain bumps:** when a staged helper lands upstream, delete the local copy *in the same commit* that updates `lean-toolchain`. Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even when their signatures agree identically.
 
 ## Recovery
 

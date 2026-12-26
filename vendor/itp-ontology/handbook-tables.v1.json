@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 225,
-    "intent_phrasebook": 205,
-    "error_to_fix": 189,
-    "total_rows": 619
+    "goal_shape_templates": 229,
+    "intent_phrasebook": 209,
+    "error_to_fix": 193,
+    "total_rows": 631
   },
   "goal_shape_templates": [
     {
@@ -1154,6 +1154,18 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "Division-free characteristic-polynomial certificate (`O(n^4)` over any `CommRing`)",
+      "route_or_concordance": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+      "template": "`gmp-swar-word-packing`",
+      "columns": {
+        "Goal / Term Shape": "Division-free characteristic-polynomial certificate (`O(n^4)` over any `CommRing`)",
+        "Primary Kernel Law(s)": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+        "Recommended AltProof Route": "`gmp-swar-word-packing`",
+        "Canonical Kernel Pattern / Tactic": "Pack each block's columns in balanced base `2^K` so `B * w = next` becomes one packed dot product, and verify each Toeplitz convolution step via a single packed integer multiplication"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "goal_shape": "Concept lattice subsumption `C  D`",
       "route_or_concordance": "`PartialOrder` / `Lattice`",
@@ -1704,6 +1716,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "goal_shape": "Closed or computational algebraic equality (`charPoly A = p`) via certificate tactic",
+      "route_or_concordance": "Dual-mode tactic (`char_poly` vs `char_poly A`, `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+      "template": "Bare form closes goal in either orientation; argument form introduces `poly` and `charPoly_eq`",
+      "columns": {
+        "Goal Shape": "Closed or computational algebraic equality (`charPoly A = p`) via certificate tactic",
+        "First-Choice Tactic": "Dual-mode tactic (`char_poly` vs `char_poly A`, `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+        "Fallback Tactic": "Bare form closes goal in either orientation; argument form introduces `poly` and `charPoly_eq`"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "goal_shape": "Proof `> 50 LOC` with repeated sub-block",
       "route_or_concordance": "`CUT` -> private/module helper lemma",
@@ -2111,6 +2134,17 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Combinatorial subset/minor enumeration shared with external oracle scripts",
+      "route_or_concordance": "Explicit Enumeration-Order & Zero-Boundary Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+      "template": "State colexicographic vs lexicographic order explicitly (`selectedColumnTuples r n` groups by last entry) and fix `r = 0` (`[#v[]]`, `0 x 0` det = `1`) by definition",
+      "columns": {
+        "Goal / Term Shape": "Combinatorial subset/minor enumeration shared with external oracle scripts",
+        "Primary Tactic / Pattern": "Explicit Enumeration-Order & Zero-Boundary Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+        "Canonical Recipe / Notes": "State colexicographic vs lexicographic order explicitly (`selectedColumnTuples r n` groups by last entry) and fix `r = 0` (`[#v[]]`, `0 x 0` det = `1`) by definition"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "goal_shape": "`theorem foo (h : P) : P := h` or `x = x`",
       "route_or_concordance": "`FIDELITY-01` / `FIDELITY-02` Tautology",
@@ -2218,6 +2252,17 @@
         "Goal / Term Shape": "Multi-file upstream contribution",
         "Primary Tactic / Pattern": "Stacked PR split (`<= 300 LOC` per PR)",
         "Canonical Recipe / Notes": "Track dependencies via `- [ ] depends on: #NNN`"
+      }
+    },
+    {
+      "handbook": "lean-upstream-pr-handbook",
+      "goal_shape": "Missing stdlib utility staged locally for upstreaming (`Std.ExtTreeMap`)",
+      "route_or_concordance": "Namespace-local stdlib-only helper (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+      "template": "Define `foldl`/`mergeWith?` inside `Std.ExtTreeMap` using only stdlib types; delete in the same commit as the toolchain bump once upstreamed",
+      "columns": {
+        "Goal / Term Shape": "Missing stdlib utility staged locally for upstreaming (`Std.ExtTreeMap`)",
+        "Primary Tactic / Pattern": "Namespace-local stdlib-only helper (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+        "Canonical Recipe / Notes": "Define `foldl`/`mergeWith?` inside `Std.ExtTreeMap` using only stdlib types; delete in the same commit as the toolchain bump once upstreamed"
       }
     },
     {
@@ -3477,6 +3522,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Verify a Samuelson-Berkowitz characteristic polynomial in the kernel without pivoting or division\"",
+      "tactic_or_idiom": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+      "notes": "Pack block columns in balanced base `2^K` so `B * w = next` collapses to one dot product; supply each full Toeplitz convolution product and check it with a single packed integer multiplication",
+      "columns": {
+        "User / Engineer Intent": "\"Verify a Samuelson-Berkowitz characteristic polynomial in the kernel without pivoting or division\"",
+        "Target Kernel Law(s)": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+        "Actionable Transformation Recipe": "Pack block columns in balanced base `2^K` so `B * w = next` collapses to one dot product; supply each full Toeplitz convolution product and check it with a single packed integer multiplication"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "intent": "Prove ontology taxonomy is cycle-free",
       "tactic_or_idiom": "Assign integer stratum/depth and close with `omega`",
@@ -3994,6 +4050,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "intent": "Support both goal-closing and hypothesis-introducing modes in one certificate tactic",
+      "tactic_or_idiom": "Dual-mode tactic (`char_poly` vs `char_poly A`)",
+      "notes": "Bare `char_poly` closes `charPoly A = p` (either orientation); `char_poly A` introduces `poly` and `charPoly_eq` into local context",
+      "columns": {
+        "Proving Intent": "Support both goal-closing and hypothesis-introducing modes in one certificate tactic",
+        "Canonical Action (`lean-lsp` + Lean 4)": "Dual-mode tactic (`char_poly` vs `char_poly A`)",
+        "Notes": "Bare `char_poly` closes `charPoly A = p` (either orientation); `char_poly A` introduces `poly` and `charPoly_eq` into local context"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "intent": "Slim a long proof corpus without regressions",
       "tactic_or_idiom": "`scripts/lean/proof_quality.py` + `CUT / CONSIDERED-NEGATIVE / DEFER`",
@@ -4390,6 +4457,17 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "intent": "Keep Lean subset/minor enumeration aligned with Python/external oracle scripts",
+      "tactic_or_idiom": "Explicit Enumeration-Order Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+      "notes": "Document colexicographic ordering (`01, 02, 12, 03, 13, 23`) explicitly so Python `itertools.combinations` callers sort by reversed tuple; fix `r = 0` in the definition",
+      "columns": {
+        "User / Engineer Intent": "Keep Lean subset/minor enumeration aligned with Python/external oracle scripts",
+        "Recommended Tool / Idiom": "Explicit Enumeration-Order Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+        "Actionable Recipe": "Document colexicographic ordering (`01, 02, 12, 03, 13, 23`) explicitly so Python `itertools.combinations` callers sort by reversed tuple; fix `r = 0` in the definition"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "intent": "Triage static vacuity/truncation scanner findings",
       "tactic_or_idiom": "`lean_diagnostics` + `lean_counterexample_search`",
@@ -4475,6 +4553,17 @@
         "User / Engineer Intent": "Prepare Mathlib4 PR description & labels",
         "Recommended Tool / Idiom": "`feat(Topic): summary` + AI disclosure",
         "Actionable Recipe": "Require explicit human approval before `gh pr create`"
+      }
+    },
+    {
+      "handbook": "lean-upstream-pr-handbook",
+      "intent": "Stage missing stdlib helpers (`foldl`, `mergeWith?`) for independent upstreaming",
+      "tactic_or_idiom": "Upstream-ready stdlib extension (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+      "notes": "Place directly in `Std.ExtTreeMap` using only stdlib types (no project wrappers); remove in the same commit that bumps the toolchain",
+      "columns": {
+        "User / Engineer Intent": "Stage missing stdlib helpers (`foldl`, `mergeWith?`) for independent upstreaming",
+        "Recommended Tool / Idiom": "Upstream-ready stdlib extension (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+        "Actionable Recipe": "Place directly in `Std.ExtTreeMap` using only stdlib types (no project wrappers); remove in the same commit that bumps the toolchain"
       }
     },
     {
@@ -5646,6 +5735,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "Berkowitz kernel certificate blows up on `O(n^4)` scalar matvec and Toeplitz products",
+      "cause": "Checking each matrix-vector entry and convolution coefficient separately in WHNF",
+      "fix": "Pack each block's columns in balanced base `2^K` so `B * w = next` is one dot product and verify each Toeplitz step with one packed integer multiplication (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "Berkowitz kernel certificate blows up on `O(n^4)` scalar matvec and Toeplitz products",
+        "Root Cause in `type_checker.cpp` / Lowering": "Checking each matrix-vector entry and convolution coefficient separately in WHNF",
+        "Remediating Kernel Law(s) & Fix": "Pack each block's columns in balanced base `2^K` so `B * w = next` is one dot product and verify each Toeplitz step with one packed integer multiplication (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "error_pattern": "Degenerate empty interval breaks Allen transitivity",
       "cause": "Missing `i.lo < i.hi` well-formedness invariant",
@@ -6086,6 +6186,17 @@
       }
     },
     {
+      "handbook": "lean-proof-handbook",
+      "error_pattern": "Certificate tactic only matches one equality orientation or cannot compute-and-introduce a witness",
+      "cause": "P5",
+      "fix": "Provide dual-mode syntax (`char_poly` closing `charPoly A = p` in either orientation, `char_poly A` introducing `poly` and `charPoly_eq`; `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+      "columns": {
+        "Compiler / LSP Error": "Certificate tactic only matches one equality orientation or cannot compute-and-introduce a witness",
+        "Priority": "P5",
+        "Deterministic Fix": "Provide dual-mode syntax (`char_poly` closing `charPoly A = p` in either orientation, `char_poly A` introducing `poly` and `charPoly_eq`; `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)"
+      }
+    },
+    {
       "handbook": "lean-proof-refactor-handbook",
       "error_pattern": "Extracted helper requires 9+ awkward context variables",
       "cause": "Cut boundary sliced mid-tactic state",
@@ -6493,6 +6604,17 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Oracle minor/subset order mismatches Lean output, or `r = 0` triggers special-case divergence",
+      "cause": "Python `itertools.combinations` emits lexicographic order while Lean emits colexicographic order; empty boundary left implicit",
+      "fix": "Declare ordering explicitly in SPEC (external oracles sort by reversed tuple) and fix `r = 0` (`selectedColumnTuples 0 n = [#v[]]`, `0 x 0` det = `1`) by definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Oracle minor/subset order mismatches Lean output, or `r = 0` triggers special-case divergence",
+        "Root Cause": "Python `itertools.combinations` emits lexicographic order while Lean emits colexicographic order; empty boundary left implicit",
+        "Remediating Fix": "Declare ordering explicitly in SPEC (external oracles sort by reversed tuple) and fix `r = 0` (`selectedColumnTuples 0 n = [#v[]]`, `0 x 0` det = `1`) by definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "error_pattern": "Scanner flags `a + b >= 0` on `Nat` (`FIDELITY-03`)",
       "cause": "Unsigned `Nat` makes `>= 0` unconditionally true",
@@ -6578,6 +6700,17 @@
         "Symptom / Error / Bottleneck": "Upstream CI rejects `autoImplicit` reliance",
         "Root Cause": "Implicit free variables in signature",
         "Remediating Fix": "Bind all universe and type parameters explicitly"
+      }
+    },
+    {
+      "handbook": "lean-upstream-pr-handbook",
+      "error_pattern": "Duplicate `def` collision after toolchain bump when a staged stdlib helper lands upstream",
+      "cause": "Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures",
+      "fix": "Delete the local stdlib copy in the same commit that bumps the toolchain (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Duplicate `def` collision after toolchain bump when a staged stdlib helper lands upstream",
+        "Root Cause": "Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures",
+        "Remediating Fix": "Delete the local stdlib copy in the same commit that bumps the toolchain (`hex-dev-full/HexBasic/ExtTreeMap.lean`)"
       }
     },
     {
@@ -9226,9 +9359,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 31,
-      "intent_count": 21,
-      "error_count": 20,
+      "goal_shape_count": 32,
+      "intent_count": 22,
+      "error_count": 21,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -9601,6 +9734,18 @@
             "Recommended AltProof Route": "`abstraction-concrete-duality` (`Hex.Perm.mk`)",
             "Canonical Kernel Pattern / Tactic": "Default proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); scatter candidate inverse and verify both inverse identities in `O(n)` via `@[csimp]`, proving exact match on both accept and reject (no `% n` coercion)"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "Division-free characteristic-polynomial certificate (`O(n^4)` over any `CommRing`)",
+          "route_or_concordance": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+          "template": "`gmp-swar-word-packing`",
+          "columns": {
+            "Goal / Term Shape": "Division-free characteristic-polynomial certificate (`O(n^4)` over any `CommRing`)",
+            "Primary Kernel Law(s)": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+            "Recommended AltProof Route": "`gmp-swar-word-packing`",
+            "Canonical Kernel Pattern / Tactic": "Pack each block's columns in balanced base `2^K` so `B * w = next` becomes one packed dot product, and verify each Toeplitz convolution step via a single packed integer multiplication"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -9834,6 +9979,17 @@
             "Target Kernel Law(s)": "`by decide` default proof fields + `O(n)` scatter-inverse `@[csimp]` (`hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)",
             "Actionable Transformation Recipe": "Default both `Perm` proof fields to `:= by decide` so `Perm.mk #v[1, 2, 0]` / `{ vec := #v[1, 2, 0] }` needs no proof terms; compile checked construction via `@[csimp]` scattering a candidate inverse and checking both inverse identities, preserving rejection of wrong length, `>= n`, and duplicate entries"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Verify a Samuelson-Berkowitz characteristic polynomial in the kernel without pivoting or division\"",
+          "tactic_or_idiom": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+          "notes": "Pack block columns in balanced base `2^K` so `B * w = next` collapses to one dot product; supply each full Toeplitz convolution product and check it with a single packed integer multiplication",
+          "columns": {
+            "User / Engineer Intent": "\"Verify a Samuelson-Berkowitz characteristic polynomial in the kernel without pivoting or division\"",
+            "Target Kernel Law(s)": "Packed-column matvec + single-mul convolution Berkowitz cert (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+            "Actionable Transformation Recipe": "Pack block columns in balanced base `2^K` so `B * w = next` collapses to one dot product; supply each full Toeplitz convolution product and check it with a single packed integer multiplication"
+          }
         }
       ],
       "error_to_fix": [
@@ -10055,6 +10211,17 @@
             "Symptom / Elaborator Error / Bottleneck": "Checked `Perm` builder is `O(n^2)`, accepts out-of-range indices via `% n`, or literal construction needs boilerplate proofs",
             "Root Cause in `type_checker.cpp` / Lowering": "Pairwise nodup check, silent modulo reduction, or manual proof args on `Perm.mk`",
             "Remediating Kernel Law(s) & Fix": "Default `Perm` proof fields to `:= by decide` (`Perm.mk #v[1, 2, 0]`); compile checked construction in `O(n)` by scattering a candidate inverse and verifying both inverse identities via `@[csimp]`, proved equal to the spec on both acceptance and rejection (exact length `n`, entries `< n`, distinct; `hex-dev-full/HexPermGroup/SPEC/hex-perm-group.md`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "Berkowitz kernel certificate blows up on `O(n^4)` scalar matvec and Toeplitz products",
+          "cause": "Checking each matrix-vector entry and convolution coefficient separately in WHNF",
+          "fix": "Pack each block's columns in balanced base `2^K` so `B * w = next` is one dot product and verify each Toeplitz step with one packed integer multiplication (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "Berkowitz kernel certificate blows up on `O(n^4)` scalar matvec and Toeplitz products",
+            "Root Cause in `type_checker.cpp` / Lowering": "Checking each matrix-vector entry and convolution coefficient separately in WHNF",
+            "Remediating Kernel Law(s) & Fix": "Pack each block's columns in balanced base `2^K` so `B * w = next` is one dot product and verify each Toeplitz step with one packed integer multiplication (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)"
           }
         }
       ]
@@ -11356,9 +11523,9 @@
     "lean-proof-handbook": {
       "file": "references/handbooks/lean-proof-handbook.md",
       "skill_ref": "skills/lean-proof/SKILL.md",
-      "goal_shape_count": 9,
-      "intent_count": 9,
-      "error_count": 12,
+      "goal_shape_count": 10,
+      "intent_count": 10,
+      "error_count": 13,
       "goal_shape_templates": [
         {
           "handbook": "lean-proof-handbook",
@@ -11457,6 +11624,17 @@
             "Goal Shape": "Proof-carrying `ExtTreeMap` structure (`MvPoly`) invariant & `DecidableEq`",
             "First-Choice Tactic": "`terms.get? m = some c` / `forall m, terms.get? m != some 0` + `toList_inj`",
             "Fallback Tactic": "Type binders explicitly; compare `toList` + proof irrelevance instead of derived `BEq` or `Vector.compare`"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "goal_shape": "Closed or computational algebraic equality (`charPoly A = p`) via certificate tactic",
+          "route_or_concordance": "Dual-mode tactic (`char_poly` vs `char_poly A`, `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+          "template": "Bare form closes goal in either orientation; argument form introduces `poly` and `charPoly_eq`",
+          "columns": {
+            "Goal Shape": "Closed or computational algebraic equality (`charPoly A = p`) via certificate tactic",
+            "First-Choice Tactic": "Dual-mode tactic (`char_poly` vs `char_poly A`, `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+            "Fallback Tactic": "Bare form closes goal in either orientation; argument form introduces `poly` and `charPoly_eq`"
           }
         }
       ],
@@ -11558,6 +11736,17 @@
             "Proving Intent": "Write proof-field invariant & `DecidableEq` on `ExtTreeMap`-backed structure",
             "Canonical Action (`lean-lsp` + Lean 4)": "Explicit `terms.get? m = some c` (or `forall m, terms.get? m != some 0`) + `toList_inj`",
             "Notes": "Avoid `terms[m]?` (stuck `GetElem?` mvar), derived `BEq`, `deriving DecidableEq`, and `Vector.compare`"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "intent": "Support both goal-closing and hypothesis-introducing modes in one certificate tactic",
+          "tactic_or_idiom": "Dual-mode tactic (`char_poly` vs `char_poly A`)",
+          "notes": "Bare `char_poly` closes `charPoly A = p` (either orientation); `char_poly A` introduces `poly` and `charPoly_eq` into local context",
+          "columns": {
+            "Proving Intent": "Support both goal-closing and hypothesis-introducing modes in one certificate tactic",
+            "Canonical Action (`lean-lsp` + Lean 4)": "Dual-mode tactic (`char_poly` vs `char_poly A`)",
+            "Notes": "Bare `char_poly` closes `charPoly A = p` (either orientation); `char_poly A` introduces `poly` and `charPoly_eq` into local context"
           }
         }
       ],
@@ -11692,6 +11881,17 @@
             "Compiler / LSP Error": "`deriving DecidableEq` fails on proof-field structure, or `decide`/`rfl` stalls downstream",
             "Priority": "P3",
             "Deterministic Fix": "Compare ordered `toList` under `[DecidableEq R]`, apply `Std.ExtTreeMap.toList_inj` + proof irrelevance; avoid derived `BEq`, `Array.instDecidableEq`, and `Vector.compare`"
+          }
+        },
+        {
+          "handbook": "lean-proof-handbook",
+          "error_pattern": "Certificate tactic only matches one equality orientation or cannot compute-and-introduce a witness",
+          "cause": "P5",
+          "fix": "Provide dual-mode syntax (`char_poly` closing `charPoly A = p` in either orientation, `char_poly A` introducing `poly` and `charPoly_eq`; `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)",
+          "columns": {
+            "Compiler / LSP Error": "Certificate tactic only matches one equality orientation or cannot compute-and-introduce a witness",
+            "Priority": "P5",
+            "Deterministic Fix": "Provide dual-mode syntax (`char_poly` closing `charPoly A = p` in either orientation, `char_poly A` introducing `poly` and `charPoly_eq`; `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`)"
           }
         }
       ]
@@ -12650,9 +12850,9 @@
     "lean-specification-handbook": {
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
-      "goal_shape_count": 10,
-      "intent_count": 12,
-      "error_count": 11,
+      "goal_shape_count": 11,
+      "intent_count": 13,
+      "error_count": 12,
       "goal_shape_templates": [
         {
           "handbook": "lean-specification-handbook",
@@ -12762,6 +12962,17 @@
             "Goal / Term Shape": "Cross-RNG benchmark generator port (GMP vs LCG)",
             "Primary Tactic / Pattern": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
             "Canonical Recipe / Notes": "Validate triangularity, size reduction, diagonal bit-length profiles (`<= 1`-bit float-vs-integer tolerance), block/circulant shapes, and modular sums (`h(1) = 0 mod q`) against committed golden manifest in CI"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Combinatorial subset/minor enumeration shared with external oracle scripts",
+          "route_or_concordance": "Explicit Enumeration-Order & Zero-Boundary Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+          "template": "State colexicographic vs lexicographic order explicitly (`selectedColumnTuples r n` groups by last entry) and fix `r = 0` (`[#v[]]`, `0 x 0` det = `1`) by definition",
+          "columns": {
+            "Goal / Term Shape": "Combinatorial subset/minor enumeration shared with external oracle scripts",
+            "Primary Tactic / Pattern": "Explicit Enumeration-Order & Zero-Boundary Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+            "Canonical Recipe / Notes": "State colexicographic vs lexicographic order explicitly (`selectedColumnTuples r n` groups by last entry) and fix `r = 0` (`[#v[]]`, `0 x 0` det = `1`) by definition"
           }
         }
       ],
@@ -12897,6 +13108,17 @@
             "Recommended Tool / Idiom": "Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`)",
             "Actionable Recipe": "Run `--check` on committed matrices + `latticegen-golden.json`: check lower-triangular/size-reduced `ajtai` with `<= 1`-bit float-vs-exact profile tolerance, `[I,H;0,qI]` `q-ary`, circulant `ntru` (`h(1) = 0 mod q`), and `knapsack` unit blocks"
           }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Keep Lean subset/minor enumeration aligned with Python/external oracle scripts",
+          "tactic_or_idiom": "Explicit Enumeration-Order Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+          "notes": "Document colexicographic ordering (`01, 02, 12, 03, 13, 23`) explicitly so Python `itertools.combinations` callers sort by reversed tuple; fix `r = 0` in the definition",
+          "columns": {
+            "User / Engineer Intent": "Keep Lean subset/minor enumeration aligned with Python/external oracle scripts",
+            "Recommended Tool / Idiom": "Explicit Enumeration-Order Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+            "Actionable Recipe": "Document colexicographic ordering (`01, 02, 12, 03, 13, 23`) explicitly so Python `itertools.combinations` callers sort by reversed tuple; fix `r = 0` in the definition"
+          }
         }
       ],
       "error_to_fix": [
@@ -13019,6 +13241,17 @@
             "Symptom / Error / Bottleneck": "Cross-RNG generator CI fails on entry-for-entry diff or exact-power float boundary (`32^1.2 = 64`)",
             "Root Cause": "Comparing GMP RNG output against POSIX LCG, or ignoring float `pow` vs exact integer root rounding",
             "Remediating Fix": "Validate structural envelopes via `--check` against committed inputs/golden manifest instead of raw entries; assert explicit `<= 1`-bit profile tolerance (`int((2d-i)^1.2)` vs `floor((2d-i)^(6/5))`)"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Oracle minor/subset order mismatches Lean output, or `r = 0` triggers special-case divergence",
+          "cause": "Python `itertools.combinations` emits lexicographic order while Lean emits colexicographic order; empty boundary left implicit",
+          "fix": "Declare ordering explicitly in SPEC (external oracles sort by reversed tuple) and fix `r = 0` (`selectedColumnTuples 0 n = [#v[]]`, `0 x 0` det = `1`) by definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Oracle minor/subset order mismatches Lean output, or `r = 0` triggers special-case divergence",
+            "Root Cause": "Python `itertools.combinations` emits lexicographic order while Lean emits colexicographic order; empty boundary left implicit",
+            "Remediating Fix": "Declare ordering explicitly in SPEC (external oracles sort by reversed tuple) and fix `r = 0` (`selectedColumnTuples 0 n = [#v[]]`, `0 x 0` det = `1`) by definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)"
           }
         }
       ]
@@ -13272,9 +13505,9 @@
     "lean-upstream-pr-handbook": {
       "file": "references/handbooks/lean-upstream-pr-handbook.md",
       "skill_ref": "skills/lean-upstream-pr/SKILL.md",
-      "goal_shape_count": 2,
-      "intent_count": 2,
-      "error_count": 2,
+      "goal_shape_count": 3,
+      "intent_count": 3,
+      "error_count": 3,
       "goal_shape_templates": [
         {
           "handbook": "lean-upstream-pr-handbook",
@@ -13296,6 +13529,17 @@
             "Goal / Term Shape": "Multi-file upstream contribution",
             "Primary Tactic / Pattern": "Stacked PR split (`<= 300 LOC` per PR)",
             "Canonical Recipe / Notes": "Track dependencies via `- [ ] depends on: #NNN`"
+          }
+        },
+        {
+          "handbook": "lean-upstream-pr-handbook",
+          "goal_shape": "Missing stdlib utility staged locally for upstreaming (`Std.ExtTreeMap`)",
+          "route_or_concordance": "Namespace-local stdlib-only helper (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+          "template": "Define `foldl`/`mergeWith?` inside `Std.ExtTreeMap` using only stdlib types; delete in the same commit as the toolchain bump once upstreamed",
+          "columns": {
+            "Goal / Term Shape": "Missing stdlib utility staged locally for upstreaming (`Std.ExtTreeMap`)",
+            "Primary Tactic / Pattern": "Namespace-local stdlib-only helper (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+            "Canonical Recipe / Notes": "Define `foldl`/`mergeWith?` inside `Std.ExtTreeMap` using only stdlib types; delete in the same commit as the toolchain bump once upstreamed"
           }
         }
       ],
@@ -13321,6 +13565,17 @@
             "Recommended Tool / Idiom": "`feat(Topic): summary` + AI disclosure",
             "Actionable Recipe": "Require explicit human approval before `gh pr create`"
           }
+        },
+        {
+          "handbook": "lean-upstream-pr-handbook",
+          "intent": "Stage missing stdlib helpers (`foldl`, `mergeWith?`) for independent upstreaming",
+          "tactic_or_idiom": "Upstream-ready stdlib extension (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+          "notes": "Place directly in `Std.ExtTreeMap` using only stdlib types (no project wrappers); remove in the same commit that bumps the toolchain",
+          "columns": {
+            "User / Engineer Intent": "Stage missing stdlib helpers (`foldl`, `mergeWith?`) for independent upstreaming",
+            "Recommended Tool / Idiom": "Upstream-ready stdlib extension (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+            "Actionable Recipe": "Place directly in `Std.ExtTreeMap` using only stdlib types (no project wrappers); remove in the same commit that bumps the toolchain"
+          }
         }
       ],
       "error_to_fix": [
@@ -13344,6 +13599,17 @@
             "Symptom / Error / Bottleneck": "Upstream CI rejects `autoImplicit` reliance",
             "Root Cause": "Implicit free variables in signature",
             "Remediating Fix": "Bind all universe and type parameters explicitly"
+          }
+        },
+        {
+          "handbook": "lean-upstream-pr-handbook",
+          "error_pattern": "Duplicate `def` collision after toolchain bump when a staged stdlib helper lands upstream",
+          "cause": "Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures",
+          "fix": "Delete the local stdlib copy in the same commit that bumps the toolchain (`hex-dev-full/HexBasic/ExtTreeMap.lean`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Duplicate `def` collision after toolchain bump when a staged stdlib helper lands upstream",
+            "Root Cause": "Unlike theorem shims, duplicate `def`s cannot coexist across imported modules even with identical signatures",
+            "Remediating Fix": "Delete the local stdlib copy in the same commit that bumps the toolchain (`hex-dev-full/HexBasic/ExtTreeMap.lean`)"
           }
         }
       ]
