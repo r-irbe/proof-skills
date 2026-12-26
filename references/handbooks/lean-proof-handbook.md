@@ -112,6 +112,28 @@ extracted_from: skills/lean-proof/SKILL.md
 - Porting proofs to mathlib master (module system): check `references/mathlib-module-system-notes.md` first - notation propagation, instance sealing, and
   positional-implicit failures each look like unrelated bugs.
 
+## `@[simp]` -> `@[simp, grind =]` Promotion Failure Taxonomy & `Lean.Grind` Traps
+
+Empirical rules from `hex-dev-full/.claude/skills/hex-lean-mathlib-boundary/SKILL.md`:
+
+- **`dite`-headed LHS -> WHNF panic (keep `@[simp]`-only).** `@[grind =]` requires a non-forbidden application head. A lemma whose LHS head unfolds to a
+  `dite` (canonically `Array.getD`, which reduces to `dite` over `Array.getInternal`) fails with `invalid pattern, (non-forbidden) application expected`
+  followed by a WHNF panic (hard build crash). Plain `def`-headed LHSs (`coeff`, `size`, `support`) and `Option.getD` promote cleanly.
+- **`let`-wrapped conclusions -> non-bare `Eq` (keep `@[simp]`-only).** A statement like `let m := Tlo * ctx.p'; m.toNat = ...` is rejected with
+  `invalid E-matching equality theorem, conclusion must be an equality`. Leave `@[simp]`-only; `↔` (Iff) IS accepted when the LHS strictly reduces.
+- **Uninstantiable E-matching patterns (keep `@[simp]`-only).** `grind =` rejects `invalid pattern(s) ... theorem parameters cannot be instantiated` when:
+  - Parameters appear only under a binder (`ofFn (fun b => ...)` or `fun i => s[sigma[i]]`); projections like `i.val` in a `Fin.mk` index instantiate fine.
+  - Parameters survive only inside a reducible type wrapper (`GFq p n h` unfolds to `GFqField.FiniteField (modulus h) ...`, collapsing `(0 : GFq p n h)⁻¹ = 0`
+    to parameter-free `@OfNat.ofNat ... 0` where opaque `modulus h` blocks solving `n`/`h`). Non-reducible wrappers (e.g., `GF2n n ...`) keep params and pass.
+  - A *data* parameter is dropped from the LHS pattern (e.g., `p_odd_nat (ctx : MontCtx p) : p.toNat % 2 = 1`); dropped *proof* parameters are tolerated.
+- **`Lean.Grind` characteristic trap.** `grind` knows `Lean.Grind.CommRing` axioms (`x + 0 = x`, `0 * x = 0`), NOT characteristic `p` (it fails on
+  `(1 : ZMod64 2) + 1 = 0`). Route concrete char-`p` identities through canonical residues: `apply ZMod64.ext_toNat; simp only [toNat_mul, toNat_add,
+  toNat_ofNat]; decide` (or `omega`), since `toNat_*` are `@[simp, grind =]`.
+- **`*_semiring` / `*_ring` instance-path mismatch.** Lemmas declared under `attribute [local instance 1100] Semiring.natCast` (e.g.,
+  `DensePoly.coeff_derivative_semiring`, `coeff_add_semiring`, `coeff_sub_ring`) carry `Lean.Grind.Semiring`-derived `NatCast`/`Mul` paths that silently fail
+  to match canonical `NatCast`/`Mul` goal terms ("unused" / "did not find pattern"). Use the general lemma with an explicit zero hypothesis (e.g.,
+  `coeff_derivative f n (Lean.Grind.Semiring.mul_zero _)`) or bind a defeq `have` stated with the goal's instances before rewriting.
+
 
 ## See also
 
@@ -138,6 +160,7 @@ extracted_from: skills/lean-proof/SKILL.md
 | Real / rational linear inequality | `linarith` | `nlinarith [sq_nonneg ...]` |
 | Strict / weak sign bound `0 ≤ e` or `0 < e` | `positivity` | `linarith` |
 | Quantified / inductive data structure goal | `induction x with ...` | `fun_induction f x` |
+| Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`) | `apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide` | `omega` (after `toNat_*` reduction) |
 
 ## Intent-to-Tactic Phrasebook (phrasebook)
 
@@ -148,6 +171,8 @@ extracted_from: skills/lean-proof/SKILL.md
 | Unpack nested existential & conjunctive hypothesis `h` | `rcases h with ⟨x, hx1, hx2⟩` | Or `obtain ⟨x, hx⟩ := h` |
 | Chain multi-step equality and inequality calculation | `calc a = b := by ... _ <= c := by ...` | Isolates each step's heartbeat budget |
 | Discharge routine propositional + simp subgoal | `aesop` or `grind` | Prefer explicit `simp only` when fast |
+| Promote `@[simp]` lemma to `@[simp, grind =]` safely | Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params | Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only |
+| Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path | General explicit-zero-hyp lemma or `have h := ...` with goal instances | `*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms |
 
 ## Error-to-Fix Table (errors)
 
@@ -158,3 +183,7 @@ extracted_from: skills/lean-proof/SKILL.md
 | `failed to synthesize instance` | P3 | Check missing `[Fintype]` / `[DecidableEq]` binder or `open Classical in` |
 | `motive is not type correct` | P4 | Generalize index expression `generalize hx : e = x` before `cases`/`induction` |
 | `unsolved goals` | P5 | Inspect remaining subgoals via `lean_goal` and close each branch explicitly |
+| `invalid pattern, (non-forbidden) application expected` + WHNF panic under `@[grind =]` | P2 | LHS head unfolds to `dite` (e.g., `Array.getD`); revert to plain `@[simp]`-only |
+| `invalid E-matching equality theorem, conclusion must be an equality` | P2 | Conclusion is `let`-wrapped (non-bare `Eq`); keep `@[simp]`-only (`Iff` is allowed) |
+| `invalid pattern(s) ... theorem parameters cannot be instantiated` | P2 | Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only |
+| `grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused | P3 | Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have` |

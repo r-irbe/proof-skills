@@ -21,12 +21,12 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.11.0
-  source_spec: KERNEL-LAW-01..43, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02
+  version: 0.13.0
+  source_spec: KERNEL-LAW-01..48, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02, Hex
   last_reviewed: '2026-12'
 ---
 
-# Lean 4 Kernel WHNF, SWAR & Hardware Codegen (`KERNEL-LAW-01..43`)
+# Lean 4 Kernel WHNF, SWAR & Hardware Codegen (`KERNEL-LAW-01..48`)
 
 Keep `Prop` specs abstract (`<= 1%` cost via `rfl`), while keeping hot `def`s and hardware targets (`PolyBitOp`
 MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
@@ -43,7 +43,10 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
 3. **WHNF & GMP Scaling** -- Pair `Nat.succ`/`Nat.add 1` (`ADR-INV-0025`), `Nat.mul x x` vs wide `Nat.pow x 2`
    (`0.58x`, >=30 limbs), doubled-lane SWAR (`-34`), param `iterLoop2` (`-39`), adaptive GMP SWAR (`-40`), Jacobi
    half-sqr (`-35`), `swar_nocarry_cert` (`-41`), even/odd FFT-cliff split (`-42`), 8x Block-CDQ + crossover
-   (`-36`), unpacked `Nat.rec` (`-32`) + 2-step unroll (`-33`), `NatTree` `decide +kernel`.
+   (`-36`), unpacked `Nat.rec` (`-32`) + 2-step unroll (`-33`), `NatTree` `decide +kernel`, Kronecker-packed GMP dot
+   products (`-44`), direct `Nat.rec`/`List.rec` drivers + `@[csimp]`/`@[implemented_by]` twins (`-45`), two-word
+   delayed Barrett `(lo, hi)` accumulators (`-46`), `UInt32` packing + hoisted RC-unique `getRow` (`-47`), and
+   `Lean.RArray` + raw `Nat.*` + chunked certs + `noncomputable` large literals (`-48`).
 4. **Proof-Size & 3-Axiom Gate** -- Strip `omega`/`grind`/`match_1_*` to `Spec` floor (`-37`); diff `sub.ndjson` vs
    `spec.ndjson` (`-38`), and cut shared topology closures across all proof files (`-43`). Close via `kernel_decide`
    (`rfl | decide +kernel | omega`), set `profile = "kernel"`, verify `real - twinlit` (`instructions:u`).

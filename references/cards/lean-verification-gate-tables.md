@@ -18,6 +18,8 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Module after `sorry` removal | `lake build <Module>` (cold replay) | Ensure `.olean` cache does not hide unchecked terms |
 | File missing `set_option autoImplicit false` | Static enforcement lint | Add `set_option autoImplicit false` immediately after `import` |
 | Standalone paper supplement `.tar.gz` | `scripts/lean/cold_kernel_replay.lean` | Replay 100% of slice `.olean` constants via `Lean.Kernel.Environment.replay` |
+| Kernel-reducible defs under Lean 4 `module` system | `ModuleBoundaryTests.lean` (`decide +kernel` / `rfl`) | Exercise in a separate importing module to catch missing `@[expose]` (`HexBasic.ModuleBoundaryTests`) |
+| Certificate-backed tactic emitting quoted proof `Expr` | Smart-constructor reifier + `mkAuxTheorem` + body audit | `Eq.refl true` slots, `debug.skipKernelTC := false`, `Except Error` split, no producer leaks |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -26,6 +28,8 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | Lock down transitive axioms across corpus | `lean_axiom_closure` + `#print axioms` | Fail CI on `sorryAx`, custom `axiom`, or unapproved `Lean.ofReduceBool` |
 | Verify proofs survive fresh kernel check | `scripts/lean/replay_verify.sh` (`R1`--`R3`) | Cold `lake build` + `axiom_audit.py` + `Lean.Kernel.Environment.replay` |
 | Gate joint LaTeX paper + Lean supplement | `scripts/lean/paper_supplement_audit.py --strict` | Verify 0 `@[deprecated]` shims, 0 misnomers, `.bib` parity, and `INV-001` Unicode |
+| Verify `@[expose]` across Lean 4 `module` boundaries | `ModuleBoundaryTests.lean` | Run `decide +kernel` / `rfl` in a separate importing module (`HexBasic.ModuleBoundaryTests`) |
+| Audit certificate-tactic output & error budgets | `HexBerlekamp.CertificateSyntax` + `HexBareiss.Kernel` + `HexRCF` | Smart-constructor `Eq.refl true` reification, synchronous `mkAuxTheorem`, `.exhausted`/`.malformed`/`.rejected` split, producer-exclusion body scan |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -35,3 +39,5 @@ skill_ref: "skills/lean-verification-gate/SKILL.md"
 | `depends on axiom Lean.ofReduceBool` | `native_decide` or `bv_decide` used in strict kernel lane | Replace with `kernel_decide` (`rfl | decide +kernel | omega`) |
 | Green axiom gate missed renamed or newly added theorems | Stale generated `#print axioms` probe script (`GT-21`) | Run `python3 scripts/lean/axiom_audit.py --generate-script` and quote scanned counts |
 | Verdict cites external checker (`nanoda_lib`) that never ran | Unexecuted boilerplate or wrong-OS binary | Cite only tools physically executed (`Lean.Kernel.Environment.replay`) and quote coverage gaps |
+| Same-module `decide +kernel` passes, downstream importer fails | Missing `@[expose]` under Lean 4 `module` system | Add separate importing `ModuleBoundaryTests.lean` exercising `decide +kernel` / `rfl` (`HexBasic.ModuleBoundaryTests`) |
+| Certificate tactic hides bypass, conflates errors, or leaks producer | `debug.skipKernelTC` left on, flat `Except String`, or unquoted helper in body | Disable `debug.skipKernelTC`/`Elab.async`, check fresh `mkAuxTheorem`, split `.exhausted`/`.malformed`/`.rejected`, scan `getUsedConstants` for producers |
