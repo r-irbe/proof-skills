@@ -24,6 +24,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Deterministic randomized / Las Vegas search in pure Lean | Pure `Rand` threading + rejection sampling (`Hex.Rand`) | Signature `Rand -> Except RandError (alpha x Rand)` (no `IO`/monad/global RNG); reject `c >= t - t % bound`; return `.exhausted attempts rand'` with advanced state |
 | Theorem spec paired with external-tool compatibility target (e.g., nauty) | Decoupled Soundness vs Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`) | Prove `iso_iff_canon_eq` over declarative `canonSpecKey` independently of nauty 2.9.3 conformance; share one refinement-code coordinate system without baking comparator assumptions into theorems |
 | Cross-RNG benchmark generator port (GMP vs LCG) | Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`) | Validate triangularity, size reduction, diagonal bit-length profiles (`<= 1`-bit float-vs-integer tolerance), block/circulant shapes, and modular sums (`h(1) = 0 mod q`) against committed golden manifest in CI |
+| Combinatorial subset/minor enumeration shared with external oracle scripts | Explicit Enumeration-Order & Zero-Boundary Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`) | State colexicographic vs lexicographic order explicitly (`selectedColumnTuples r n` groups by last entry) and fix `r = 0` (`[#v[]]`, `0 x 0` det = `1`) by definition |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -41,6 +42,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Add deterministic bounded randomness for Las Vegas search | Pure Deterministic `Rand` Discipline (`hex-dev-full/HexBasic/Rand.lean`) | Thread `Rand` explicitly (`Rand -> Except RandError (alpha x Rand)`), bound retries by `fuel`, eliminate modulo bias via `c < t - t % bound`, and return advanced `rand'` on `.exhausted` |
 | Keep Lean correctness theorems valid even if external compatibility target changes | Decouple Soundness from External-Comparator Compatibility (`hex-dev-full/HexGraphIso/SPEC/hex-graph-iso.md`) | Separate Requirement 1 (`canonSpecKey` Lean theorems) from Requirement 2 (pinned nauty 2.9.3 conformance); share refinement-code seeding across spec, checker, and search so codes remain comparable |
 | Verify ported randomized benchmark generators in CI across mismatched RNGs | Structural-Envelope `--check` Validation (`hex-dev-full/scripts/dev/validate_latticegen.py`) | Run `--check` on committed matrices + `latticegen-golden.json`: check lower-triangular/size-reduced `ajtai` with `<= 1`-bit float-vs-exact profile tolerance, `[I,H;0,qI]` `q-ary`, circulant `ntru` (`h(1) = 0 mod q`), and `knapsack` unit blocks |
+| Keep Lean subset/minor enumeration aligned with Python/external oracle scripts | Explicit Enumeration-Order Contract (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`) | Document colexicographic ordering (`01, 02, 12, 03, 13, 23`) explicitly so Python `itertools.combinations` callers sort by reversed tuple; fix `r = 0` in the definition |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -57,6 +59,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Modulo bias, replayed failing RNG stream, or hidden `IO`/global RNG in search | `next % bound`, discarding `rand'` on exhaustion, or monadic RNG state | Use rejection sampling (`c < t - t % bound`), return `.exhausted attempts rand'` carrying advanced state, prove `Rand.nat_lt`, and forbid `IO`/global RNG in consumer APIs |
 | Correctness theorem invalidated when external comparator (e.g., nauty) changes, or search/checker codes mismatch | Comparator assumptions baked into Lean theorems, or divergent refinement-code seeding | Anchor theorems on declarative Lean spec (`canonSpecKey`), leave comparator agreement to conformance tests, and share one refinement-code seed (parent cell count) across spec, checker, and search |
 | Cross-RNG generator CI fails on entry-for-entry diff or exact-power float boundary (`32^1.2 = 64`) | Comparing GMP RNG output against POSIX LCG, or ignoring float `pow` vs exact integer root rounding | Validate structural envelopes via `--check` against committed inputs/golden manifest instead of raw entries; assert explicit `<= 1`-bit profile tolerance (`int((2d-i)^1.2)` vs `floor((2d-i)^(6/5))`) |
+| Oracle minor/subset order mismatches Lean output, or `r = 0` triggers special-case divergence | Python `itertools.combinations` emits lexicographic order while Lean emits colexicographic order; empty boundary left implicit | Declare ordering explicitly in SPEC (external oracles sort by reversed tuple) and fix `r = 0` (`selectedColumnTuples 0 n = [#v[]]`, `0 x 0` det = `1`) by definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`) |
 
 ---
 
@@ -568,3 +571,10 @@ When porting worst-case benchmark generators from a C/C++ reference library that
    - *Block & circulant shapes:* `q-ary` (`k = d // 2`, `q >= 2`) matches `[I, H; 0, qI]` with `0 <= H[i][j] < q`; `ntru` (`2*param x 2*param`, `q >= 2`) matches `[I, Rot(h); 0, qI]` with `M[i][j] == M[0][d + ((j - d - i) % d)]`; `knapsack` (`d x (d + 1)`) has non-negative weights in column 0 and an identity block in columns `1..d`.
    - *Modular sum invariants:* `ntru` asserts `h(1) = sum(M[0][d + t] for t in range(d)) % q == 0`.
 3. **Explicit `±1`-bit float-vs-integer profile tolerance.** Compare fplll's floating-point diagonal bit profile `int((2 * d - i) ** 1.2)` against Lean's exact integer root `floor((2 * d - i) ** (6 / 5))` (`_iroot(5, (2 * d - i) ** 6)`) and assert `abs(pf[i] - pe[i]) <= 1` explicitly to account for exact-power boundaries (e.g., `32^1.2 = 64`).
+
+## Explicit Enumeration-Order Contract & Zero-Boundary Definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`)
+
+When a Lean specification enumerates combinatorial tuples (such as `r`-subsets of columns for determinantal minors) that external oracle scripts also generate, pin both the ordering convention and the empty boundary in the specification itself.
+
+1. **Declare enumeration order explicitly.** `selectedColumnTuples r n` enumerates `r`-subsets in **colexicographic** order (grouped by last entry: `01, 02, 12, 03, 13, 23`), whereas Python's `itertools.combinations` emits **lexicographic** order. External oracle scripts must explicitly sort by reversed tuple to match Lean's output order instead of assuming default library order coincides.
+2. **Fix zero-boundary cases by definition.** Set `selectedColumnTuples 0 n = [#v[]]` and define the `0 x 0` determinant as `1` directly in the spec rather than scattering ad-hoc `if r = 0` branches across implementation and checker code.

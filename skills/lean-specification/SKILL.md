@@ -22,7 +22,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.5
+  version: 0.5.6
   source_spec: skills/lean-specification/SKILL.md (this file)
   last_reviewed: '2026-12-26'
 ---
@@ -103,6 +103,11 @@ stage tracked by document templates.
   envelopes in CI via `--check` against committed inputs and golden metadata: triangularity, size-reduction bounds,
   diagonal bit-length profiles with explicit `<= 1`-bit float-vs-integer tolerance (`floor((2d-i)^(6/5))`),
   block/circulant structure, and modular sum invariants (`h(1) = 0 mod q`).
+- **Explicit Enumeration-Order Contract & Zero-Boundary Definition (`hex-dev-full/HexDeterminantalIdeal/SPEC/hex-determinantal-ideal.md`):**
+  specify combinatorial enumeration order explicitly in the SPEC (e.g., `selectedColumnTuples r n` uses colexicographic
+  order grouped by last entry `01, 02, 12, 03, 13, 23`, not Python `itertools.combinations`'s lexicographic order,
+  so external oracles must sort by reversed tuple), and fix boundary cases (`r = 0` -> `[#v[]]`, `0 x 0` det = `1`)
+  by definition rather than ad-hoc special-case branches.
 ## Handoffs
 - **Predecessors:** `agent:gateway`, `skill:lean-research`.
 - **Successors:** `skill:lean-proof`, `skill:lean-proof-review`, `skill:lean-retro-methodology`.

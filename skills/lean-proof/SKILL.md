@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-mwe
   - skill:lean-retro-methodology
 metadata:
-  version: 0.6.2
+  version: 0.6.3
   source_spec: specs/lean/proof/requirements.md
   last_reviewed: '2026-12-26'
 r_caveats:
@@ -100,6 +100,8 @@ widening, and
 - Guard handler traps with `@[no_fallback]` and dispatch via a reverse-registration catch-all (latest handler wins).
 - Return a 4-way outcome (`notApplicable` / `declined` / `success` / `failure`), pass per-call `optConfig`, and
   emit closed proofs synchronously via `addClosedProof` (`mkAuxLemma`, async off, no reuse). See handbook for details.
+- **Dual-mode tactic ergonomics (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`):** bare `char_poly` closes
+  `charPoly A = p` in either orientation, while `char_poly A` introduces `poly` and `charPoly_eq` into the local context.
 
 ## Proof-Carrying Structure Traps (`GetElem?` & `toList_inj`)
 - **`GetElem?` metavariable trap:** in structure proof fields, write `∀ (m : Mono n) (c : R), terms.get? m = some c → c ≠ 0`

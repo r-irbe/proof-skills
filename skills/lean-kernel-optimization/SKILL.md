@@ -21,7 +21,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.13.8
+  version: 0.13.9
   source_spec: KERNEL-LAW-01..48, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02, Hex
   last_reviewed: '2026-12-26'
 ---
@@ -66,6 +66,9 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
    avoids root-namespace helper lifting at command scope). Compile checked construction in `O(n)` time/space via
    `@[csimp]` by scattering a candidate inverse and checking both inverse identities, proving equality with the
    spec so rejection (exact length, `< n`, distinct—never modulo-reducing indices) is preserved alongside acceptance.
+   For division-free Samuelson-Berkowitz characteristic-polynomial certificates (`hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`),
+   pack each block's columns in balanced base `2^K` so `B * w = next` reduces to one packed dot product and each
+   Toeplitz step checks the full convolution product via a single packed integer multiplication.
    For non-scored `@[extern]` runtimes over proof-carrying
    context structs (`MontCtx`), `Prop` fields erase so data fields shift to C indices `0, 1, ...` (`UInt64` byte
    offsets `0, 8`); mark context params `@&` (`b_lean_obj_arg`) to cut RC inc/dec traffic and mirror changes in C.

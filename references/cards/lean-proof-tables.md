@@ -23,6 +23,7 @@ skill_ref: "skills/lean-proof/SKILL.md"
 | Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`) | `apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide` | `omega` (after `toNat_*` reduction) |
 | Extensible multi-handler tactic (`kw`) | `syntax &"kw" : tactic` + 4-way outcome dispatch | Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig` |
 | Proof-carrying `ExtTreeMap` structure (`MvPoly`) invariant & `DecidableEq` | `terms.get? m = some c` / `forall m, terms.get? m != some 0` + `toList_inj` | Type binders explicitly; compare `toList` + proof irrelevance instead of derived `BEq` or `Vector.compare` |
+| Closed or computational algebraic equality (`charPoly A = p`) via certificate tactic | Dual-mode tactic (`char_poly` vs `char_poly A`, `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`) | Bare form closes goal in either orientation; argument form introduces `poly` and `charPoly_eq` |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -37,6 +38,7 @@ skill_ref: "skills/lean-proof/SKILL.md"
 | Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path | General explicit-zero-hyp lemma or `have h := ...` with goal instances | `*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms |
 | Register extensible tactic handler safely | `@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof` | Emit via `mkAuxLemma` synchronously with async off and no reuse |
 | Write proof-field invariant & `DecidableEq` on `ExtTreeMap`-backed structure | Explicit `terms.get? m = some c` (or `forall m, terms.get? m != some 0`) + `toList_inj` | Avoid `terms[m]?` (stuck `GetElem?` mvar), derived `BEq`, `deriving DecidableEq`, and `Vector.compare` |
+| Support both goal-closing and hypothesis-introducing modes in one certificate tactic | Dual-mode tactic (`char_poly` vs `char_poly A`) | Bare `char_poly` closes `charPoly A = p` (either orientation); `char_poly A` introduces `poly` and `charPoly_eq` into local context |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -54,3 +56,4 @@ skill_ref: "skills/lean-proof/SKILL.md"
 | Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously | P2 | Use non-reserved `syntax &"kw" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse) |
 | `GetElem?` instance stuck on metavariable in `terms[m]? = some c` proof field | P3 | Replace bracket indexing with `terms.get? m = some c` (typed `(m : Mono n) (c : R)`) or `forall m, terms.get? m != some 0` (`hex-mv-poly.md`) |
 | `deriving DecidableEq` fails on proof-field structure, or `decide`/`rfl` stalls downstream | P3 | Compare ordered `toList` under `[DecidableEq R]`, apply `Std.ExtTreeMap.toList_inj` + proof irrelevance; avoid derived `BEq`, `Array.instDecidableEq`, and `Vector.compare` |
+| Certificate tactic only matches one equality orientation or cannot compute-and-introduce a witness | P5 | Provide dual-mode syntax (`char_poly` closing `charPoly A = p` in either orientation, `char_poly A` introducing `poly` and `charPoly_eq`; `hex-dev-full/HexCharPoly/SPEC/hex-char-poly.md`) |
