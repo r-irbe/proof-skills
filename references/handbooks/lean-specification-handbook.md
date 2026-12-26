@@ -18,6 +18,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Arithmetic invariant over differences/ratios | Truncation-safe carrier selection | Guard `b ≤ a` on `Nat` or state over `Int` / `ℚ` / `ℝ` |
 | Computable algorithm + algebraic theory | Abstraction-Concrete Duality spec | State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]` |
 | Total wrapper over partial `helperOpt?` | Hex Fallback Discipline | Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback` |
+| Library bumping `done_through >= 4` | Headline Correctness Theorem Gate | Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -28,6 +29,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Avoid over-concrete fixed-arity signatures | Collection/index abstraction (`List α`, `Fin n -> α`) | Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern) |
 | Eliminate silent `Option` fallbacks in specs/defs | Hex Fallback Discipline | Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites |
 | Scaffold unfinished work without corrupting benchmarks | Principle 7 ("Scaffolding applies only to proofs") | Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s |
+| Resolve contradiction flagged in `reports/` vs `SPEC/` | Reports do not override SPEC (`PLAN/Conventions.md`) | Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility |
+| Gate `done_through >= 4` library completion | Headline Correctness Theorem Gate | Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -37,6 +40,8 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Downstream callers cannot compose concrete bit-packed signature | Representation leaked into `Prop` spec | Factor abstract algebraic interface and push bit-packing behind `@[csimp]` |
 | Unclassified `none => fallback` masks invariant violations | Silent total wrapper over `Option` | Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value` |
 | Benchmark regression or weakened gate during incremental phase | Wrong-complexity placeholder `def` committed | Roll back phase per Principle 7 instead of weakening benchmarks |
+| Research report cited to justify changing `SPEC/` to match code | Treating `reports/` as policy (`PLAN/Conventions.md`) | Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities |
+| Phase-4+ library has scattered lemmas with no end-to-end guarantee | Uncomposed intermediate lemmas blocking `done_through >= 4` | Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas |
 
 ---
 
@@ -478,3 +483,18 @@ Total wrappers that silently map `none => fallback` conceal pipeline invariant v
 - **Proofs** may use incremental scaffolding (`sorry` placeholders, helper lemmas left open while targeting the hardest branch first).
 - **Definitions (`def`)** must never be committed as wrong-complexity placeholder stubs (e.g., quadratic or exponential stand-ins meant to be replaced later).
 - If a planned implementation cannot meet its target complexity or benchmark contract within the current phase, **roll back the phase** rather than committing placeholder `def`s or weakening benchmark gates.
+
+### Reports Do Not Override SPEC (`PLAN/Conventions.md`)
+
+- Files under `reports/` are **research outputs, not policy**.
+- When a report identifies a contradiction between existing code and `SPEC/`, the default action is to **roll back or align the contradicting code** so it conforms to the SPEC.
+- Editing `SPEC/` is strictly reserved for the narrow SPEC-immutability exception: fixing clauses that are **internally contradictory** or **mathematically impossible**, with explicit rationale in the PR description. Never edit SPEC merely to sanction existing out-of-SPEC code surfaced by a report.
+
+### Headline Correctness Theorem Gate (Per-Library, `done_through >= 4`)
+
+- Every library bumping `done_through` past Phase 4 must carry, in its theory companion, a **single headline correctness theorem** stating the end-to-end post-condition of its public API.
+- The per-library `SPEC/` names that theorem (typically under `## Headline correctness theorem`) and lists the semantic clauses it must establish.
+- Intermediate lemmas are admissible only when they are either:
+  1. **load-bearing** for some proof of the headline theorem, or
+  2. **independently justified** as public API, an executable checker, or a regression guard with stated rationale.
+- Collections of intermediate lemmas that do not compose into the headline theorem are dead weight and **block the `done_through` bump**. Prioritize the headline theorem and its contributing obligations.

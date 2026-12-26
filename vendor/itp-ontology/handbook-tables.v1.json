@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 210,
-    "intent_phrasebook": 189,
-    "error_to_fix": 172,
-    "total_rows": 571
+    "goal_shape_templates": 213,
+    "intent_phrasebook": 193,
+    "error_to_fix": 176,
+    "total_rows": 582
   },
   "goal_shape_templates": [
     {
@@ -1082,6 +1082,18 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "goal_shape": "`Int.sign` on multiprecision `Int` in compiled Lean code",
+      "route_or_concordance": "`@[csimp]` zero-comparison (`Hex.Int.signImpl`, `Hex.Int.sign_eq_signImpl`)",
+      "template": "`abstraction-concrete-duality` (`HexRealRoots.Sign`)",
+      "columns": {
+        "Goal / Term Shape": "`Int.sign` on multiprecision `Int` in compiled Lean code",
+        "Primary Kernel Law(s)": "`@[csimp]` zero-comparison (`Hex.Int.signImpl`, `Hex.Int.sign_eq_signImpl`)",
+        "Recommended AltProof Route": "`abstraction-concrete-duality` (`HexRealRoots.Sign`)",
+        "Canonical Kernel Pattern / Tactic": "Replace constructor-based `Int.sign` magnitude copy with `if z < 0 then -1 else if z = 0 then 0 else 1` via `@[csimp]`; verify mapping in `Lean.Compiler.CSimp.ext`"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "goal_shape": "Concept lattice subsumption `C  D`",
       "route_or_concordance": "`PartialOrder` / `Lattice`",
@@ -1962,6 +1974,17 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Library bumping `done_through >= 4`",
+      "route_or_concordance": "Headline Correctness Theorem Gate",
+      "template": "Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard",
+      "columns": {
+        "Goal / Term Shape": "Library bumping `done_through >= 4`",
+        "Primary Tactic / Pattern": "Headline Correctness Theorem Gate",
+        "Canonical Recipe / Notes": "Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "goal_shape": "`theorem foo (h : P) : P := h` or `x = x`",
       "route_or_concordance": "`FIDELITY-01` / `FIDELITY-02` Tautology",
@@ -2157,6 +2180,17 @@
         "Goal / Term Shape": "Lean source with `s!\"...{...}...\"`, `r#\"...\"#`, or `'\\\"'`",
         "Primary Tactic / Pattern": "Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`)",
         "Canonical Recipe / Notes": "Scan `!\"...\"` spans before masking; catch `admitGoal`, `constant\\b(?!\\s*:)`, `(?<!\\.)\\bstop\\b(?!\\s*:=)`"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "Compiled Lean verification / bench executables in CI",
+      "route_or_concordance": "`check_bench_verify_budget.sh` (subshell panic guard + direct binary)",
+      "template": "`LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1`",
+      "columns": {
+        "Goal / Term Shape": "Compiled Lean verification / bench executables in CI",
+        "Primary Tactic / Pattern": "`check_bench_verify_budget.sh` (subshell panic guard + direct binary)",
+        "Canonical Recipe / Notes": "`LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1`"
       }
     },
     {
@@ -3240,6 +3274,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "intent": "\"Avoid GMP magnitude copying in compiled `Int.sign`\"",
+      "tactic_or_idiom": "`@[csimp]` zero-comparison (`HexRealRoots.Sign`)",
+      "notes": "Define `@[expose] def Hex.Int.signImpl (z : Int) := if z < 0 then -1 else if z = 0 then 0 else 1` and register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl`; verify `Lean.Compiler.CSimp.ext` and boundary `#guard`s",
+      "columns": {
+        "User / Engineer Intent": "\"Avoid GMP magnitude copying in compiled `Int.sign`\"",
+        "Target Kernel Law(s)": "`@[csimp]` zero-comparison (`HexRealRoots.Sign`)",
+        "Actionable Transformation Recipe": "Define `@[expose] def Hex.Int.signImpl (z : Int) := if z < 0 then -1 else if z = 0 then 0 else 1` and register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl`; verify `Lean.Compiler.CSimp.ext` and boundary `#guard`s"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "intent": "Prove ontology taxonomy is cycle-free",
       "tactic_or_idiom": "Assign integer stratum/depth and close with `omega`",
@@ -4065,6 +4110,28 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "intent": "Resolve contradiction flagged in `reports/` vs `SPEC/`",
+      "tactic_or_idiom": "Reports do not override SPEC (`PLAN/Conventions.md`)",
+      "notes": "Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility",
+      "columns": {
+        "User / Engineer Intent": "Resolve contradiction flagged in `reports/` vs `SPEC/`",
+        "Recommended Tool / Idiom": "Reports do not override SPEC (`PLAN/Conventions.md`)",
+        "Actionable Recipe": "Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "intent": "Gate `done_through >= 4` library completion",
+      "tactic_or_idiom": "Headline Correctness Theorem Gate",
+      "notes": "Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard",
+      "columns": {
+        "User / Engineer Intent": "Gate `done_through >= 4` library completion",
+        "Recommended Tool / Idiom": "Headline Correctness Theorem Gate",
+        "Actionable Recipe": "Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "intent": "Triage static vacuity/truncation scanner findings",
       "tactic_or_idiom": "`lean_diagnostics` + `lean_counterexample_search`",
@@ -4227,6 +4294,17 @@
         "User / Engineer Intent": "Prevent admission bypass in interpolated strings or lexer drift",
         "Recommended Tool / Idiom": "`code_only` + `ADMISSION` (`check_named_admissions.py`)",
         "Actionable Recipe": "Track `{...}`/nested strings in `!\"...\"` before masking (`(?i)sorry|admit|\\bstop\\b|\\baxiom\\b`); mask `r#\"...\"#` & `'\\\"'`; scan `admitGoal`, `constant`, `stop`"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Fail on runtime `panic!` fallback & bound CI smoke wallclock",
+      "tactic_or_idiom": "`check_bench_verify_budget.sh`",
+      "notes": "Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout)",
+      "columns": {
+        "User / Engineer Intent": "Fail on runtime `panic!` fallback & bound CI smoke wallclock",
+        "Recommended Tool / Idiom": "`check_bench_verify_budget.sh`",
+        "Actionable Recipe": "Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout)"
       }
     },
     {
@@ -5233,6 +5311,17 @@
       }
     },
     {
+      "handbook": "lean-kernel-optimization-handbook",
+      "error_pattern": "Compiled `Int.sign` allocates/copies positive multiprecision GMP magnitudes (or `@[csimp]` silently absent)",
+      "cause": "Constructor-based `Int.sign` converts magnitude to `Nat`; value `#guard` alone cannot detect missing compiler rewrite",
+      "fix": "Register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl` (`if z < 0 then -1 else if z = 0 then 0 else 1`, axioms `[propext, Quot.sound]`); assert `Lean.Compiler.CSimp.ext` mapping in `run_cmd`",
+      "columns": {
+        "Symptom / Elaborator Error / Bottleneck": "Compiled `Int.sign` allocates/copies positive multiprecision GMP magnitudes (or `@[csimp]` silently absent)",
+        "Root Cause in `type_checker.cpp` / Lowering": "Constructor-based `Int.sign` converts magnitude to `Nat`; value `#guard` alone cannot detect missing compiler rewrite",
+        "Remediating Kernel Law(s) & Fix": "Register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl` (`if z < 0 then -1 else if z = 0 then 0 else 1`, axioms `[propext, Quot.sound]`); assert `Lean.Compiler.CSimp.ext` mapping in `run_cmd`"
+      }
+    },
+    {
       "handbook": "lean-knowledge-formalization-handbook",
       "error_pattern": "Degenerate empty interval breaks Allen transitivity",
       "cause": "Missing `i.lo < i.hi` well-formedness invariant",
@@ -5981,6 +6070,28 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Research report cited to justify changing `SPEC/` to match code",
+      "cause": "Treating `reports/` as policy (`PLAN/Conventions.md`)",
+      "fix": "Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Research report cited to justify changing `SPEC/` to match code",
+        "Root Cause": "Treating `reports/` as policy (`PLAN/Conventions.md`)",
+        "Remediating Fix": "Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Phase-4+ library has scattered lemmas with no end-to-end guarantee",
+      "cause": "Uncomposed intermediate lemmas blocking `done_through >= 4`",
+      "fix": "Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Phase-4+ library has scattered lemmas with no end-to-end guarantee",
+        "Root Cause": "Uncomposed intermediate lemmas blocking `done_through >= 4`",
+        "Remediating Fix": "Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "error_pattern": "Scanner flags `a + b >= 0` on `Nat` (`FIDELITY-03`)",
       "cause": "Unsigned `Nat` makes `>= 0` unconditionally true",
@@ -6154,6 +6265,17 @@
         "Symptom / Error / Bottleneck": "Admission hidden in `s!\"...{sorry}...\"` or scanner misses `admitGoal`/`constant`/`stop`",
         "Root Cause": "Naive quote masking erased interpolated terms or desynced on `r#\"...\"#`/`'\\\"'`",
         "Remediating Fix": "Scan `!\"...\"` spans with `interpolation_end` before masking; handle `r#\"...\"#` & `'\\\"'`; extend `ADMISSION` (`check_named_admissions.py`)"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "`verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout",
+      "cause": "Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks",
+      "fix": "Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "`verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout",
+        "Root Cause": "Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks",
+        "Remediating Fix": "Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout)"
       }
     },
     {
@@ -8692,9 +8814,9 @@
     "lean-kernel-optimization-handbook": {
       "file": "references/handbooks/lean-kernel-optimization-handbook.md",
       "skill_ref": "skills/lean-kernel-optimization/SKILL.md",
-      "goal_shape_count": 25,
-      "intent_count": 15,
-      "error_count": 14,
+      "goal_shape_count": 26,
+      "intent_count": 16,
+      "error_count": 15,
       "goal_shape_templates": [
         {
           "handbook": "lean-kernel-optimization-handbook",
@@ -8995,6 +9117,18 @@
             "Recommended AltProof Route": "`proof-carrying-codegen`",
             "Canonical Kernel Pattern / Tactic": "Access only erased-order data fields (`0, 1, ...`; `UInt64` offsets `0, 8, ...` via `lean_ctor_get_uint64`), mark context params `@&` (`b_lean_obj_arg`) to skip RC inc/dec, and mirror field changes in C + cross-checks"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "goal_shape": "`Int.sign` on multiprecision `Int` in compiled Lean code",
+          "route_or_concordance": "`@[csimp]` zero-comparison (`Hex.Int.signImpl`, `Hex.Int.sign_eq_signImpl`)",
+          "template": "`abstraction-concrete-duality` (`HexRealRoots.Sign`)",
+          "columns": {
+            "Goal / Term Shape": "`Int.sign` on multiprecision `Int` in compiled Lean code",
+            "Primary Kernel Law(s)": "`@[csimp]` zero-comparison (`Hex.Int.signImpl`, `Hex.Int.sign_eq_signImpl`)",
+            "Recommended AltProof Route": "`abstraction-concrete-duality` (`HexRealRoots.Sign`)",
+            "Canonical Kernel Pattern / Tactic": "Replace constructor-based `Int.sign` magnitude copy with `if z < 0 then -1 else if z = 0 then 0 else 1` via `@[csimp]`; verify mapping in `Lean.Compiler.CSimp.ext`"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -9162,6 +9296,17 @@
             "Target Kernel Law(s)": "Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime)",
             "Actionable Transformation Recipe": "Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body"
           }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "intent": "\"Avoid GMP magnitude copying in compiled `Int.sign`\"",
+          "tactic_or_idiom": "`@[csimp]` zero-comparison (`HexRealRoots.Sign`)",
+          "notes": "Define `@[expose] def Hex.Int.signImpl (z : Int) := if z < 0 then -1 else if z = 0 then 0 else 1` and register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl`; verify `Lean.Compiler.CSimp.ext` and boundary `#guard`s",
+          "columns": {
+            "User / Engineer Intent": "\"Avoid GMP magnitude copying in compiled `Int.sign`\"",
+            "Target Kernel Law(s)": "`@[csimp]` zero-comparison (`HexRealRoots.Sign`)",
+            "Actionable Transformation Recipe": "Define `@[expose] def Hex.Int.signImpl (z : Int) := if z < 0 then -1 else if z = 0 then 0 else 1` and register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl`; verify `Lean.Compiler.CSimp.ext` and boundary `#guard`s"
+          }
         }
       ],
       "error_to_fix": [
@@ -9317,6 +9462,17 @@
             "Symptom / Elaborator Error / Bottleneck": "C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct",
             "Root Cause in `type_checker.cpp` / Lowering": "C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`)",
             "Remediating Kernel Law(s) & Fix": "Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`)"
+          }
+        },
+        {
+          "handbook": "lean-kernel-optimization-handbook",
+          "error_pattern": "Compiled `Int.sign` allocates/copies positive multiprecision GMP magnitudes (or `@[csimp]` silently absent)",
+          "cause": "Constructor-based `Int.sign` converts magnitude to `Nat`; value `#guard` alone cannot detect missing compiler rewrite",
+          "fix": "Register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl` (`if z < 0 then -1 else if z = 0 then 0 else 1`, axioms `[propext, Quot.sound]`); assert `Lean.Compiler.CSimp.ext` mapping in `run_cmd`",
+          "columns": {
+            "Symptom / Elaborator Error / Bottleneck": "Compiled `Int.sign` allocates/copies positive multiprecision GMP magnitudes (or `@[csimp]` silently absent)",
+            "Root Cause in `type_checker.cpp` / Lowering": "Constructor-based `Int.sign` converts magnitude to `Nat`; value `#guard` alone cannot detect missing compiler rewrite",
+            "Remediating Kernel Law(s) & Fix": "Register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl` (`if z < 0 then -1 else if z = 0 then 0 else 1`, axioms `[propext, Quot.sound]`); assert `Lean.Compiler.CSimp.ext` mapping in `run_cmd`"
           }
         }
       ]
@@ -11868,9 +12024,9 @@
     "lean-specification-handbook": {
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
-      "goal_shape_count": 4,
-      "intent_count": 5,
-      "error_count": 4,
+      "goal_shape_count": 5,
+      "intent_count": 7,
+      "error_count": 6,
       "goal_shape_templates": [
         {
           "handbook": "lean-specification-handbook",
@@ -11914,6 +12070,17 @@
             "Goal / Term Shape": "Total wrapper over partial `helperOpt?`",
             "Primary Tactic / Pattern": "Hex Fallback Discipline",
             "Canonical Recipe / Notes": "Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback`"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Library bumping `done_through >= 4`",
+          "route_or_concordance": "Headline Correctness Theorem Gate",
+          "template": "Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard",
+          "columns": {
+            "Goal / Term Shape": "Library bumping `done_through >= 4`",
+            "Primary Tactic / Pattern": "Headline Correctness Theorem Gate",
+            "Canonical Recipe / Notes": "Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard"
           }
         }
       ],
@@ -11972,6 +12139,28 @@
             "Recommended Tool / Idiom": "Principle 7 (\"Scaffolding applies only to proofs\")",
             "Actionable Recipe": "Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s"
           }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Resolve contradiction flagged in `reports/` vs `SPEC/`",
+          "tactic_or_idiom": "Reports do not override SPEC (`PLAN/Conventions.md`)",
+          "notes": "Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility",
+          "columns": {
+            "User / Engineer Intent": "Resolve contradiction flagged in `reports/` vs `SPEC/`",
+            "Recommended Tool / Idiom": "Reports do not override SPEC (`PLAN/Conventions.md`)",
+            "Actionable Recipe": "Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Gate `done_through >= 4` library completion",
+          "tactic_or_idiom": "Headline Correctness Theorem Gate",
+          "notes": "Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard",
+          "columns": {
+            "User / Engineer Intent": "Gate `done_through >= 4` library completion",
+            "Recommended Tool / Idiom": "Headline Correctness Theorem Gate",
+            "Actionable Recipe": "Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard"
+          }
         }
       ],
       "error_to_fix": [
@@ -12017,6 +12206,28 @@
             "Symptom / Error / Bottleneck": "Benchmark regression or weakened gate during incremental phase",
             "Root Cause": "Wrong-complexity placeholder `def` committed",
             "Remediating Fix": "Roll back phase per Principle 7 instead of weakening benchmarks"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Research report cited to justify changing `SPEC/` to match code",
+          "cause": "Treating `reports/` as policy (`PLAN/Conventions.md`)",
+          "fix": "Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Research report cited to justify changing `SPEC/` to match code",
+            "Root Cause": "Treating `reports/` as policy (`PLAN/Conventions.md`)",
+            "Remediating Fix": "Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Phase-4+ library has scattered lemmas with no end-to-end guarantee",
+          "cause": "Uncomposed intermediate lemmas blocking `done_through >= 4`",
+          "fix": "Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Phase-4+ library has scattered lemmas with no end-to-end guarantee",
+            "Root Cause": "Uncomposed intermediate lemmas blocking `done_through >= 4`",
+            "Remediating Fix": "Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas"
           }
         }
       ]
@@ -12349,9 +12560,9 @@
     "lean-verification-gate-handbook": {
       "file": "references/handbooks/lean-verification-gate-handbook.md",
       "skill_ref": "skills/lean-verification-gate/SKILL.md",
-      "goal_shape_count": 8,
-      "intent_count": 7,
-      "error_count": 8,
+      "goal_shape_count": 9,
+      "intent_count": 8,
+      "error_count": 9,
       "goal_shape_templates": [
         {
           "handbook": "lean-verification-gate-handbook",
@@ -12440,6 +12651,17 @@
             "Primary Tactic / Pattern": "Lexer-aware `code_only` + `interpolation_end` (`check_named_admissions.py`)",
             "Canonical Recipe / Notes": "Scan `!\"...\"` spans before masking; catch `admitGoal`, `constant\\b(?!\\s*:)`, `(?<!\\.)\\bstop\\b(?!\\s*:=)`"
           }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "Compiled Lean verification / bench executables in CI",
+          "route_or_concordance": "`check_bench_verify_budget.sh` (subshell panic guard + direct binary)",
+          "template": "`LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1`",
+          "columns": {
+            "Goal / Term Shape": "Compiled Lean verification / bench executables in CI",
+            "Primary Tactic / Pattern": "`check_bench_verify_budget.sh` (subshell panic guard + direct binary)",
+            "Canonical Recipe / Notes": "`LEAN_ABORT_ON_PANIC=1` on audited bins; `.lake/build/bin/<exe>` in GHA; `30s` warn / `600s` cap / `BENCH_VERIFY_WARN_ONLY=1`"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -12518,6 +12740,17 @@
             "User / Engineer Intent": "Prevent admission bypass in interpolated strings or lexer drift",
             "Recommended Tool / Idiom": "`code_only` + `ADMISSION` (`check_named_admissions.py`)",
             "Actionable Recipe": "Track `{...}`/nested strings in `!\"...\"` before masking (`(?i)sorry|admit|\\bstop\\b|\\baxiom\\b`); mask `r#\"...\"#` & `'\\\"'`; scan `admitGoal`, `constant`, `stop`"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Fail on runtime `panic!` fallback & bound CI smoke wallclock",
+          "tactic_or_idiom": "`check_bench_verify_budget.sh`",
+          "notes": "Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout)",
+          "columns": {
+            "User / Engineer Intent": "Fail on runtime `panic!` fallback & bound CI smoke wallclock",
+            "Recommended Tool / Idiom": "`check_bench_verify_budget.sh`",
+            "Actionable Recipe": "Export `LEAN_ABORT_ON_PANIC=1` in per-exe subshell (`hexnumberfield_bench`, `hexrealalgebraic_bench`); run `.lake/build/bin/<exe>` in GHA (`30s` warn, `600s` cap, `BENCH_VERIFY_WARN_ONLY=1` rollout)"
           }
         }
       ],
@@ -12608,6 +12841,17 @@
             "Symptom / Error / Bottleneck": "Admission hidden in `s!\"...{sorry}...\"` or scanner misses `admitGoal`/`constant`/`stop`",
             "Root Cause": "Naive quote masking erased interpolated terms or desynced on `r#\"...\"#`/`'\\\"'`",
             "Remediating Fix": "Scan `!\"...\"` spans with `interpolation_end` before masking; handle `r#\"...\"#` & `'\\\"'`; extend `ADMISSION` (`check_named_admissions.py`)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "`verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout",
+          "cause": "Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks",
+          "fix": "Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "`verify` exits `0` after runtime `panic!`, or CI smoke exceeds timeout",
+            "Root Cause": "Lean returns panic fallback by default; `lake exe` spends budget on Lake replay checks",
+            "Remediating Fix": "Scope `LEAN_ABORT_ON_PANIC=1` per audited exe in a subshell; invoke `.lake/build/bin/<exe>` in GHA with `30s` warn / `600s` cap (`BENCH_VERIFY_WARN_ONLY=1` for telemetry rollout)"
           }
         }
       ]

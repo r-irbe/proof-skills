@@ -39,6 +39,7 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | Small-modulus (`p < 2^31`) matrix elimination buffer | `KERNEL-LAW-47` (`UInt32` + hoisted `getRow`) | `kernel-friendly-term-design` (`HexBerlekamp.PackedKernel`) |
 | Large kernel certificate replay (`>= 100` degree) or `>= 256`-elem `List Nat` literal | `KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunked certs) | `algorithm-class-substitution` (`Lean.RArray` + raw `Nat.*`) |
 | Hot `@[extern]` reading a `structure` with `Prop` invariant fields (non-scored runtime) | Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`) | `proof-carrying-codegen` |
+| `Int.sign` on multiprecision `Int` in compiled Lean code | `@[csimp]` zero-comparison (`Hex.Int.signImpl`, `Hex.Int.sign_eq_signImpl`) | `abstraction-concrete-duality` (`HexRealRoots.Sign`) |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -59,6 +60,7 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | "Avoid boxed residues and matrix copies in small-modulus elimination" | `KERNEL-LAW-47` (`HexBerlekamp.PackedKernel`) | Store `p < 2^31` entries in tagged-immediate `UInt32` (`lean_box_uint32`), hoist `Matrix.getRow` once per column so `modifyEntries` mutates in place at `RC = 1`, and bridge via `@[csimp]` |
 | "Scale kernel replay of permutation/certificate checks without blowing RAM or recursion depth" | `KERNEL-LAW-48` (`Lean.RArray` + raw `Nat.*` + chunking) | Pack state into `Nat`, index via `Lean.RArray` with raw `Nat.*` (never `&&&`/`>>>` operators!), split checks into ~256-item declarations, and place `>= 256`-elem `List Nat` literals in `noncomputable def` |
 | "Eliminate RC churn and read erased `MontCtx`-style structs from C `@[extern]`" | Proof-erasure FFI ABI + `@&` borrow (`HexArith.Montgomery.Redc`, non-scored runtime) | Drop `Prop` fields mentally when indexing C ctor slots (`0, 1, ...`; `lean_ctor_get_uint64` byte offsets `0, 8` for `UInt64`), mark hot context params `@&` (`b_lean_obj_arg`), and cross-check native vs Lean body |
+| "Avoid GMP magnitude copying in compiled `Int.sign`" | `@[csimp]` zero-comparison (`HexRealRoots.Sign`) | Define `@[expose] def Hex.Int.signImpl (z : Int) := if z < 0 then -1 else if z = 0 then 0 else 1` and register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl`; verify `Lean.Compiler.CSimp.ext` and boundary `#guard`s |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -78,3 +80,4 @@ skill_ref: "skills/lean-kernel-optimization/SKILL.md"
 | `Lean.RArray` lookup is slower than `List` in kernel replay (e.g., `HS` `53.7s` vs `30.9s`) | Combining `Lean.RArray` with operator spellings (`&&&`, `>>>`, ` |  |
 | `maximum recursion depth` compiling large `List Nat` literal (`>= 256` elems) or monolithic replay OOM/timeout | Native codegen recurses on long list literals; single-declaration certs retain all intermediate WHNF work (`Co3` timeout `107s / 19.8 GB`) | Wrap large `List Nat` literals in `noncomputable def` and chunk certs into ~256-item declarations (`Co3` `114s` total, `8.6s` max decl, `5.0 GB` peak; `KERNEL-LAW-48`) |
 | C `@[extern]` reads garbage field or pays RC inc/dec per call on proof-carrying context struct | C assumed `Prop` fields occupy ctor slots, or omitted `@&` so caller transfers ownership (`lean_obj_arg`) | Index only surviving data fields (`0, 1, ...`; `UInt64` byte offsets `0, 8` via `lean_ctor_get_uint64`), annotate context param `@&` (`b_lean_obj_arg`), and mirror any field reorder in C + native cross-checks (`HexArith.Montgomery.Redc`) |
+| Compiled `Int.sign` allocates/copies positive multiprecision GMP magnitudes (or `@[csimp]` silently absent) | Constructor-based `Int.sign` converts magnitude to `Nat`; value `#guard` alone cannot detect missing compiler rewrite | Register `@[csimp] theorem Hex.Int.sign_eq_signImpl : @Int.sign = @signImpl` (`if z < 0 then -1 else if z = 0 then 0 else 1`, axioms `[propext, Quot.sound]`); assert `Lean.Compiler.CSimp.ext` mapping in `run_cmd` |

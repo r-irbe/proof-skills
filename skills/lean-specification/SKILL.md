@@ -22,7 +22,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.1
+  version: 0.5.2
   source_spec: skills/lean-specification/SKILL.md (this file)
   last_reviewed: '2026-12-26'
 ---
@@ -65,7 +65,14 @@ stage tracked by document templates.
 - STOP if the spec depends on Mathlib primitives missing at the pin -- escalate to `@lean-research`.
 - STOP if reviewer would reject on grounds the body covers (vacuous truth, missing hypothesis) -- fix before
   publishing.
-## Hex Fallback Discipline & Principle 7
+## Hex Governance, Fallback Discipline & Principle 7
+- **Reports do not override SPEC:** `reports/` are research outputs, not policy. When a report finds code
+  contradicting SPEC, align/roll back the code; edit SPEC only for internal contradiction or mathematical
+  impossibility.
+- **Headline Correctness Theorem Gate (`done_through >= 4`):** Each library bumping `done_through` past Phase 4
+  must carry one end-to-end headline correctness theorem in its theory companion (named in the per-library SPEC).
+  Intermediate lemmas must be load-bearing for that theorem or explicitly justified as public API, checker, or
+  regression guard; dead-weight collections block the bump.
 - Classify every `Option` fallback as `unreachable-by-pipeline-invariant` (citing `helperOpt?_isSome_of_<precondition>`)
   or `audited-emergency-value` (with audited call sites). Ban unclassified silent `none => fallback` total wrappers.
 - **Principle 7 (Scaffolding applies only to proofs):** never commit wrong-complexity placeholder `def`s; roll back

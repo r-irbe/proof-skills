@@ -18,6 +18,7 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Arithmetic invariant over differences/ratios | Truncation-safe carrier selection | Guard `b <= a` on `Nat` or state over `Int` / `` / `` |
 | Computable algorithm + algebraic theory | Abstraction-Concrete Duality spec | State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]` |
 | Total wrapper over partial `helperOpt?` | Hex Fallback Discipline | Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback` |
+| Library bumping `done_through >= 4` | Headline Correctness Theorem Gate | Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -28,6 +29,8 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Avoid over-concrete fixed-arity signatures | Collection/index abstraction (`List `, `Fin n -> `) | Prevents `FIDELITY-08` (`a0 a1 a2 a3` anti-pattern) |
 | Eliminate silent `Option` fallbacks in specs/defs | Hex Fallback Discipline | Cite `helperOpt?_isSome_of_<precondition>` or audit emergency-value call sites |
 | Scaffold unfinished work without corrupting benchmarks | Principle 7 ("Scaffolding applies only to proofs") | Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s |
+| Resolve contradiction flagged in `reports/` vs `SPEC/` | Reports do not override SPEC (`PLAN/Conventions.md`) | Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility |
+| Gate `done_through >= 4` library completion | Headline Correctness Theorem Gate | Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -37,3 +40,5 @@ skill_ref: "skills/lean-specification/SKILL.md"
 | Downstream callers cannot compose concrete bit-packed signature | Representation leaked into `Prop` spec | Factor abstract algebraic interface and push bit-packing behind `@[csimp]` |
 | Unclassified `none => fallback` masks invariant violations | Silent total wrapper over `Option` | Switch to `unreachable-by-pipeline-invariant` (with `isSome` lemma) or `audited-emergency-value` |
 | Benchmark regression or weakened gate during incremental phase | Wrong-complexity placeholder `def` committed | Roll back phase per Principle 7 instead of weakening benchmarks |
+| Research report cited to justify changing `SPEC/` to match code | Treating `reports/` as policy (`PLAN/Conventions.md`) | Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities |
+| Phase-4+ library has scattered lemmas with no end-to-end guarantee | Uncomposed intermediate lemmas blocking `done_through >= 4` | Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas |
