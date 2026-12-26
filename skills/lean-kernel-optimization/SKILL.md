@@ -21,7 +21,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.13.5
+  version: 0.13.6
   source_spec: KERNEL-LAW-01..48, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02, Hex
   last_reviewed: '2026-12-26'
 ---
@@ -52,7 +52,11 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
    with a `@[csimp]` zero-comparison (`Hex.Int.signImpl`, `Hex.Int.sign_eq_signImpl`), verifying registration via
    `Lean.Compiler.CSimp.ext`. Back up `@[csimp]` replacements with a post-build C-IR gate scanning
    `.lake/build/ir/*.c` (`hex-dev-full/scripts/ci/check_rank_compiler.py`), because source import checks miss silent
-   visibility drops that leave slow reference calls in `LEAN_EXPORT` entry points. For non-scored `@[extern]` runtimes over proof-carrying
+   visibility drops that leave slow reference calls in `LEAN_EXPORT` entry points. Under the module system,
+   unexposed core `Array`/`Vector` helpers stall `decide`/`rfl`: use `scoped instance (priority := 1100)` or
+   `@[expose]` `List`-routed shims (`HexBasic/ArrayDecEq.lean`, `HexBasic/OfFn.lean`) with `@[csimp]` redirects
+   back to `_root_.Array.*`/`_root_.Vector.*` (`Subsingleton.elim` for `DecidableEq`; drop at Lean `v4.35.0-rc1`).
+   For non-scored `@[extern]` runtimes over proof-carrying
    context structs (`MontCtx`), `Prop` fields erase so data fields shift to C indices `0, 1, ...` (`UInt64` byte
    offsets `0, 8`); mark context params `@&` (`b_lean_obj_arg`) to cut RC inc/dec traffic and mirror changes in C.
 4. **Proof-Size & 3-Axiom Gate** -- Strip `omega`/`grind`/`match_1_*` to `Spec` floor (`-37`); diff `sub.ndjson` vs
