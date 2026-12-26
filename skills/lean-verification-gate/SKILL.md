@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-review-council
   - skill:lean-doc-sync
 metadata:
-  version: 0.6.4
+  version: 0.6.5
   source_spec: Unified from lean-enforcement, lean-axiom-closure, lean-replay-verification, and Hex gates
   last_reviewed: '2026-12-26'
 ---
@@ -82,6 +82,14 @@ skipped/unavailable checks; see
   `.lake/build/ir/*.c` inside `LEAN_EXPORT` caller bodies (sliced to the next `\nLEAN_EXPORT `) and assert
   `ref_calls == 0` and `impl_calls >= min_impl_calls` (e.g., `rowReduceWithImpl`, `lowerCheckImpl`, `dotImpl`)
   so silent visibility drops cannot leave slow reference paths compiled in.
+- **Diff-Scoped Cost-Model Derivation Lint (`check_phase4.py`)** -- Require an adjacent `--` or `/- ... -/`
+  complexity derivation comment on every added/changed `setup_benchmark` since `merge-base` (`--all` for full
+  tree); in `git diff --unified=0`, skip all `-` lines unconditionally after `+++ b/` so deleted `--`
+  comments (`--- ...`) never shift line numbers.
+- **Transitive Call-Graph Warmup Lint (`check_persistent_flint_warmup.py`)** -- Follow Lean `def`/`abbrev`
+  references transitively from persistent comparator driver calls (`Hex.BenchOracle.Flint.runOp`,
+  `requestNtlLineWithRetry`, `carrierLine`, `rankRequest`) up to `setup_fixed_benchmark` registrations and
+  enforce `warmupFirstIter := true`, preventing wrapper adapters from charging startup to timed batches.
   See [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
 
 ## Recovery & STOP

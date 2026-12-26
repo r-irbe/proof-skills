@@ -16,6 +16,7 @@ extracted_from: skills/lean-doc-sync/SKILL.md
 | Paper appendix theorem/module table | `scripts/lean/metric_sync.py` | Re-derive exact counts from compiled `.olean` census |
 | Conference paper + Lean 4 concordance | `Concordance.lean` + `paper_supplement_audit.py` | Pair every numbered claim & walkthrough arithmetic check with `#check` + `#print axioms` |
 | Double-blind CMT/HotCRP Lean supplement | `altproof tree-shake --anonymize --verify-build` | Emit declaration-shaken slice + metadata-scrubbed `.tar.gz` + root `LICENSE` |
+| Single-source Markdown policy table + root manual docs | `hex-dev-full/scripts/check_phase7.py` | Fail closed with `PolicyError` on malformed/empty tables; require `import` and `{include}` reachability |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -25,6 +26,7 @@ extracted_from: skills/lean-doc-sync/SKILL.md
 | Review documentation draft for undefined terms | `feedback` mode readability pass | Flag forward references, missing assumptions, and scope overclaims |
 | Audit `.bib`, terminology, `INV-001` & supplement | `scripts/lean/paper_supplement_audit.py --strict` | Verify `filecontents*` `.bib` parity, 0 BibTeX/Overfull warnings, 0 misnomers, and 0 `@[deprecated]` shims |
 | Document honest proof provenance & novelty | Three-Tier Provenance Section | Partition credit into Tier 1 (`Mathlib`/`Cslib`), Tier 2 (adapted/newly proved classical), and Tier 3 (novel domain results) |
+| Enforce strict policy-table sync & manual inclusion | `hex-dev-full/scripts/check_phase7.py` | Reject moved, duplicate, or 0-row anchor tables via `PolicyError`; verify root manual `import` + `{include}` |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -35,6 +37,7 @@ extracted_from: skills/lean-doc-sync/SKILL.md
 | Coined/spliced mathematical misnomer (`Polyak-Doob`, `Presburger` on squares) | Unverified eponymous naming | Cross-check primary literature, delete `@[deprecated]` shims (`GT-66`), and run `paper_supplement_audit.py` |
 | Embedded `filecontents*` `.bib` drifts from standalone `.bib` | Manual edit applied to only one file | Synchronize byte-for-byte and gate with `paper_supplement_audit.py --tex ... --bib ...` |
 | Paper cites external checker (`nanoda_lib`) never run on final slice | Unverified boilerplate copied from prior prose | Cite only tools physically executed (`Lean.Kernel.Environment.replay` via `cold_kernel_replay.lean`, `GT-67`) |
+| Doc check passes silently on renamed table or orphaned manual page | Fail-open parser skipped missing/0-row tables; check only tested file existence | Raise `PolicyError` on missing, malformed, duplicate, or 0-row anchor tables and require `import` + `{include}` reachability (`check_phase7.py`) |
 
 ---
 
@@ -1620,4 +1623,11 @@ For conference and journal submissions accompanied by a standalone anonymized Le
      --forbid-first-person \
      --strict
    ```
+
+## Fail-Closed Policy-Table Parsing & Build-Reachability Doc Gate (hex-dev-full/scripts/check_phase7.py)
+
+Documentation gates that treat missing tables as empty lists or accept orphaned files on disk silently rot.
+
+- **Strict single-source-of-truth Markdown table parsing.** Parse anchored Markdown policy tables strictly and raise `PolicyError` whenever an anchor moves, a row is malformed, keys duplicate, or the table yields 0 rows -- never fall back to an empty policy set or fail open.
+- **Root manual build reachability.** Checking that a `.lean` or `.md` doc file exists on disk is insufficient; require both `import` and `{include}` reachability from the root manual so unlinked chapters fail CI before publication.
 

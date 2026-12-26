@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 225,
-    "intent_phrasebook": 205,
-    "error_to_fix": 189,
-    "total_rows": 619
+    "goal_shape_templates": 229,
+    "intent_phrasebook": 209,
+    "error_to_fix": 193,
+    "total_rows": 631
   },
   "goal_shape_templates": [
     {
@@ -573,6 +573,17 @@
       }
     },
     {
+      "handbook": "lean-core-only-handbook",
+      "goal_shape": "`lean_exe *_bench` executable roots under `lakefile.lean`",
+      "route_or_concordance": "`check_benches_mathlib_free.py` transitive graph walk",
+      "template": "Parse `srcDir`, `...` identifiers, and `public`/`private`/`meta` imports; forbid transitive `Mathlib.*`",
+      "columns": {
+        "Goal / Term Shape": "`lean_exe *_bench` executable roots under `lakefile.lean`",
+        "Primary Tactic / Pattern": "`check_benches_mathlib_free.py` transitive graph walk",
+        "Canonical Recipe / Notes": "Parse `srcDir`, `...` identifiers, and `public`/`private`/`meta` imports; forbid transitive `Mathlib.*`"
+      }
+    },
+    {
       "handbook": "lean-corpus-audit-handbook",
       "goal_shape": "Whole-repository milestone health check",
       "route_or_concordance": "7-dimension QA sweep",
@@ -691,6 +702,17 @@
         "Goal / Term Shape": "Double-blind CMT/HotCRP Lean supplement",
         "Primary Tactic / Pattern": "`altproof tree-shake --anonymize --verify-build`",
         "Canonical Recipe / Notes": "Emit declaration-shaken slice + metadata-scrubbed `.tar.gz` + root `LICENSE`"
+      }
+    },
+    {
+      "handbook": "lean-doc-sync-handbook",
+      "goal_shape": "Single-source Markdown policy table + root manual docs",
+      "route_or_concordance": "`hex-dev-full/scripts/check_phase7.py`",
+      "template": "Fail closed with `PolicyError` on malformed/empty tables; require `import` and `{include}` reachability",
+      "columns": {
+        "Goal / Term Shape": "Single-source Markdown policy table + root manual docs",
+        "Primary Tactic / Pattern": "`hex-dev-full/scripts/check_phase7.py`",
+        "Canonical Recipe / Notes": "Fail closed with `PolicyError` on malformed/empty tables; require `import` and `{include}` reachability"
       }
     },
     {
@@ -2331,6 +2353,28 @@
       }
     },
     {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "Added/changed `setup_benchmark` since `merge-base`",
+      "route_or_concordance": "Diff-scoped cost-model lint (`check_phase4.py`)",
+      "template": "Require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree); skip `-` lines after `+++ b/`",
+      "columns": {
+        "Goal / Term Shape": "Added/changed `setup_benchmark` since `merge-base`",
+        "Primary Tactic / Pattern": "Diff-scoped cost-model lint (`check_phase4.py`)",
+        "Canonical Recipe / Notes": "Require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree); skip `-` lines after `+++ b/`"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "goal_shape": "`setup_fixed_benchmark` wrapping persistent comparator calls",
+      "route_or_concordance": "Transitive warmup lint (`check_persistent_flint_warmup.py`)",
+      "template": "Trace `def`/`abbrev` callers of `Flint.runOp`, `requestNtlLineWithRetry`, `carrierLine`, `rankRequest`; enforce `warmupFirstIter := true`",
+      "columns": {
+        "Goal / Term Shape": "`setup_fixed_benchmark` wrapping persistent comparator calls",
+        "Primary Tactic / Pattern": "Transitive warmup lint (`check_persistent_flint_warmup.py`)",
+        "Canonical Recipe / Notes": "Trace `def`/`abbrev` callers of `Flint.runOp`, `requestNtlLineWithRetry`, `carrierLine`, `rankRequest`; enforce `warmupFirstIter := true`"
+      }
+    },
+    {
       "handbook": "lean-worker-wrapper-cps-handbook",
       "goal_shape": "Typeclass dictionaries in tight recursor",
       "route_or_concordance": "`Worker/Wrapper Monomorphization`",
@@ -3081,6 +3125,17 @@
       }
     },
     {
+      "handbook": "lean-core-only-handbook",
+      "intent": "Isolate benchmark executables from transitive `Mathlib.*`",
+      "tactic_or_idiom": "`hex-dev-full/scripts/ci/check_benches_mathlib_free.py`",
+      "notes": "Print exact import chain on violation; permit only build-only `proof_probes` without `LeanBench`, `main`, or `lean_exe`",
+      "columns": {
+        "User / Engineer Intent": "Isolate benchmark executables from transitive `Mathlib.*`",
+        "Recommended Tool / Idiom": "`hex-dev-full/scripts/ci/check_benches_mathlib_free.py`",
+        "Actionable Recipe": "Print exact import chain on violation; permit only build-only `proof_probes` without `LeanBench`, `main`, or `lean_exe`"
+      }
+    },
+    {
       "handbook": "lean-corpus-audit-handbook",
       "intent": "Audit an existing Lean repo retroactively",
       "tactic_or_idiom": "`lean_metrics(action: \"census\")` + wave stratification",
@@ -3177,6 +3232,17 @@
         "User / Engineer Intent": "Document honest proof provenance & novelty",
         "Recommended Tool / Idiom": "Three-Tier Provenance Section",
         "Actionable Recipe": "Partition credit into Tier 1 (`Mathlib`/`Cslib`), Tier 2 (adapted/newly proved classical), and Tier 3 (novel domain results)"
+      }
+    },
+    {
+      "handbook": "lean-doc-sync-handbook",
+      "intent": "Enforce strict policy-table sync & manual inclusion",
+      "tactic_or_idiom": "`hex-dev-full/scripts/check_phase7.py`",
+      "notes": "Reject moved, duplicate, or 0-row anchor tables via `PolicyError`; verify root manual `import` + `{include}`",
+      "columns": {
+        "User / Engineer Intent": "Enforce strict policy-table sync & manual inclusion",
+        "Recommended Tool / Idiom": "`hex-dev-full/scripts/check_phase7.py`",
+        "Actionable Recipe": "Reject moved, duplicate, or 0-row anchor tables via `PolicyError`; verify root manual `import` + `{include}`"
       }
     },
     {
@@ -4577,6 +4643,28 @@
       }
     },
     {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Enforce complexity derivations on changed benchmarks",
+      "tactic_or_idiom": "`hex-dev-full/scripts/check_phase4.py`",
+      "notes": "Diff against `merge-base` (`--all` for full scan); skip all `-` lines after `+++ b/` so deleted `--- ...` comments never shift line counts",
+      "columns": {
+        "User / Engineer Intent": "Enforce complexity derivations on changed benchmarks",
+        "Recommended Tool / Idiom": "`hex-dev-full/scripts/check_phase4.py`",
+        "Actionable Recipe": "Diff against `merge-base` (`--all` for full scan); skip all `-` lines after `+++ b/` so deleted `--- ...` comments never shift line counts"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "intent": "Prevent wrapper adapters from skewing persistent comparator timings",
+      "tactic_or_idiom": "`hex-dev-full/scripts/check_persistent_flint_warmup.py`",
+      "notes": "Walk transitive `def`/`abbrev` edges to `setup_fixed_benchmark` and require `warmupFirstIter := true`",
+      "columns": {
+        "User / Engineer Intent": "Prevent wrapper adapters from skewing persistent comparator timings",
+        "Recommended Tool / Idiom": "`hex-dev-full/scripts/check_persistent_flint_warmup.py`",
+        "Actionable Recipe": "Walk transitive `def`/`abbrev` edges to `setup_fixed_benchmark` and require `warmupFirstIter := true`"
+      }
+    },
+    {
       "handbook": "lean-worker-wrapper-cps-handbook",
       "intent": "Apply Worker/Wrapper split",
       "tactic_or_idiom": "`Unpack structure at entry`",
@@ -5250,6 +5338,17 @@
       }
     },
     {
+      "handbook": "lean-core-only-handbook",
+      "error_pattern": "`*_bench` transitively pulls in `Mathlib.*`",
+      "cause": "Indirect import or unguarded `proof_probes` under `mathlib: true` library",
+      "fix": "Run `check_benches_mathlib_free.py` to trace the exact import chain; remove the Mathlib edge or isolate proof-only checks from `LeanBench` / `main`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "`*_bench` transitively pulls in `Mathlib.*`",
+        "Root Cause": "Indirect import or unguarded `proof_probes` under `mathlib: true` library",
+        "Remediating Fix": "Run `check_benches_mathlib_free.py` to trace the exact import chain; remove the Mathlib edge or isolate proof-only checks from `LeanBench` / `main`"
+      }
+    },
+    {
       "handbook": "lean-corpus-audit-handbook",
       "error_pattern": "Declaration census undercounts modules",
       "cause": "Census ran mid-rebuild with partial `.olean` files",
@@ -5357,6 +5456,17 @@
         "Symptom / Error / Bottleneck": "Paper cites external checker (`nanoda_lib`) never run on final slice",
         "Root Cause": "Unverified boilerplate copied from prior prose",
         "Remediating Fix": "Cite only tools physically executed (`Lean.Kernel.Environment.replay` via `cold_kernel_replay.lean`, `GT-67`)"
+      }
+    },
+    {
+      "handbook": "lean-doc-sync-handbook",
+      "error_pattern": "Doc check passes silently on renamed table or orphaned manual page",
+      "cause": "Fail-open parser skipped missing/0-row tables; check only tested file existence",
+      "fix": "Raise `PolicyError` on missing, malformed, duplicate, or 0-row anchor tables and require `import` + `{include}` reachability (`check_phase7.py`)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Doc check passes silently on renamed table or orphaned manual page",
+        "Root Cause": "Fail-open parser skipped missing/0-row tables; check only tested file existence",
+        "Remediating Fix": "Raise `PolicyError` on missing, malformed, duplicate, or 0-row anchor tables and require `import` + `{include}` reachability (`check_phase7.py`)"
       }
     },
     {
@@ -6688,6 +6798,28 @@
         "Symptom / Error / Bottleneck": "Compiled entry point calls slow reference reducer despite umbrella import of `Impl`",
         "Root Cause": "Silent `@[csimp]` visibility drop leaves reference call in `.lake/build/ir/*.c`; source import checks miss it",
         "Remediating Fix": "Run post-build C-IR audit (`check_rank_compiler.py`) asserting `ref_calls == 0` and `impl_calls >= min_impl_calls` inside `LEAN_EXPORT` caller bodies; fail on missing caller def"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "`check_phase4.py` flags wrong line or misses undocumented `setup_benchmark`",
+      "cause": "Deleted Lean comment (`--- ...`) in `git diff --unified=0` parsed as header, shifting line numbers",
+      "fix": "Skip all `-` lines unconditionally after `+++ b/` and require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree)",
+      "columns": {
+        "Symptom / Error / Bottleneck": "`check_phase4.py` flags wrong line or misses undocumented `setup_benchmark`",
+        "Root Cause": "Deleted Lean comment (`--- ...`) in `git diff --unified=0` parsed as header, shifting line numbers",
+        "Remediating Fix": "Skip all `-` lines unconditionally after `+++ b/` and require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree)"
+      }
+    },
+    {
+      "handbook": "lean-verification-gate-handbook",
+      "error_pattern": "Timed batch absorbs persistent FLINT/NTL startup latency",
+      "cause": "Adapter wrapper hid comparator call from direct-site lint; `warmupFirstIter := true` omitted",
+      "fix": "Run transitive `def`/`abbrev` warmup lint (`check_persistent_flint_warmup.py`) from driver calls to `setup_fixed_benchmark`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Timed batch absorbs persistent FLINT/NTL startup latency",
+        "Root Cause": "Adapter wrapper hid comparator call from direct-site lint; `warmupFirstIter := true` omitted",
+        "Remediating Fix": "Run transitive `def`/`abbrev` warmup lint (`check_persistent_flint_warmup.py`) from driver calls to `setup_fixed_benchmark`"
       }
     },
     {
@@ -8521,9 +8653,9 @@
     "lean-core-only-handbook": {
       "file": "references/handbooks/lean-core-only-handbook.md",
       "skill_ref": "skills/lean-core-only/SKILL.md",
-      "goal_shape_count": 3,
-      "intent_count": 2,
-      "error_count": 2,
+      "goal_shape_count": 4,
+      "intent_count": 3,
+      "error_count": 3,
       "goal_shape_templates": [
         {
           "handbook": "lean-core-only-handbook",
@@ -8557,6 +8689,17 @@
             "Primary Tactic / Pattern": "`kernel_decide` (`rfl",
             "Canonical Recipe / Notes": "decide +kernel"
           }
+        },
+        {
+          "handbook": "lean-core-only-handbook",
+          "goal_shape": "`lean_exe *_bench` executable roots under `lakefile.lean`",
+          "route_or_concordance": "`check_benches_mathlib_free.py` transitive graph walk",
+          "template": "Parse `srcDir`, `...` identifiers, and `public`/`private`/`meta` imports; forbid transitive `Mathlib.*`",
+          "columns": {
+            "Goal / Term Shape": "`lean_exe *_bench` executable roots under `lakefile.lean`",
+            "Primary Tactic / Pattern": "`check_benches_mathlib_free.py` transitive graph walk",
+            "Canonical Recipe / Notes": "Parse `srcDir`, `...` identifiers, and `public`/`private`/`meta` imports; forbid transitive `Mathlib.*`"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -8581,6 +8724,17 @@
             "Recommended Tool / Idiom": "`Nat`/`Int` normalization lemmas or `grind`",
             "Actionable Recipe": "Avoid importing `Mathlib.Tactic.Ring` in Core-only artifacts"
           }
+        },
+        {
+          "handbook": "lean-core-only-handbook",
+          "intent": "Isolate benchmark executables from transitive `Mathlib.*`",
+          "tactic_or_idiom": "`hex-dev-full/scripts/ci/check_benches_mathlib_free.py`",
+          "notes": "Print exact import chain on violation; permit only build-only `proof_probes` without `LeanBench`, `main`, or `lean_exe`",
+          "columns": {
+            "User / Engineer Intent": "Isolate benchmark executables from transitive `Mathlib.*`",
+            "Recommended Tool / Idiom": "`hex-dev-full/scripts/ci/check_benches_mathlib_free.py`",
+            "Actionable Recipe": "Print exact import chain on violation; permit only build-only `proof_probes` without `LeanBench`, `main`, or `lean_exe`"
+          }
         }
       ],
       "error_to_fix": [
@@ -8604,6 +8758,17 @@
             "Symptom / Error / Bottleneck": "`unknown tactic 'linarith'` or `'ring'`",
             "Root Cause": "Mathlib tactic invoked in Core-only lane",
             "Remediating Fix": "Use `omega` (linear) or `grind` / explicit `Nat` algebra lemmas"
+          }
+        },
+        {
+          "handbook": "lean-core-only-handbook",
+          "error_pattern": "`*_bench` transitively pulls in `Mathlib.*`",
+          "cause": "Indirect import or unguarded `proof_probes` under `mathlib: true` library",
+          "fix": "Run `check_benches_mathlib_free.py` to trace the exact import chain; remove the Mathlib edge or isolate proof-only checks from `LeanBench` / `main`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "`*_bench` transitively pulls in `Mathlib.*`",
+            "Root Cause": "Indirect import or unguarded `proof_probes` under `mathlib: true` library",
+            "Remediating Fix": "Run `check_benches_mathlib_free.py` to trace the exact import chain; remove the Mathlib edge or isolate proof-only checks from `LeanBench` / `main`"
           }
         }
       ]
@@ -8813,9 +8978,9 @@
     "lean-doc-sync-handbook": {
       "file": "references/handbooks/lean-doc-sync-handbook.md",
       "skill_ref": "skills/lean-doc-sync/SKILL.md",
-      "goal_shape_count": 5,
-      "intent_count": 4,
-      "error_count": 5,
+      "goal_shape_count": 6,
+      "intent_count": 5,
+      "error_count": 6,
       "goal_shape_templates": [
         {
           "handbook": "lean-doc-sync-handbook",
@@ -8871,6 +9036,17 @@
             "Primary Tactic / Pattern": "`altproof tree-shake --anonymize --verify-build`",
             "Canonical Recipe / Notes": "Emit declaration-shaken slice + metadata-scrubbed `.tar.gz` + root `LICENSE`"
           }
+        },
+        {
+          "handbook": "lean-doc-sync-handbook",
+          "goal_shape": "Single-source Markdown policy table + root manual docs",
+          "route_or_concordance": "`hex-dev-full/scripts/check_phase7.py`",
+          "template": "Fail closed with `PolicyError` on malformed/empty tables; require `import` and `{include}` reachability",
+          "columns": {
+            "Goal / Term Shape": "Single-source Markdown policy table + root manual docs",
+            "Primary Tactic / Pattern": "`hex-dev-full/scripts/check_phase7.py`",
+            "Canonical Recipe / Notes": "Fail closed with `PolicyError` on malformed/empty tables; require `import` and `{include}` reachability"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -8916,6 +9092,17 @@
             "User / Engineer Intent": "Document honest proof provenance & novelty",
             "Recommended Tool / Idiom": "Three-Tier Provenance Section",
             "Actionable Recipe": "Partition credit into Tier 1 (`Mathlib`/`Cslib`), Tier 2 (adapted/newly proved classical), and Tier 3 (novel domain results)"
+          }
+        },
+        {
+          "handbook": "lean-doc-sync-handbook",
+          "intent": "Enforce strict policy-table sync & manual inclusion",
+          "tactic_or_idiom": "`hex-dev-full/scripts/check_phase7.py`",
+          "notes": "Reject moved, duplicate, or 0-row anchor tables via `PolicyError`; verify root manual `import` + `{include}`",
+          "columns": {
+            "User / Engineer Intent": "Enforce strict policy-table sync & manual inclusion",
+            "Recommended Tool / Idiom": "`hex-dev-full/scripts/check_phase7.py`",
+            "Actionable Recipe": "Reject moved, duplicate, or 0-row anchor tables via `PolicyError`; verify root manual `import` + `{include}`"
           }
         }
       ],
@@ -8973,6 +9160,17 @@
             "Symptom / Error / Bottleneck": "Paper cites external checker (`nanoda_lib`) never run on final slice",
             "Root Cause": "Unverified boilerplate copied from prior prose",
             "Remediating Fix": "Cite only tools physically executed (`Lean.Kernel.Environment.replay` via `cold_kernel_replay.lean`, `GT-67`)"
+          }
+        },
+        {
+          "handbook": "lean-doc-sync-handbook",
+          "error_pattern": "Doc check passes silently on renamed table or orphaned manual page",
+          "cause": "Fail-open parser skipped missing/0-row tables; check only tested file existence",
+          "fix": "Raise `PolicyError` on missing, malformed, duplicate, or 0-row anchor tables and require `import` + `{include}` reachability (`check_phase7.py`)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Doc check passes silently on renamed table or orphaned manual page",
+            "Root Cause": "Fail-open parser skipped missing/0-row tables; check only tested file existence",
+            "Remediating Fix": "Raise `PolicyError` on missing, malformed, duplicate, or 0-row anchor tables and require `import` + `{include}` reachability (`check_phase7.py`)"
           }
         }
       ]
@@ -13351,9 +13549,9 @@
     "lean-verification-gate-handbook": {
       "file": "references/handbooks/lean-verification-gate-handbook.md",
       "skill_ref": "skills/lean-verification-gate/SKILL.md",
-      "goal_shape_count": 10,
-      "intent_count": 9,
-      "error_count": 10,
+      "goal_shape_count": 12,
+      "intent_count": 11,
+      "error_count": 12,
       "goal_shape_templates": [
         {
           "handbook": "lean-verification-gate-handbook",
@@ -13464,6 +13662,28 @@
             "Primary Tactic / Pattern": "Post-build C-IR audit (`check_rank_compiler.py`)",
             "Canonical Recipe / Notes": "Scan `.lake/build/ir/*.c` `LEAN_EXPORT` caller bodies; assert `ref_calls == 0` and `impl_calls >= min_impl_calls`"
           }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "Added/changed `setup_benchmark` since `merge-base`",
+          "route_or_concordance": "Diff-scoped cost-model lint (`check_phase4.py`)",
+          "template": "Require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree); skip `-` lines after `+++ b/`",
+          "columns": {
+            "Goal / Term Shape": "Added/changed `setup_benchmark` since `merge-base`",
+            "Primary Tactic / Pattern": "Diff-scoped cost-model lint (`check_phase4.py`)",
+            "Canonical Recipe / Notes": "Require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree); skip `-` lines after `+++ b/`"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "goal_shape": "`setup_fixed_benchmark` wrapping persistent comparator calls",
+          "route_or_concordance": "Transitive warmup lint (`check_persistent_flint_warmup.py`)",
+          "template": "Trace `def`/`abbrev` callers of `Flint.runOp`, `requestNtlLineWithRetry`, `carrierLine`, `rankRequest`; enforce `warmupFirstIter := true`",
+          "columns": {
+            "Goal / Term Shape": "`setup_fixed_benchmark` wrapping persistent comparator calls",
+            "Primary Tactic / Pattern": "Transitive warmup lint (`check_persistent_flint_warmup.py`)",
+            "Canonical Recipe / Notes": "Trace `def`/`abbrev` callers of `Flint.runOp`, `requestNtlLineWithRetry`, `carrierLine`, `rankRequest`; enforce `warmupFirstIter := true`"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -13564,6 +13784,28 @@
             "User / Engineer Intent": "Audit that `@[csimp]` replacements survive into compiled C IR",
             "Recommended Tool / Idiom": "`check_rank_compiler.py` (`hex-dev-full/scripts/ci/check_rank_compiler.py`)",
             "Actionable Recipe": "After `lake build`, slice `.lake/build/ir/*.c` `LEAN_EXPORT` caller bodies to next `\\nLEAN_EXPORT `; assert `ref_calls == 0`, `impl_calls >= min_impl_calls`, and fail if caller missing"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Enforce complexity derivations on changed benchmarks",
+          "tactic_or_idiom": "`hex-dev-full/scripts/check_phase4.py`",
+          "notes": "Diff against `merge-base` (`--all` for full scan); skip all `-` lines after `+++ b/` so deleted `--- ...` comments never shift line counts",
+          "columns": {
+            "User / Engineer Intent": "Enforce complexity derivations on changed benchmarks",
+            "Recommended Tool / Idiom": "`hex-dev-full/scripts/check_phase4.py`",
+            "Actionable Recipe": "Diff against `merge-base` (`--all` for full scan); skip all `-` lines after `+++ b/` so deleted `--- ...` comments never shift line counts"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "intent": "Prevent wrapper adapters from skewing persistent comparator timings",
+          "tactic_or_idiom": "`hex-dev-full/scripts/check_persistent_flint_warmup.py`",
+          "notes": "Walk transitive `def`/`abbrev` edges to `setup_fixed_benchmark` and require `warmupFirstIter := true`",
+          "columns": {
+            "User / Engineer Intent": "Prevent wrapper adapters from skewing persistent comparator timings",
+            "Recommended Tool / Idiom": "`hex-dev-full/scripts/check_persistent_flint_warmup.py`",
+            "Actionable Recipe": "Walk transitive `def`/`abbrev` edges to `setup_fixed_benchmark` and require `warmupFirstIter := true`"
           }
         }
       ],
@@ -13676,6 +13918,28 @@
             "Symptom / Error / Bottleneck": "Compiled entry point calls slow reference reducer despite umbrella import of `Impl`",
             "Root Cause": "Silent `@[csimp]` visibility drop leaves reference call in `.lake/build/ir/*.c`; source import checks miss it",
             "Remediating Fix": "Run post-build C-IR audit (`check_rank_compiler.py`) asserting `ref_calls == 0` and `impl_calls >= min_impl_calls` inside `LEAN_EXPORT` caller bodies; fail on missing caller def"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "`check_phase4.py` flags wrong line or misses undocumented `setup_benchmark`",
+          "cause": "Deleted Lean comment (`--- ...`) in `git diff --unified=0` parsed as header, shifting line numbers",
+          "fix": "Skip all `-` lines unconditionally after `+++ b/` and require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree)",
+          "columns": {
+            "Symptom / Error / Bottleneck": "`check_phase4.py` flags wrong line or misses undocumented `setup_benchmark`",
+            "Root Cause": "Deleted Lean comment (`--- ...`) in `git diff --unified=0` parsed as header, shifting line numbers",
+            "Remediating Fix": "Skip all `-` lines unconditionally after `+++ b/` and require adjacent `--` or `/- ... -/` derivation comment (`--all` for full tree)"
+          }
+        },
+        {
+          "handbook": "lean-verification-gate-handbook",
+          "error_pattern": "Timed batch absorbs persistent FLINT/NTL startup latency",
+          "cause": "Adapter wrapper hid comparator call from direct-site lint; `warmupFirstIter := true` omitted",
+          "fix": "Run transitive `def`/`abbrev` warmup lint (`check_persistent_flint_warmup.py`) from driver calls to `setup_fixed_benchmark`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Timed batch absorbs persistent FLINT/NTL startup latency",
+            "Root Cause": "Adapter wrapper hid comparator call from direct-site lint; `warmupFirstIter := true` omitted",
+            "Remediating Fix": "Run transitive `def`/`abbrev` warmup lint (`check_persistent_flint_warmup.py`) from driver calls to `setup_fixed_benchmark`"
           }
         }
       ]

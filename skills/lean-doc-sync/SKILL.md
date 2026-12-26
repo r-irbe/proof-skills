@@ -23,10 +23,10 @@ handoffs:
   - skill:lean-pedagogical-exposition
   - skill:lean-retro-methodology
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   source_spec: Unified from lean-doc-requirements, lean-doc-improvement, lean-doc-feedback,
     and lean-report
-  last_reviewed: 2026-11
+  last_reviewed: '2026-12-26'
 ---
 
 # Lean 4 Paper, Requirement & Report Synchronization
@@ -52,6 +52,12 @@ LaTeX report compilation, theorem/metric sync, concordance checking, and anonymi
   (`Lean.Kernel.Environment.replay`).
 4. **Compile & Validate Typography** -- Enforce three-tier `INV-001` Unicode, Knuth Ch. 18 inline math, zero
   Overfull boxes, and clean LaTeX/BibTeX compilation within the page budget.
+
+## Policy-table & doc-reachability gate
+- **Fail-Closed Policy-Table Parsing & Build-Reachability Doc Gate (`hex-dev-full/scripts/check_phase7.py`)** --
+  Parse single-source-of-truth Markdown anchor tables strictly (raising `PolicyError` if moved, malformed,
+  duplicate, or 0-row -- never fail open) and require both `import` and `{include}` reachability in the root
+  manual rather than file presence alone.
 
 ## Recovery & STOP
 - Never cite a `sorry`-bearing, facade-stub, or missing Lean declaration as verified; strengthen the Lean proof or
