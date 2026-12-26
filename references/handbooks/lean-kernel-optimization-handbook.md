@@ -397,6 +397,8 @@ extracted_from: skills/lean-kernel-optimization/SKILL.md
 
 > **Linear Container Discipline (`KERNEL-LAW-47`):** Prefer `Vector.swap`, `Vector.modify`, and `Vector.map` over separate `getElem` + `set` calls when updating fixed-size linear buffers. Holding a borrowed element alongside a `set` can bump the backing array's refcount above `1` and trigger a full buffer copy, whereas the combined operations preserve unique-RC in-place mutation.
 
+> **Exact Division GMP Fast Path (`Nat.divExact` / `Int.divExact`):** When exact divisibility is proved, prefer stdlib `Nat.divExact` / `Int.divExact` over regular `Nat.div` / `Int.div`. Both lower to GMP's `mpz_divexact` fast path and avoid full quotient-remainder work (`hex-dev-full/SPEC/lean4-stdlib-inventory.md`, Lean 4 v4.28.0 stdlib inventory).
+
 ---
 
 ## 5. Proof-Carrying Hardware Codegen & Systems Substrates

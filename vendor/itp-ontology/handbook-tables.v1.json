@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 203,
-    "intent_phrasebook": 182,
-    "error_to_fix": 165,
-    "total_rows": 550
+    "goal_shape_templates": 206,
+    "intent_phrasebook": 185,
+    "error_to_fix": 168,
+    "total_rows": 559
   },
   "goal_shape_templates": [
     {
@@ -86,6 +86,17 @@
         "Goal / Term Shape": "Fixed-width bitvector identity `forall  x y : BitVec w, ...`",
         "Falsification Strategy": "Small-width instantiation (`w = 1, 2, 4, 8`) + `MSB` sign boundary",
         "Canonical Probe / Tactic": "Instantiate `w := 4` with `decide +kernel` or run `bv_decide` in scratch probe"
+      }
+    },
+    {
+      "handbook": "counterexample-first-proving-handbook",
+      "goal_shape": "Gate / precision bound on executable lift schedule",
+      "route_or_concordance": "Pure-integer `#eval` premise check on existing fixture",
+      "template": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)",
+      "columns": {
+        "Goal / Term Shape": "Gate / precision bound on executable lift schedule",
+        "Falsification Strategy": "Pure-integer `#eval` premise check on existing fixture",
+        "Canonical Probe / Tactic": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)"
       }
     },
     {
@@ -438,6 +449,28 @@
         "Goal / Term Shape": "Fresh clone of Mathlib-dependent project",
         "Primary Tactic / Pattern": "`lake exe cache get` -> `lake build`",
         "Canonical Recipe / Notes": "Never compile Mathlib from source on CI/workstations"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "goal_shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+      "route_or_concordance": "`precompileModules = true` in `lakefile`",
+      "template": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)",
+      "columns": {
+        "Goal / Term Shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+        "Primary Tactic / Pattern": "`precompileModules = true` in `lakefile`",
+        "Canonical Recipe / Notes": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "goal_shape": "Release / FFI / `precompileModules` verification",
+      "route_or_concordance": "Staged downstream consumer link check (`consumer_check.py`)",
+      "template": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe",
+      "columns": {
+        "Goal / Term Shape": "Release / FFI / `precompileModules` verification",
+        "Primary Tactic / Pattern": "Staged downstream consumer link check (`consumer_check.py`)",
+        "Canonical Recipe / Notes": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe"
       }
     },
     {
@@ -2337,6 +2370,17 @@
       }
     },
     {
+      "handbook": "counterexample-first-proving-handbook",
+      "intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+      "tactic_or_idiom": "Pure-integer `#eval` premise check on fixture inputs",
+      "notes": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`",
+      "columns": {
+        "User / Engineer Intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+        "Recommended Tool / Pattern": "Pure-integer `#eval` premise check on fixture inputs",
+        "Actionable Recipe": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`"
+      }
+    },
+    {
       "handbook": "hol-metamath-adapter-handbook",
       "intent": "`MESON_TAC[th1; th2]` / `METIS_TAC`",
       "tactic_or_idiom": "`aesop` / `grind [th1, th2]`",
@@ -2719,6 +2763,28 @@
         "User / Engineer Intent": "Recover from stale `.olean` hash mismatch",
         "Recommended Tool / Idiom": "`lake build <Target>` (or `lake clean` as last resort)",
         "Actionable Recipe": "Rebuild upstream `.Defs` module first"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+      "tactic_or_idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+      "notes": "Native shared library replaces interpreter (one-time link cost per downstream user)",
+      "columns": {
+        "User / Engineer Intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+        "Recommended Tool / Idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+        "Actionable Recipe": "Native shared library replaces interpreter (one-time link cost per downstream user)"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+      "tactic_or_idiom": "Fresh staged consumer (`consumer_check.py`)",
+      "notes": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe",
+      "columns": {
+        "User / Engineer Intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+        "Recommended Tool / Idiom": "Fresh staged consumer (`consumer_check.py`)",
+        "Actionable Recipe": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe"
       }
     },
     {
@@ -4341,6 +4407,17 @@
       }
     },
     {
+      "handbook": "counterexample-first-proving-handbook",
+      "error_pattern": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+      "cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+      "fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`",
+      "columns": {
+        "Symptom / Failure Mode": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+        "Root Cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+        "Remediating Fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`"
+      }
+    },
+    {
       "handbook": "hol-metamath-adapter-handbook",
       "error_pattern": "Silent arithmetic bug on `m - n` from `set.mm`",
       "cause": "In `set.mm`, `N c_ Z c_ C` so `m - n` is true integer subtraction; Lean `Nat.sub` truncates to `0` when `m < n`",
@@ -4635,6 +4712,28 @@
         "Symptom / Error / Bottleneck": "Multiple `lean --server` processes exhausting RAM",
         "Root Cause": "Direct `lake serve` spawned outside broker",
         "Remediating Fix": "Stop stray servers via `lean-serve-broker stop`"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "error_pattern": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+      "cause": "Helper library runs in interpreter without shared library",
+      "fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+        "Root Cause": "Helper library runs in interpreter without shared library",
+        "Remediating Fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`"
+      }
+    },
+    {
+      "handbook": "lean-build-handbook",
+      "error_pattern": "Release builds locally but fails for external consumers or FFI links",
+      "cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+      "fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Release builds locally but fails for external consumers or FFI links",
+        "Root Cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+        "Remediating Fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe"
       }
     },
     {
@@ -6173,9 +6272,9 @@
     "counterexample-first-proving-handbook": {
       "file": "references/handbooks/counterexample-first-proving-handbook.md",
       "skill_ref": "skills/counterexample-first-proving/SKILL.md",
-      "goal_shape_count": 5,
-      "intent_count": 4,
-      "error_count": 4,
+      "goal_shape_count": 6,
+      "intent_count": 5,
+      "error_count": 5,
       "goal_shape_templates": [
         {
           "handbook": "counterexample-first-proving-handbook",
@@ -6231,6 +6330,17 @@
             "Falsification Strategy": "Small-width instantiation (`w = 1, 2, 4, 8`) + `MSB` sign boundary",
             "Canonical Probe / Tactic": "Instantiate `w := 4` with `decide +kernel` or run `bv_decide` in scratch probe"
           }
+        },
+        {
+          "handbook": "counterexample-first-proving-handbook",
+          "goal_shape": "Gate / precision bound on executable lift schedule",
+          "route_or_concordance": "Pure-integer `#eval` premise check on existing fixture",
+          "template": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)",
+          "columns": {
+            "Goal / Term Shape": "Gate / precision bound on executable lift schedule",
+            "Falsification Strategy": "Pure-integer `#eval` premise check on existing fixture",
+            "Canonical Probe / Tactic": "Recompute actual consumed bound (watch for double log/conversion collapsing `12 -> 2`, e.g. `3 <= 2` on `x^2 - 5x + 6, p = 5`)"
+          }
         }
       ],
       "intent_phrasebook": [
@@ -6277,6 +6387,17 @@
             "Recommended Tool / Pattern": "Minimal counterexample shrinking",
             "Actionable Recipe": "Shrink witness via `Shrinkable`, inspect violated edge case, and escalate precondition to `specifier`"
           }
+        },
+        {
+          "handbook": "counterexample-first-proving-handbook",
+          "intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+          "tactic_or_idiom": "Pure-integer `#eval` premise check on fixture inputs",
+          "notes": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`",
+          "columns": {
+            "User / Engineer Intent": "\"Sanity-check a proposed runtime acceptance gate before landing\"",
+            "Recommended Tool / Pattern": "Pure-integer `#eval` premise check on fixture inputs",
+            "Actionable Recipe": "Verify the *actual* consumed parameter (not an outer nominal cap); stop with concrete witness if gate flips fixtures `some -> none`"
+          }
         }
       ],
       "error_to_fix": [
@@ -6322,6 +6443,17 @@
             "Symptom / Failure Mode": "`Decidable` synthesis fails on existential `exists  y, P x y`",
             "Root Cause": "Unbounded existential quantifier is not computationally enumerable",
             "Remediating Fix": "Bound witness domain (`exists  y in Finset.range B, P x y`) for finite testing"
+          }
+        },
+        {
+          "handbook": "counterexample-first-proving-handbook",
+          "error_pattern": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+          "cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+          "fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`",
+          "columns": {
+            "Symptom / Failure Mode": "Proposed gate flips fixture from `some` to `none` (e.g., `3 <= 2`)",
+            "Root Cause": "Double conversion collapses parameter (`precisionForCoeffBound` applied twice: `12 -> 2`)",
+            "Remediating Fix": "STOP and report concrete `#eval` counterexample; do not weaken theorem, check wrong outer var, or invent `sorry`"
           }
         }
       ]
@@ -7388,9 +7520,9 @@
     "lean-build-handbook": {
       "file": "references/handbooks/lean-build-handbook.md",
       "skill_ref": "skills/lean-build/SKILL.md",
-      "goal_shape_count": 2,
-      "intent_count": 2,
-      "error_count": 2,
+      "goal_shape_count": 4,
+      "intent_count": 4,
+      "error_count": 4,
       "goal_shape_templates": [
         {
           "handbook": "lean-build-handbook",
@@ -7412,6 +7544,28 @@
             "Goal / Term Shape": "Fresh clone of Mathlib-dependent project",
             "Primary Tactic / Pattern": "`lake exe cache get` -> `lake build`",
             "Canonical Recipe / Notes": "Never compile Mathlib from source on CI/workstations"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "goal_shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+          "route_or_concordance": "`precompileModules = true` in `lakefile`",
+          "template": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)",
+          "columns": {
+            "Goal / Term Shape": "Library with tactic-time search (`Kernel.certify` / Schreier-Sims)",
+            "Primary Tactic / Pattern": "`precompileModules = true` in `lakefile`",
+            "Canonical Recipe / Notes": "Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`)"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "goal_shape": "Release / FFI / `precompileModules` verification",
+          "route_or_concordance": "Staged downstream consumer link check (`consumer_check.py`)",
+          "template": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe",
+          "columns": {
+            "Goal / Term Shape": "Release / FFI / `precompileModules` verification",
+            "Primary Tactic / Pattern": "Staged downstream consumer link check (`consumer_check.py`)",
+            "Canonical Recipe / Notes": "Fresh project with `path = \"../<name>\"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe"
           }
         }
       ],
@@ -7437,6 +7591,28 @@
             "Recommended Tool / Idiom": "`lake build <Target>` (or `lake clean` as last resort)",
             "Actionable Recipe": "Rebuild upstream `.Defs` module first"
           }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+          "tactic_or_idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+          "notes": "Native shared library replaces interpreter (one-time link cost per downstream user)",
+          "columns": {
+            "User / Engineer Intent": "Speed up slow tactic elaboration running compiled Lean helpers",
+            "Recommended Tool / Idiom": "`precompileModules = true` + `lake build`/`lake lean`",
+            "Actionable Recipe": "Native shared library replaces interpreter (one-time link cost per downstream user)"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+          "tactic_or_idiom": "Fresh staged consumer (`consumer_check.py`)",
+          "notes": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe",
+          "columns": {
+            "User / Engineer Intent": "Catch broken downstream link args, FFI targets, or umbrella exports",
+            "Recommended Tool / Idiom": "Fresh staged consumer (`consumer_check.py`)",
+            "Actionable Recipe": "Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe"
+          }
         }
       ],
       "error_to_fix": [
@@ -7460,6 +7636,28 @@
             "Symptom / Error / Bottleneck": "Multiple `lean --server` processes exhausting RAM",
             "Root Cause": "Direct `lake serve` spawned outside broker",
             "Remediating Fix": "Stop stray servers via `lean-serve-broker stop`"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "error_pattern": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+          "cause": "Helper library runs in interpreter without shared library",
+          "fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search",
+            "Root Cause": "Helper library runs in interpreter without shared library",
+            "Remediating Fix": "Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean`"
+          }
+        },
+        {
+          "handbook": "lean-build-handbook",
+          "error_pattern": "Release builds locally but fails for external consumers or FFI links",
+          "cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+          "fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Release builds locally but fails for external consumers or FFI links",
+            "Root Cause": "Workspace root/cache masks missing link args, exports, or `precompileModules`",
+            "Remediating Fix": "Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe"
           }
         }
       ]

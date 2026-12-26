@@ -21,9 +21,9 @@ handoffs:
   - skill:lean-proof
   - skill:lean-specification
 metadata:
-  version: 0.5.0
+  version: 0.5.1
   source_spec: Galois-pruned Plausible falsification & boundary-witness protocol
-  last_reviewed: 2026-11
+  last_reviewed: '2026-12-26'
 ---
 
 # Counterexample-First Proving (Pre-Proof Conjecture Screening)
@@ -48,6 +48,8 @@ Screen every non-trivial conjecture or stuck subgoal for small counterexamples b
 ## Recovery & STOP
 - When `SampleableExt` is unavailable for an abstract type `α`, specialize `α := Fin 3` or `Int` in scratch rather than skipping falsification.
 - Never silently weaken a public theorem statement inside a Prover session; escalate the minimal counterexample back to `specifier`.
+- **Worked `#eval` stop (`double-log-precision-bug`)**: if a double conversion (e.g., `precisionForCoeffBound` applied twice on `x^2 - 5x + 6, p = 5`)
+  collapses precision `12 -> 2` and makes a gate unsatisfiable (`3 <= 2`), STOP with the concrete witness rather than weakening or inventing `sorry`.
 
 ## Handoffs
 - **Predecessors:** `lean-specification`, `lean-gateway`.

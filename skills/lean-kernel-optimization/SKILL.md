@@ -21,7 +21,7 @@ handoffs:
   - skill:lean-proof-review
   - skill:lean-verification-gate
 metadata:
-  version: 0.13.1
+  version: 0.13.2
   source_spec: KERNEL-LAW-01..48, WAVE-13 G1, Wave-20, GMP/PolyBitOp, W35, Phase-27, Stage-2 LKC02, Hex
   last_reviewed: '2026-12-26'
 ---
@@ -47,7 +47,8 @@ MLIR/PTX/AVX2/C++20) monomorphic and unboxed (`WAVE-13 G1`, `-31`).
    products (`-44`), direct `Nat.rec`/`List.rec` drivers + `@[csimp]`/`@[implemented_by]` twins (`-45`), two-word
    delayed Barrett `(lo, hi)` accumulators (`-46`), `UInt32` packing + hoisted RC-unique `getRow` (`-47`, linear
    `Vector.swap`/`modify`/`map` over `getElem`+`set`), and `Lean.RArray` + raw `Nat.*` + chunked certs +
-   `noncomputable` large literals (`-48`).
+   `noncomputable` large literals (`-48`). Prefer `Nat.divExact`/`Int.divExact` (`mpz_divexact`) when divisibility
+   is proved (stdlib fast path over regular division).
 4. **Proof-Size & 3-Axiom Gate** -- Strip `omega`/`grind`/`match_1_*` to `Spec` floor (`-37`); diff `sub.ndjson` vs
    `spec.ndjson` (`-38`), and cut shared topology closures across all proof files (`-43`). Close via `kernel_decide`
    (`rfl | decide +kernel | omega`), set `profile = "kernel"`, verify `real - twinlit` (`instructions:u`).
