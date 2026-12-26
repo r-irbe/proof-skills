@@ -19,6 +19,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Computable algorithm + algebraic theory | Abstraction-Concrete Duality spec | State `Prop` theorems on abstract `specFn`; link `fastFn` via `@[csimp]` |
 | Total wrapper over partial `helperOpt?` | Hex Fallback Discipline | Classify as `unreachable-by-pipeline-invariant` or `audited-emergency-value`; never silent `none => fallback` |
 | Library bumping `done_through >= 4` | Headline Correctness Theorem Gate | Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard |
+| Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`) | Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`) | Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state |
 
 ### Table 2: Intent-First (`phrasebook` Entry Point)
 
@@ -31,6 +32,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Scaffold unfinished work without corrupting benchmarks | Principle 7 ("Scaffolding applies only to proofs") | Leave `sorry` on proofs only; never commit wrong-complexity placeholder `def`s |
 | Resolve contradiction flagged in `reports/` vs `SPEC/` | Reports do not override SPEC (`PLAN/Conventions.md`) | Align or roll back out-of-SPEC code; edit SPEC only for internal contradiction or mathematical impossibility |
 | Gate `done_through >= 4` library completion | Headline Correctness Theorem Gate | Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard |
+| Isolate volatile Lean/internal APIs from downstream tactics | Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`) | Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit |
 
 ### Table 3: Error / Bottleneck-First (`errors` Entry Point)
 
@@ -42,6 +44,7 @@ loader_hint: Load when @lean-specification routes here for details; not needed f
 | Benchmark regression or weakened gate during incremental phase | Wrong-complexity placeholder `def` committed | Roll back phase per Principle 7 instead of weakening benchmarks |
 | Research report cited to justify changing `SPEC/` to match code | Treating `reports/` as policy (`PLAN/Conventions.md`) | Roll back/align contradicting code; restrict SPEC edits to internal contradictions or impossibilities |
 | Phase-4+ library has scattered lemmas with no end-to-end guarantee | Uncomposed intermediate lemmas blocking `done_through >= 4` | Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas |
+| Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run` | Volatile internal imports leaked or concrete transformer stack fixed | Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary |
 
 ---
 
@@ -498,3 +501,17 @@ Total wrappers that silently map `none => fallback` conceal pipeline invariant v
   1. **load-bearing** for some proof of the headline theorem, or
   2. **independently justified** as public API, an executable checker, or a regression guard with stated rationale.
 - Collections of intermediate lemmas that do not compose into the headline theorem are dead weight and **block the `done_through` bump**. Prioritize the headline theorem and its contributing obligations.
+
+## Single-Adapter Isolation for Volatile Toolchain APIs (`HexReflect` ↔ `Lean.Meta.Sym.Arith`)
+
+When a library builds on an unstable toolchain or compiler-internal API (for example, `Lean.Meta.Sym.Arith` during Lean's pending Grind copy-switch-delete migration), isolate that dependency behind a single adapter boundary so upstream churn touches one library instead of every downstream tactic.
+
+1. **One importing library, owned public surface.** In `HexReflect/SPEC/hex-reflect.md`, `hex-reflect` (`HexReflect`, public namespace `Hex.Reflect`) is the **only** Hex library permitted to import `Lean.Meta.Sym.Arith`. Consumers depend only on `Hex.Reflect` types and functions. Even internal representation artifacts (such as `CommSemiring.ringId` pointing into `Ring.OfSemiring.Q`) stay inside the private adapter and are never exposed as capability claims.
+2. **Do not duplicate parsers or authoritative state.** Lean owns canonicalization, algebraic classification, operation-expression caching, fixed ring/semiring recognition, and denotation. Hex owns the invocation-local atom environment, conversion to `Hex.MvPoly`, interpretation proofs, provider selection, conditions, and budgets. Do not copy `Sym.Arith.State` records or maintain a second classification cache or parser: store only the classification identity (e.g., `ringId` from `classify?`) and route `MonadRing`/`MonadCommRing` (and semiring) instances directly to Lean's `Sym.Arith.State` so `Functions.lean` caches stay authoritative.
+3. **Capability-polymorphic public operations (no nested runs).** Define a concrete standalone alias (e.g., `abbrev ReflectM := StateRefT Hex.Reflect.State Lean.Meta.Sym.SymM`), but keep public operations polymorphic over the monad capabilities they actually use—never fix a transformer stack that blocks embedding inside a host monad such as Grind's `GoalM`. A standalone batch invokes `SymM.run` **exactly once** around the whole batch; a host/`GoalM` caller reuses the ambient `SymM` below `GoalM` and **never starts a nested `SymM.run`**.
+4. **Separate phased state in types.** Encode lifecycle phases in an inductive type rather than unchecked Booleans—e.g., `Vars.growing (atoms : Array Lean.Expr) (index : AtomMap)` vs `Vars.sealed (n : Nat) (atoms : Array Lean.Expr) (size_eq : atoms.size = n)`. Restrict `MonadMkVar` to the growing-session API and require sealed state for `Fin n` operations.
+5. **Pinned declaration audit & private-helper ban.** Record the exact toolchain tag and commit audited (e.g., `leanprover/lean4:v4.34.0-rc2`, `6a10ac8c22beadecabdbb0919c2b50214762f91d`). Treat module-visible declarations as *public but unstable*. Explicitly forbid private helpers (`getIsCharInst?`, `getNoZeroDivInst?`, `try*`, `checkInst`, `mk*Fn`, `denoteRingExprCore`, and internal reporting helpers).
+6. **Boundary verification requirements.**
+   - Standalone batch calls `SymM.run` once; a host adapter over a richer monad performs zero nested `SymM.run` calls.
+   - Canonicalization (`Sym.instantiateMVarsS`, unresolved-mvar decline, `Sym.canon`) runs before classification, cache lookup, and reification.
+   - Import/DAG checks (`scripts/check_dag.py`) confirm immediate dependencies are limited to the declared boundary (for `HexReflect`: `HexMvPoly` and `HexBasic` only) and no alternate parser or copied reifier is introduced.

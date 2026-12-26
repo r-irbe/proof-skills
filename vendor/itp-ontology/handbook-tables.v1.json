@@ -5,10 +5,10 @@
   "handbooks_count": 46,
   "dialects_count": 6,
   "counts": {
-    "goal_shape_templates": 217,
-    "intent_phrasebook": 197,
-    "error_to_fix": 181,
-    "total_rows": 595
+    "goal_shape_templates": 218,
+    "intent_phrasebook": 198,
+    "error_to_fix": 182,
+    "total_rows": 598
   },
   "goal_shape_templates": [
     {
@@ -2017,6 +2017,17 @@
         "Goal / Term Shape": "Library bumping `done_through >= 4`",
         "Primary Tactic / Pattern": "Headline Correctness Theorem Gate",
         "Canonical Recipe / Notes": "Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "goal_shape": "Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`)",
+      "route_or_concordance": "Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`)",
+      "template": "Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state",
+      "columns": {
+        "Goal / Term Shape": "Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`)",
+        "Primary Tactic / Pattern": "Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`)",
+        "Canonical Recipe / Notes": "Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state"
       }
     },
     {
@@ -4211,6 +4222,17 @@
       }
     },
     {
+      "handbook": "lean-specification-handbook",
+      "intent": "Isolate volatile Lean/internal APIs from downstream tactics",
+      "tactic_or_idiom": "Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`)",
+      "notes": "Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit",
+      "columns": {
+        "User / Engineer Intent": "Isolate volatile Lean/internal APIs from downstream tactics",
+        "Recommended Tool / Idiom": "Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`)",
+        "Actionable Recipe": "Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit"
+      }
+    },
+    {
       "handbook": "lean-tautology-triage-handbook",
       "intent": "Triage static vacuity/truncation scanner findings",
       "tactic_or_idiom": "`lean_diagnostics` + `lean_counterexample_search`",
@@ -6223,6 +6245,17 @@
         "Symptom / Error / Bottleneck": "Phase-4+ library has scattered lemmas with no end-to-end guarantee",
         "Root Cause": "Uncomposed intermediate lemmas blocking `done_through >= 4`",
         "Remediating Fix": "Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas"
+      }
+    },
+    {
+      "handbook": "lean-specification-handbook",
+      "error_pattern": "Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run`",
+      "cause": "Volatile internal imports leaked or concrete transformer stack fixed",
+      "fix": "Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary",
+      "columns": {
+        "Symptom / Error / Bottleneck": "Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run`",
+        "Root Cause": "Volatile internal imports leaked or concrete transformer stack fixed",
+        "Remediating Fix": "Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary"
       }
     },
     {
@@ -12281,9 +12314,9 @@
     "lean-specification-handbook": {
       "file": "references/handbooks/lean-specification-handbook.md",
       "skill_ref": "skills/lean-specification/SKILL.md",
-      "goal_shape_count": 5,
-      "intent_count": 7,
-      "error_count": 6,
+      "goal_shape_count": 6,
+      "intent_count": 8,
+      "error_count": 7,
       "goal_shape_templates": [
         {
           "handbook": "lean-specification-handbook",
@@ -12338,6 +12371,17 @@
             "Goal / Term Shape": "Library bumping `done_through >= 4`",
             "Primary Tactic / Pattern": "Headline Correctness Theorem Gate",
             "Canonical Recipe / Notes": "Single end-to-end headline theorem in theory companion; intermediate lemmas load-bearing or justified API/checker/guard"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "goal_shape": "Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`)",
+          "route_or_concordance": "Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`)",
+          "template": "Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state",
+          "columns": {
+            "Goal / Term Shape": "Consumer calling unstable toolchain/internal API (`Lean.Meta.Sym.Arith`)",
+            "Primary Tactic / Pattern": "Single-Adapter Isolation (`HexReflect` -> `Hex.Reflect`)",
+            "Canonical Recipe / Notes": "Confine imports to one adapter; keep public ops capability-polymorphic (standalone `SymM.run` once, host `GoalM` no nested run); phase-index growing vs sealed state"
           }
         }
       ],
@@ -12418,6 +12462,17 @@
             "Recommended Tool / Idiom": "Headline Correctness Theorem Gate",
             "Actionable Recipe": "Name one end-to-end headline theorem in per-library SPEC; justify every non-load-bearing lemma as API, checker, or regression guard"
           }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "intent": "Isolate volatile Lean/internal APIs from downstream tactics",
+          "tactic_or_idiom": "Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`)",
+          "notes": "Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit",
+          "columns": {
+            "User / Engineer Intent": "Isolate volatile Lean/internal APIs from downstream tactics",
+            "Recommended Tool / Idiom": "Single-Adapter Isolation (`HexReflect` <-> `Lean.Meta.Sym.Arith`)",
+            "Actionable Recipe": "Restrict direct imports to one adapter module, expose owned types/functions (`Hex.Reflect`), reference authoritative toolchain state instead of copying it, and pin a declaration audit"
+          }
         }
       ],
       "error_to_fix": [
@@ -12485,6 +12540,17 @@
             "Symptom / Error / Bottleneck": "Phase-4+ library has scattered lemmas with no end-to-end guarantee",
             "Root Cause": "Uncomposed intermediate lemmas blocking `done_through >= 4`",
             "Remediating Fix": "Consolidate around one headline correctness theorem in the theory companion; prune or justify uncomposed lemmas"
+          }
+        },
+        {
+          "handbook": "lean-specification-handbook",
+          "error_pattern": "Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run`",
+          "cause": "Volatile internal imports leaked or concrete transformer stack fixed",
+          "fix": "Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary",
+          "columns": {
+            "Symptom / Error / Bottleneck": "Upstream Lean API churn breaks every tactic, or host `GoalM` loses state in nested `SymM.run`",
+            "Root Cause": "Volatile internal imports leaked or concrete transformer stack fixed",
+            "Remediating Fix": "Route all calls through one capability-polymorphic adapter (`HexReflect`), never copy `Sym.Arith.State`, ban private helpers, and keep one `SymM.run` at the standalone boundary"
           }
         }
       ]
