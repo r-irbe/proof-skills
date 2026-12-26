@@ -148,6 +148,15 @@ When authoring extensible, multi-backend tactics (where domain packages register
 4. **Per-call `optConfig`.** Accept an optional configuration block per invocation (`optConfig`) so callers can override timeouts, budgets, or backend flags locally without mutating global options.
 5. **Synchronous `addClosedProof` via `mkAuxLemma`.** Materialize emitted proofs synchronously through `addClosedProof` using `mkAuxLemma` with async elaboration disabled (`Elab.async` off) and lemma reuse disabled (no cache/reuse across distinct proof obligations) so kernel checking runs deterministically before the tactic returns `success`.
 
+## Proof-Carrying Structure Traps (`GetElem?` Metavariable & `toList_inj` `DecidableEq`)
+
+Empirical rules from `hex-dev-full/HexMvPoly/SPEC/hex-mv-poly.md`:
+
+- **`GetElem?` metavariable trap in proof fields.** When defining a canonical proof-carrying map structure (e.g., `MvPoly` holding `terms : Std.ExtTreeMap (Mono n) R cmp`), do **not** write `nonzero : ∀ m c, terms[m]? = some c → c ≠ 0`. With untyped `m`/`c`, the `GetElem?` instance is stuck on a metavariable and the declaration fails to elaborate. Instead type the binders explicitly and call `get?` directly:
+  - `nonzero : ∀ (m : Mono n) (c : R), terms.get? m = some c → c ≠ 0`, or the simpler equivalent invariant
+  - `nonzero : ∀ m, terms.get? m ≠ some 0`.
+- **`toList_inj` `DecidableEq` trap (avoid derived `BEq` / `deriving DecidableEq` / `Vector.compare`).** `deriving DecidableEq` fails on structures carrying a `Prop` field (`nonzero`). Implement `DecidableEq` by comparing the ordered term lists (`toList`) under `[DecidableEq R]`, recovering backing-map equality via `Std.ExtTreeMap.toList_inj`, and closing the structure equality by proof irrelevance. Do **not** delegate to the map's derived `BEq`, which routes through a separate implementation whose module-boundary reduction must not enter the certificate path. Likewise, `Mono n = Vector Nat n` wraps `Array`: `Array.instDecidableEq` delegates its nonempty case to a non-`@[expose]` helper (stalling `decide`/`rfl` downstream under module mode), and direct `Vector.compare` delegates to unexposed `Array.compareLex` -- so route equality and named `lex` comparisons through exposed `List` operations (`List.compareLex compare a.toList b.toList` + `Vector.compareLex_eq_compareLex_toList`).
+
 ## See also
 
 - This `SKILL.md` is the canonical v2 proof-writing contract for this package.
@@ -175,6 +184,7 @@ When authoring extensible, multi-backend tactics (where domain packages register
 | Quantified / inductive data structure goal | `induction x with ...` | `fun_induction f x` |
 | Concrete characteristic-`p` identity (e.g., `(1 : ZMod64 2) + 1 = 0`) | `apply ext_toNat; simp only [toNat_mul, toNat_add, toNat_ofNat]; decide` | `omega` (after `toNat_*` reduction) |
 | Extensible multi-handler tactic (`kw`) | `syntax &"kw" : tactic` + 4-way outcome dispatch | Reverse-registration catch-all + `@[no_fallback]` trap + per-call `optConfig` |
+| Proof-carrying `ExtTreeMap` structure (`MvPoly`) invariant & `DecidableEq` | `terms.get? m = some c` / `forall m, terms.get? m != some 0` + `toList_inj` | Type binders explicitly; compare `toList` + proof irrelevance instead of derived `BEq` or `Vector.compare` |
 
 ## Intent-to-Tactic Phrasebook (phrasebook)
 
@@ -188,6 +198,7 @@ When authoring extensible, multi-backend tactics (where domain packages register
 | Promote `@[simp]` lemma to `@[simp, grind =]` safely | Verify bare `Eq`/`Iff`, non-`dite` LHS head, no binder-only/wrapper-erased/dropped-data params | Leave `Array.getD`, `let`-wrapped, `ofFn`, and reducible `GFq p n h` junk lemmas `@[simp]`-only |
 | Match `DensePoly` lemma across `Semiring.natCast` vs canonical instance path | General explicit-zero-hyp lemma or `have h := ...` with goal instances | `*_semiring` / `*_ring` silently miss canonical `NatCast`/`Mul` terms |
 | Register extensible tactic handler safely | `@[no_fallback]` trap + `notApplicable`/`declined`/`success`/`failure` + `addClosedProof` | Emit via `mkAuxLemma` synchronously with async off and no reuse |
+| Write proof-field invariant & `DecidableEq` on `ExtTreeMap`-backed structure | Explicit `terms.get? m = some c` (or `forall m, terms.get? m != some 0`) + `toList_inj` | Avoid `terms[m]?` (stuck `GetElem?` mvar), derived `BEq`, `deriving DecidableEq`, and `Vector.compare` |
 
 ## Error-to-Fix Table (errors)
 
@@ -203,3 +214,5 @@ When authoring extensible, multi-backend tactics (where domain packages register
 | `invalid pattern(s) ... theorem parameters cannot be instantiated` | P2 | Param only under binder (`ofFn (fun ...)`), reducible wrapper (`GFq p n h`), or dropped data arg; keep `@[simp]`-only |
 | `grind` fails on concrete char-`p` fact or `*_semiring` lemma silently unused | P3 | Route char-`p` via `ext_toNat; simp only [toNat_*]; decide`; replace `*_semiring` with explicit-zero-hyp lemma or defeq `have` |
 | Extensible tactic shadows identifier, swallows errors, or checks proof asynchronously | P2 | Use non-reserved `syntax &"kw" : tactic`, 4-way outcome protocol, `@[no_fallback]` trap, and synchronous `addClosedProof` (`mkAuxLemma`, async off, no reuse) |
+| `GetElem?` instance stuck on metavariable in `terms[m]? = some c` proof field | P3 | Replace bracket indexing with `terms.get? m = some c` (typed `(m : Mono n) (c : R)`) or `forall m, terms.get? m != some 0` (`hex-mv-poly.md`) |
+| `deriving DecidableEq` fails on proof-field structure, or `decide`/`rfl` stalls downstream | P3 | Compare ordered `toList` under `[DecidableEq R]`, apply `Std.ExtTreeMap.toList_inj` + proof irrelevance; avoid derived `BEq`, `Array.instDecidableEq`, and `Vector.compare` |

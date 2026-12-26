@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-review-council
   - skill:lean-doc-sync
 metadata:
-  version: 0.6.3
+  version: 0.6.4
   source_spec: Unified from lean-enforcement, lean-axiom-closure, lean-replay-verification, and Hex gates
   last_reviewed: '2026-12-26'
 ---
@@ -78,6 +78,10 @@ skipped/unavailable checks; see
   across libraries. Under `GITHUB_ACTIONS=true`, run built `.lake/build/bin/<exe>` directly (avoiding `lake exe`
   replay overhead); keep `lake exe` locally for freshness. Enforce `30s` soft warn (`BENCH_VERIFY_WARN_SECONDS`),
   `600s` hard cap (`BENCH_VERIFY_HARD_CAP_SECONDS`), and `BENCH_VERIFY_WARN_ONLY=1` for initial telemetry rollout.
+- **Post-Build C-IR `@[csimp]` Audit (`check_rank_compiler.py`)** -- After `lake build`, scan generated
+  `.lake/build/ir/*.c` inside `LEAN_EXPORT` caller bodies (sliced to the next `\nLEAN_EXPORT `) and assert
+  `ref_calls == 0` and `impl_calls >= min_impl_calls` (e.g., `rowReduceWithImpl`, `lowerCheckImpl`, `dotImpl`)
+  so silent visibility drops cannot leave slow reference paths compiled in.
   See [Hex gates](../../references/handbooks/lean-verification-gate-handbook.md#cross-module-reducibility--certificate-tactic-gates).
 
 ## Recovery & STOP

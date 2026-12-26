@@ -23,7 +23,7 @@ handoffs:
   - skill:lean-mwe
   - skill:lean-retro-methodology
 metadata:
-  version: 0.6.1
+  version: 0.6.2
   source_spec: specs/lean/proof/requirements.md
   last_reviewed: '2026-12-26'
 r_caveats:
@@ -100,6 +100,13 @@ widening, and
 - Guard handler traps with `@[no_fallback]` and dispatch via a reverse-registration catch-all (latest handler wins).
 - Return a 4-way outcome (`notApplicable` / `declined` / `success` / `failure`), pass per-call `optConfig`, and
   emit closed proofs synchronously via `addClosedProof` (`mkAuxLemma`, async off, no reuse). See handbook for details.
+
+## Proof-Carrying Structure Traps (`GetElem?` & `toList_inj`)
+- **`GetElem?` metavariable trap:** in structure proof fields, write `∀ (m : Mono n) (c : R), terms.get? m = some c → c ≠ 0`
+  (or `∀ m, terms.get? m ≠ some 0`), NOT `∀ m c, terms[m]? = some c` (instance gets stuck on a metavariable).
+- **`toList_inj` `DecidableEq` trap:** `deriving DecidableEq` fails on proof-carrying structures. Compare ordered `toList`
+  entries under `[DecidableEq R]`, recover map equality with `Std.ExtTreeMap.toList_inj`, and close via proof irrelevance.
+  Avoid derived `BEq` and direct `Vector.compare` (`Array.instDecidableEq`/`Array.compareLex` block module-mode replay).
 
 ## Detailed reference
 - **Layer-1 Fast Lookup Card (read first)**: [`references/cards/lean-proof-tables.md`](../../references/cards/lean-proof-tables.md)
