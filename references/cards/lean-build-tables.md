@@ -18,6 +18,7 @@ skill_ref: "skills/lean-build/SKILL.md"
 | Fresh clone of Mathlib-dependent project | `lake exe cache get` -> `lake build` | Never compile Mathlib from source on CI/workstations |
 | Library with tactic-time search (`Kernel.certify` / Schreier-Sims) | `precompileModules = true` in `lakefile` | Runs natively during elaboration (`46x`: `S_54` `65s -> 1.4s`, `J_1` timeout -> `28s`) |
 | Release / FFI / `precompileModules` verification | Staged downstream consumer link check (`consumer_check.py`) | Fresh project with `path = "../<name>"` building umbrellas, `test_modules`, `Examples/*.lean`, and native FFI exe |
+| CI Mathlib cache step after `lake exe cache get` | Cache-floor gate (`check_no_mathlib_rebuild.sh`) | Count `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` and fail closed if `< 4000` |
 
 ## 2. Intent -> Recipe Phrasebook
 
@@ -27,6 +28,7 @@ skill_ref: "skills/lean-build/SKILL.md"
 | Recover from stale `.olean` hash mismatch | `lake build <Target>` (or `lake clean` as last resort) | Rebuild upstream `.Defs` module first |
 | Speed up slow tactic elaboration running compiled Lean helpers | `precompileModules = true` + `lake build`/`lake lean` | Native shared library replaces interpreter (one-time link cost per downstream user) |
 | Catch broken downstream link args, FFI targets, or umbrella exports | Fresh staged consumer (`consumer_check.py`) | Rewrite Hex deps to `../<name>`, drop Hex entries from `lake-manifest.json`, build closure + native exe |
+| Fail fast if Mathlib cache is empty or partial in CI | `check_no_mathlib_rebuild.sh` after `lake exe cache get` | Exit `1` if `*/Mathlib/*.olean` count `< 4000` (vs ~6000 at v4.30); dump sample paths & `.lake` `build` dirs |
 
 ## 3. Error / Bottleneck -> Fix
 
@@ -36,3 +38,4 @@ skill_ref: "skills/lean-build/SKILL.md"
 | Multiple `lean --server` processes exhausting RAM | Direct `lake serve` spawned outside broker | Stop stray servers via `lean-serve-broker stop` |
 | Tactic elaboration times out or hits `maxHeartbeats` in pure Lean search | Helper library runs in interpreter without shared library | Enable `precompileModules = true` and verify shared libs load under `lake build`/`lake lean` |
 | Release builds locally but fails for external consumers or FFI links | Workspace root/cache masks missing link args, exports, or `precompileModules` | Run fresh staged consumer check (`STAGE/consumer` + `STAGE/helper-consumer`) linking a native exe |
+| CI silently rebuilds Mathlib from source (24-hour queue) | `lake exe cache get` left `.lake/` empty or partially populated | Gate with `check_no_mathlib_rebuild.sh`: fail closed when `find .lake -type f -name '*.olean' -path '*/Mathlib/*'` count `< 4000` |
